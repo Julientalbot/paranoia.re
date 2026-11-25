@@ -24,7 +24,7 @@ npm run check:prod
 
 Canal primaire : formulaire sur `/pilote#contact` (et `/en#contact`) → `POST /api/contact` → Resend.
 
-Secours : `mailto:contact@paranoia.re` (les webviews X/LinkedIn bloquent souvent le mailto).
+Secours : `mailto:contact@ergonomia.re` (les webviews X/LinkedIn bloquent souvent le mailto).
 
 Trois lignes : assistant / flux, ce qui risque de partir dans le prompt, la contrainte.
 

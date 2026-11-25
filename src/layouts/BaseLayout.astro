@@ -7,6 +7,7 @@ import SpeedInsights from '@vercel/speed-insights/astro';
 import '../styles/global.css';
 import '../styles/x-operational-system.css';
 import Header from '../components/Header.astro';
+import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO, PARANOIA_PHONE } from '../lib/contact';
 
 
 interface Props {
@@ -71,6 +72,7 @@ const breadcrumbLabels: Record<string, string> = {
   '/confidentialite-prompts-ia': 'Confidentialité prompts IA',
   '/securite': 'Sécurité',
   '/rapports-incidents': 'Transparence',
+  '/mentions-legales': 'Mentions légales',
 };
 
 const breadcrumbItems = normalizedPath === '/'
@@ -146,8 +148,9 @@ const jsonLd = {
       '@id': 'https://paranoia.re/#org',
       name: 'Paranoia',
       url: 'https://paranoia.re',
+      contactPoint: { '@type': 'ContactPoint', email: PARANOIA_CONTACT_EMAIL, telephone: PARANOIA_PHONE.href.slice(4), contactType: 'customer support' },
       founder: { '@id': 'https://julientalbot.com/#julien-talbot' },
-      sameAs: ['https://julientalbot.com/', 'https://julientalbot.com/terms'],
+      parentOrganization: { '@type': 'Organization', name: 'ERGONOMIA', url: 'https://ergonomia.re/' },
     },
     {
       '@type': 'Person',
@@ -231,13 +234,20 @@ const jsonLd = {
           <nav aria-label={isEnglish ? 'Transparency' : 'Transparence'}>
             <h3>{isEnglish ? 'Transparency' : 'Transparence'}</h3>
             <a href="/rapports-incidents">{isEnglish ? 'What is sent' : 'Ce qui est envoyé'}</a>
-            <a href={resolvedHeaderCtaHref} data-event="contact_mail_click">{isEnglish ? 'Pilot support' : 'Support pilote'}</a>
+            <a href="/mentions-legales">{isEnglish ? 'Legal notice (French)' : 'Mentions légales'}</a>
           </nav>
-          <nav aria-label={isEnglish ? 'Links' : 'Liens'}>
-            <h3>{isEnglish ? 'Links' : 'Liens'}</h3>
-            <a href="https://julientalbot.com/">Julien Talbot</a>
+          <nav aria-label="Contact">
+            <h3>Contact</h3>
+            <a href={resolvedHeaderCtaHref}>{isEnglish ? 'Pilot request form' : 'Formulaire d’accès pilote'}</a>
+            <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>
+            <a href={PARANOIA_PHONE.href}>{isEnglish ? PARANOIA_PHONE.en : PARANOIA_PHONE.fr}</a>
           </nav>
         </div>
+        <p class="xo-shell paranoia-publisher">
+          {isEnglish ? 'A product by ' : 'Un produit d’'}<a href={isEnglish ? 'https://ergonomia.re/en' : 'https://ergonomia.re/'}>ERGONOMIA</a>
+          <span aria-hidden="true"> · </span><a href={isEnglish ? 'https://talaria.re/en' : 'https://talaria.re/'}>TALARIA</a>
+          <span aria-hidden="true"> · </span><a href={isEnglish ? 'https://julientalbot.com/en' : 'https://julientalbot.com/'}>Julien Talbot</a>
+        </p>
       </footer>
     </div>
     <Analytics />
@@ -245,3 +255,8 @@ const jsonLd = {
     <script is:inline src="/js/ecosystem-runtime.js" defer></script>
   </body>
 </html>
+
+<style>
+  .paranoia-publisher { margin-block-start: 1.5rem; }
+  .paranoia-publisher a { display: inline-flex; }
+</style>

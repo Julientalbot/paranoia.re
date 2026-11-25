@@ -1,4 +1,6 @@
 ---
+import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
+
 interface Props {
   lang?: 'en' | 'fr';
 }
@@ -12,7 +14,7 @@ const copy = isFr
       email: 'Email',
       submit: 'Demander un accès pilote',
       sending: 'Envoi…',
-      success: 'Bien reçu. Réponse sous 48 h ouvrées pour cadrer le pilote.',
+      success: 'Votre demande a été envoyée à Julien Talbot.',
       error: 'Envoi impossible pour le moment.',
       fallback: 'ou par email :',
     }
@@ -20,7 +22,7 @@ const copy = isFr
       email: 'Email',
       submit: 'Request pilot access',
       sending: 'Sending…',
-      success: 'Received. Reply within 48 business hours to frame the pilot.',
+      success: 'Your request was sent to Julien Talbot.',
       error: 'Could not send right now.',
       fallback: 'or by email:',
     };
@@ -48,12 +50,15 @@ const formId = `form-contact-pilote-${lang}`;
 
 <form
   id={formId}
+  method="post"
+  action="/api/contact"
   class="xo-form-contact"
   data-variant="pilote"
   data-page={pagePath}
   data-msg-success={copy.success}
   data-msg-error={copy.error}
   data-msg-fallback={copy.fallback}
+  data-fallback-email={PARANOIA_CONTACT_EMAIL}
   data-msg-required={isFr ? 'Merci de remplir tous les champs.' : 'Please fill every field.'}
   novalidate
 >
@@ -126,6 +131,7 @@ const formId = `form-contact-pilote-${lang}`;
       data-event="form_submit_pilote"
       data-label-default={copy.submit}
       data-label-sending={copy.sending}
+      disabled
     >
       {copy.submit}
     </button>
@@ -133,6 +139,12 @@ const formId = `form-contact-pilote-${lang}`;
 
   <div class="xo-form-contact__status" role="status" aria-live="polite" hidden></div>
 </form>
+<noscript>
+  <p>
+    {isFr ? 'Sans JavaScript, écrivez à' : 'Without JavaScript, email'}
+    <a class="xo-link" href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.
+  </p>
+</noscript>
 
 <style>
   .xo-form-contact {
@@ -236,6 +248,7 @@ const formId = `form-contact-pilote-${lang}`;
     const status = form.querySelector<HTMLElement>('.xo-form-contact__status');
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!status || !submit) return;
+    submit.disabled = false;
 
     const labelDefault = submit.dataset.labelDefault ?? 'Send';
     const labelSending = submit.dataset.labelSending ?? 'Sending…';
@@ -243,7 +256,7 @@ const formId = `form-contact-pilote-${lang}`;
     const errorMsg = form.dataset.msgError ?? 'Error';
     const fallbackMsg = form.dataset.msgFallback ?? 'or by email:';
     const requiredMsg = form.dataset.msgRequired ?? 'Required';
-    const fallbackEmail = 'contact@paranoia.re';
+    const fallbackEmail = form.dataset.fallbackEmail ?? '';
 
     const showSuccess = (message: string) => {
       status.hidden = false;
@@ -256,7 +269,7 @@ const formId = `form-contact-pilote-${lang}`;
       status.dataset.state = 'error';
       status.replaceChildren();
       status.append(document.createTextNode(message));
-      if (withFallback) {
+      if (withFallback && fallbackEmail) {
         status.append(document.createTextNode(` ${fallbackMsg} `));
         const link = document.createElement('a');
         link.className = 'xo-link';

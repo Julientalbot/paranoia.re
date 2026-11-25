@@ -52,11 +52,11 @@ const runCheck = async (name, fn) => {
 const pageChecks = [
   {
     path: '/',
-    mustInclude: ['mailto:contact@paranoia.re', 'Réduire l', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+    mustInclude: ['mailto:contact@ergonomia.re', 'Réduire l', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
   },
   {
     path: '/en',
-    mustInclude: ['psychiatric term', 'Request pilot access', 'mailto:contact@paranoia.re', 'xo-form-contact'],
+    mustInclude: ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   },
   {
     path: '/cas-usages',
@@ -77,9 +77,11 @@ const pageChecks = [
   },
   {
     path: '/pilote',
-    mustInclude: ['Pilote privé', 'mailto:contact@paranoia.re', 'xo-form-contact', 'id="contact"'],
+    mustInclude: ['Pilote privé', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   },
 ];
+
+pageChecks.push({ path: '/mentions-legales', mustInclude: ['Mentions légales', '935 284 448', 'mailto:contact@ergonomia.re'] });
 
 for (const page of pageChecks) {
   await runCheck(`GET ${page.path} returns expected content`, async () => {
@@ -93,6 +95,10 @@ for (const page of pageChecks) {
       fail(`GET ${page.path}`, 'expected HTML body', { body: response.body });
     }
 
+    const footer = response.body.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
+    for (const link of ['mailto:contact@ergonomia.re', 'tel:+262693655544', 'https://ergonomia.re/', 'https://talaria.re/', page.path === '/en' ? '/en#contact' : '/pilote#contact']) {
+      if (!footer.includes(link)) fail(`GET ${page.path}`, `missing footer link: ${link}`);
+    }
     for (const snippet of page.mustInclude || []) {
       if (!includesSnippet(response.body, snippet)) {
         fail(`GET ${page.path}`, `missing expected snippet: ${snippet}`, {
