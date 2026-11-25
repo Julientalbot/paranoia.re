@@ -25,6 +25,8 @@ const getLastmod = (pathname) => {
 export default defineConfig({
   site: 'https://paranoia.re',
   compressHTML: true,
+  // Vite 8 change de minificateur CSS ; garder le rendu du site sous Vite 7.
+  vite: { build: { cssMinify: 'esbuild' } },
   integrations: [
     sitemap({
       serialize: (item) => {
