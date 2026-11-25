@@ -23,6 +23,7 @@ const getLastmod = (pathname) => {
 
 export default defineConfig({
   site: 'https://paranoia.re',
+  compressHTML: true,
   integrations: [
     sitemap({
       serialize: (item) => {
