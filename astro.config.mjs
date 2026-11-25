@@ -6,6 +6,7 @@ import path from 'node:path';
 
 const pagesDir = path.resolve('./src/pages');
 
+/** @param {string} pathname */
 const getLastmod = (pathname) => {
   const normalized = pathname.replace(/\/$/, '') || '/';
   const relativePath = normalized === '/' ? '/index' : normalized;

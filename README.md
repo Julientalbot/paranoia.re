@@ -4,9 +4,12 @@ Site Astro autonome pour Paranoia, produit autour de la réduction d'exposition 
 
 ## Scripts
 
+Node.js 22.23.4 ou ultérieur.
+
 ```bash
 npm ci
 npm run dev
+npm run check
 npm run build
 npm run preview
 npm run check:prod

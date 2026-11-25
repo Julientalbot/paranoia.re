@@ -189,18 +189,18 @@ const heroStat = stats[0];
   import { parseStatValue, isCountUpEligible, interpolateCountUp } from '../../lib/ecosystem-motion.mjs';
 
   function initStatsBandCountUp() {
-    document.querySelectorAll('[data-stats-band]').forEach((el) => {
+    document.querySelectorAll<HTMLElement>('[data-stats-band]').forEach((el) => {
       if (el.dataset.initialized) return;
       el.dataset.initialized = 'true';
-      const values = el.querySelectorAll('[data-stat-value]');
+      const values = el.querySelectorAll<HTMLElement>('[data-stat-value]');
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || values.length === 0) return;
 
-      const run = (node) => {
+      const run = (node: HTMLElement) => {
         const raw = node.dataset.statValue || node.textContent || '';
         const p = parseStatValue(raw);
-        if (!isCountUpEligible(p)) return;
+        if (!p || !isCountUpEligible(p)) return;
         const start = performance.now();
-        const frame = (now) => {
+        const frame = (now: number) => {
           const t = Math.min(1, (now - start) / 1000);
           node.textContent = interpolateCountUp(p, t);
           if (t < 1) requestAnimationFrame(frame);

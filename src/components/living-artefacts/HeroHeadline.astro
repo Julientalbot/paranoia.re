@@ -44,7 +44,7 @@ const hasUnderline = typeof underline === 'string' && underline.length > 0;
     import { applyHlRotateTick } from '../../lib/ecosystem-motion.mjs';
 
     function initHlRotate() {
-      document.querySelectorAll('[data-hl-rotate]').forEach((el) => {
+      document.querySelectorAll<HTMLElement>('[data-hl-rotate]').forEach((el) => {
         if (el.dataset.hlInit) return;
         el.dataset.hlInit = '1';
         const words = [...el.querySelectorAll('.xo-hl-rotate-word')];

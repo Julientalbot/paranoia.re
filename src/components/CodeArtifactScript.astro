@@ -3,7 +3,7 @@
 
 <script>
   function initCodeArtifacts() {
-    const artifacts = document.querySelectorAll('[data-code-artifact]');
+    const artifacts = document.querySelectorAll<HTMLElement>('[data-code-artifact]');
     artifacts.forEach((artifact) => {
       if (artifact.dataset.codeArtifactInit === 'true') return;
       artifact.dataset.codeArtifactInit = 'true';
@@ -39,9 +39,9 @@
         tab.addEventListener('click', () => activateTab(tab));
       });
 
-      const tablist = artifact.querySelector('[role="tablist"]');
+      const tablist = artifact.querySelector<HTMLElement>('[role="tablist"]');
       if (tablist) {
-        tablist.addEventListener('keydown', (event: KeyboardEvent) => {
+        tablist.addEventListener('keydown', (event) => {
           if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
           event.preventDefault();
           const currentIndex = tabs.findIndex((t) => t === document.activeElement);
