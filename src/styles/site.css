@@ -392,10 +392,12 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .chaine__etape { position: relative; }
 .chaine__etape.est-retenue { background: var(--v4-carte); }
 .chaine__etape.est-retenue::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--v4-cobalt); }
-.chaine__num { font: 400 12px/16px var(--v4-police-mono); color: var(--v4-encre-3); }
+.chaine__num { font: 400 12px/16px var(--v4-police-mono); color: var(--v4-encre-2); }
 .chaine__texte { color: var(--v4-encre-2); }
 @media (max-width: 767px) { .chaine { grid-template-columns: 1fr; } }
-.repere { color: var(--v4-signal); font: var(--v4-vitrine); }
+/* Repère : le rouge signal reste un tiret de 8 × 1 px (en texte, #ff1a1a sur blanc n'atteint que 3,9:1). */
+.repere { display: inline-flex; align-items: center; gap: 8px; color: var(--v4-encre-2); font: var(--v4-vitrine); }
+.repere::before { content: ""; width: var(--v4-tiret-largeur); height: var(--v4-tiret-hauteur); background: var(--v4-signal); }
 
 /* ---------- Prose (mentions légales) ---------- */
 .prose { max-width: var(--v4-colonne-legal); font: var(--v4-corps); color: var(--v4-encre); }
