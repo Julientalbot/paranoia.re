@@ -1,4 +1,20 @@
 /**
+ * Inventaire du mouvement après passage à la charte v4 (référence : mouvement/mouvement.json).
+ *
+ * RETIRÉ (aucun équivalent dans la référence) :
+ *  - entrée mot à mot des titres (HeroHeadline, keyframes xo-hl-*) ; mot tournant ;
+ *  - survols de cartes (bordure éclaircie, xo-card-shimmer), « progressive blur » des consoles ;
+ *  - voile flou et ombre de l'en-tête au défilement ; défilement adouci ;
+ *  - quadrillage scintillant (GridShimmer, lignes cyan/bleu/violet de la page transparence) ;
+ *  - pastille pulsante LivePulse (devenue une étiquette fixe) ; caret clignotant ;
+ *  - boucle infinie des consoles et des bulles (elles se déroulent une seule fois).
+ * GARDÉ (porte le sens du produit : un contrôle en cours) :
+ *  - déroulé des consoles (lignes + progression cobalt) et de l'avant / après ;
+ *    apparition 400 ms (--v4-duree-apparition), courbe unique --v4-courbe ;
+ *  - boutons : fond 150 ms, chevron → flèche 150 ms, appui 0,98 en 75 ms ; bascule 150 ms.
+ * FIGÉ à l'état final : prefers-reduced-motion, ou bouton « Mettre les animations en pause » du pied.
+ */
+/**
  * Mouvement du site (charte v4). Une seule règle : les consoles qui montrent un contrôle
  * en cours se déroulent UNE fois quand elles entrent à l'écran, puis restent à l'état final.
  * Elles sont figées à l'état final si l'appareil demande moins de mouvement
