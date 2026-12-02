@@ -1,0 +1,21 @@
+---
+// Réglages du pied : bascule de thème (appareil / clair / sombre, cible ≥ 24 px) et pause des animations.
+interface Props { lang?: 'fr' | 'en'; }
+const { lang = 'fr' } = Astro.props;
+const en = lang === 'en';
+const choix = en
+  ? [['system', 'Device'], ['light', 'Light'], ['dark', 'Dark']]
+  : [['system', 'Appareil'], ['light', 'Clair'], ['dark', 'Sombre']];
+const pause = en ? 'Pause animations' : 'Mettre les animations en pause';
+const reprise = en ? 'Resume animations' : 'Reprendre les animations';
+---
+<div class="pied__reglages">
+  <button class="bouton bouton--contour" type="button" data-motion-toggle aria-pressed="false" data-label-pause={pause} data-label-resume={reprise}>
+    <span data-motion-label>{pause}</span>
+  </button>
+  <div class="bascule" role="group" aria-label={en ? 'Theme' : 'Thème'}>
+    {choix.map(([id, libelle]) => (
+      <button class="bascule__choix" type="button" data-theme-choice={id} aria-pressed={id === 'system' ? 'true' : 'false'}>{libelle}</button>
+    ))}
+  </div>
+</div>

@@ -37,12 +37,6 @@ const shortCtaLabel = isEnglish ? 'Pilot' : 'Pilote';
       {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
       <a class="xo-button xo-button--primary site-nav-cta-drawer" href={ctaHref} data-event="nav_primary_cta_click">{ctaLabel}</a>
     </div>
-    <button
-      class="xo-theme-toggle"
-      type="button"
-      data-theme-toggle
-      aria-label={isEnglish ? 'Change theme' : 'Changer de thème'}
-    ></button>
     <a class="xo-button xo-button--primary site-nav-cta" href={ctaHref} aria-label={ctaLabel} data-event="nav_primary_cta_click">
       <span class="site-nav-cta-full">{ctaLabel}</span>
       <span class="site-nav-cta-short" aria-hidden="true">{shortCtaLabel}</span>

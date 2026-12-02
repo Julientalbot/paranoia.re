@@ -7,6 +7,7 @@ import SpeedInsights from '@vercel/speed-insights/astro';
 import '../styles/global.css';
 import '../styles/x-operational-system.css';
 import Header from '../components/Header.astro';
+import Reglages from '../components/v4/Reglages.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO, PARANOIA_PHONE } from '../lib/contact';
 
 
@@ -175,15 +176,16 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <script is:inline src="/js/theme-init.js"></script>
+    <script is:inline src="/js/theme-v4.js"></script>
 
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0a0a" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#f4f5f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     {noIndex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
@@ -248,11 +250,14 @@ const jsonLd = {
           <span aria-hidden="true"> · </span><a href={isEnglish ? 'https://talaria.re/en' : 'https://talaria.re/'}>TALARIA</a>
           <span aria-hidden="true"> · </span><a href={isEnglish ? 'https://julientalbot.com/en' : 'https://julientalbot.com/'}>Julien Talbot</a>
         </p>
+        <div class="xo-shell"><Reglages lang={lang} /></div>
       </footer>
     </div>
     <Analytics />
     <SpeedInsights />
-    <script is:inline src="/js/ecosystem-runtime.js" defer></script>
+    <script>
+      import '../scripts/reglages';
+    </script>
   </body>
 </html>
 
