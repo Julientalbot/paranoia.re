@@ -114,13 +114,3 @@ body.xds-theme {
   font-family: var(--eco-font-body);
   text-rendering: geometricPrecision;
 }
-
-body.xds-theme .article-meta {
-  margin: 12px 0 0;
-  color: var(--xo-text-muted) !important;
-  font-family: var(--eco-font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-  -webkit-text-fill-color: currentColor !important;
-}

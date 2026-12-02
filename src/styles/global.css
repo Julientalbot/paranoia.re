@@ -29,18 +29,6 @@ html {
   z-index: 1;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .xo-footer-brand {
   margin: 0 0 var(--eco-space-3);
   color: var(--xo-text);
@@ -70,27 +58,9 @@ body.xds-theme.xo-page--product .product-footer a {
   color: var(--xo-text-soft) !important;
 }
 
-body.xds-theme.xo-page--product .xo-console,
-body.xds-theme.xo-page--product .paranoia-trust-artifact {
-  color: var(--xo-terminal-ink);
-}
-
-body.xds-theme.xo-page--product .xo-console-line {
-  color: color-mix(in srgb, var(--xo-terminal-ink) 68%, transparent);
-}
-
 body.xds-theme.xo-page--product .paranoia-exposure span,
-body.xds-theme.xo-page--product .paranoia-token-grid span,
-body.xds-theme.xo-page--product .paranoia-policy-stack span {
+body.xds-theme.xo-page--product .paranoia-token-grid span {
   color: color-mix(in srgb, var(--xo-terminal-ink) 58%, transparent);
-}
-
-body.xds-theme.xo-page--product .paranoia-trust-ledger strong {
-  color: var(--xo-terminal-ink);
-}
-
-body.xds-theme.xo-page--product .paranoia-trust-artifact p {
-  color: color-mix(in srgb, var(--xo-terminal-ink) 66%, transparent);
 }
 
 .paranoia-hero-limits {
@@ -131,29 +101,12 @@ body.xds-theme.xo-page--product .paranoia-trust-artifact p {
    use dark-only colors that don't adapt. Override here.
    ========================================================================== */
 
-[data-theme="light"] .xo-console,
-[data-theme="light"] .xo-console-top,
 [data-theme="light"] .xo-trace-demo {
   background: var(--xo-surface);
   color: var(--xo-text);
   border-color: var(--xo-line);
 }
 
-[data-theme="light"] .xo-console-top {
-  border-bottom-color: var(--xo-line);
-  color: var(--xo-text-muted);
-}
-
-[data-theme="light"] .xo-console-dot {
-  background: var(--xo-line-strong);
-}
-
-[data-theme="light"] .xo-console-line {
-  color: var(--xo-text-soft);
-}
-
-[data-theme="light"] .xo-console-line strong,
-[data-theme="light"] .xo-console-accent,
 [data-theme="light"] .xo-trace-demo-accent {
   color: var(--xo-accent-ink);
 }
@@ -185,49 +138,6 @@ body.xds-theme.xo-page--product .paranoia-trust-artifact p {
   color: var(--xo-text-muted);
 }
 
-[data-theme="light"] .paranoia-trust-artifact {
-  background: var(--xo-surface);
-  color: var(--xo-text);
-}
-
-[data-theme="light"] .paranoia-trust-artifact .xo-console-top {
-  border-bottom-color: var(--xo-line);
-  color: var(--xo-text-muted);
-}
-
-[data-theme="light"] .paranoia-trust-artifact .xo-console-dot {
-  background: var(--xo-text-soft);
-}
-
-[data-theme="light"] .paranoia-trust-artifact .xo-console-line {
-  color: var(--xo-text-soft);
-}
-
-[data-theme="light"] .paranoia-trust-artifact .xo-console-line strong,
-[data-theme="light"] .paranoia-trust-artifact .xo-console-accent {
-  color: var(--xo-accent-ink);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .paranoia-trust-artifact {
-    background: var(--xo-surface);
-    color: var(--xo-text);
-  }
-
-  :root:not([data-theme="dark"]) .paranoia-trust-artifact .xo-console-top {
-    border-bottom-color: var(--xo-line);
-    color: var(--xo-text-muted);
-  }
-
-  :root:not([data-theme="dark"]) .paranoia-trust-artifact .xo-console-dot {
-    background: var(--xo-text-soft);
-  }
-
-  :root:not([data-theme="dark"]) .paranoia-trust-artifact .xo-console-line {
-    color: var(--xo-text-soft);
-  }
-}
-
 [data-theme="light"] .xo-theme-toggle.xo-theme-toggle {
   min-width: 2.75rem;
   min-height: 2.75rem;
@@ -242,24 +152,9 @@ body.xds-theme.xo-page--product .paranoia-trust-artifact p {
     --xo-line: rgba(10, 10, 10, 0.12);
   }
 
-  :root:not([data-theme="dark"]) .xo-console,
-  :root:not([data-theme="dark"]) .xo-console-top,
   :root:not([data-theme="dark"]) .xo-trace-demo {
     background: var(--xo-surface);
     color: var(--xo-text);
     border-color: var(--xo-line);
-  }
-
-  :root:not([data-theme="dark"]) .xo-console-top {
-    border-bottom-color: var(--xo-line);
-    color: var(--xo-text-muted);
-  }
-
-  :root:not([data-theme="dark"]) .xo-console-dot {
-    background: var(--xo-line-strong);
-  }
-
-  :root:not([data-theme="dark"]) .xo-console-line {
-    color: var(--xo-text-soft);
   }
 }
