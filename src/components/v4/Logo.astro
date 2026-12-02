@@ -1,0 +1,10 @@
+---
+// Logotype PARANOIA existant (carré + « P »), passé en noir ou blanc sans point de couleur :
+// la couleur suit l'encre du thème (currentColor), le « P » prend la couleur du fond.
+interface Props { class?: string; }
+const { class: className = '' } = Astro.props;
+---
+<svg class={className} viewBox="0 0 128 128" aria-hidden="true">
+  <rect width="128" height="128" rx="22" fill="currentColor" />
+  <text x="28" y="91" fill="var(--v4-fond)" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text>
+</svg>

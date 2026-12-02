@@ -1,0 +1,17 @@
+---
+// Tuile v4 (remplace ArtefactCard) : 231 px modulaires (ou double), marge 24 px, fond de carte ;
+// tête « carré 16 + nom » ; contenu ; pied avec le bouton doux. Les tuiles se collent dans .tuiles.
+import Bouton from './Bouton.astro';
+interface Props { nom?: string; categorie?: string; href?: string; cta?: string; event?: string; double?: boolean; panneau?: boolean; class?: string; titreId?: string; }
+const { nom, categorie, href, cta, event, double = false, panneau = false, class: className = '', titreId } = Astro.props;
+---
+<article class:list={['tuile', double && 'tuile--double', panneau && 'panneau', className]} aria-labelledby={titreId}>
+  {nom && (
+    <h3 class="tuile__tete" id={titreId}>
+      <span class="tuile__carre" aria-hidden="true"></span><span>{nom}</span>
+      {categorie && <><span class="tuile__sep" aria-hidden="true"></span><span class="tuile__categorie">{categorie}</span></>}
+    </h3>
+  )}
+  <div class="tuile__corps"><slot /></div>
+  {href && cta && <div class="tuile__pied"><Bouton href={href} event={event}>{cta}</Bouton></div>}
+</article>

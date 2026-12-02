@@ -1,0 +1,8 @@
+---
+// Emplacement du faisceau (charte v4, contrat commun). Le module commun
+// _assets/charte-v4-2026-12-02/fondations/faisceau/faisceau.mjs n'était pas livré
+// (pas de LIVRE.md) au moment de ce lot : l'emplacement est réservé et reste vide.
+interface Props { motif?: string; pied?: boolean; }
+const { motif = 'trajectoire', pied = false } = Astro.props;
+---
+<div class:list={['faisceau', pied && 'faisceau--pied']} data-faisceau={motif} aria-hidden="true"><canvas></canvas></div>

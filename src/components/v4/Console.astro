@@ -1,0 +1,50 @@
+---
+// Console v4 (remplace AgentTraceDemo) : carte + barre de commande noire de 32 px,
+// sans pastilles de fenêtre. La première étape est la commande ; les suivantes s'affichent
+// une fois, ligne à ligne (400 ms, courbe unique), avec la progression en cobalt.
+interface Etape { prompt?: string; text: string; accent?: boolean; dim?: boolean; progress?: number; }
+interface Props { title: string; steps: Etape[]; progressLabel?: string; class?: string; }
+const { title, steps, progressLabel = '', class: className = '' } = Astro.props;
+const [commande, ...sortie] = steps;
+const avecProgression = sortie.some((s) => s.progress !== undefined);
+const finale = [...sortie].reverse().find((s) => s.progress !== undefined)?.progress;
+---
+<div class:list={['console', className]} data-console data-etapes={JSON.stringify(sortie)} data-finale={finale ?? ''}>
+  <div class="console__tete">
+    <span class="console__titre">{title}</span>
+    {avecProgression ? (
+      <span class="console__progression"><span class="console__barre"><span class="console__barre-plein" data-console-barre style={`width:${finale}%`}></span></span><span data-console-pourcent>{finale}%</span></span>
+    ) : progressLabel && <span class="console__progression">{progressLabel}</span>}
+  </div>
+  <div class="console__commande"><span class="console__invite" aria-hidden="true">{commande?.prompt ?? '$'}</span><span>{commande?.text}</span></div>
+  <div class="console__sortie">
+    {sortie.map((s) => (
+      <div class:list={['console__ligne', s.accent && 'est-accent']} data-console-ligne>
+        {s.prompt && <span class="console__invite" aria-hidden="true">{s.prompt}</span>}<span>{s.text}</span>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { deroulerUneFois, delaiEtape } from '../../lib/mouvement';
+
+  document.querySelectorAll<HTMLElement>('[data-console]').forEach((el) => {
+    const etapes = JSON.parse(el.dataset.etapes || '[]') as { prompt?: string; progress?: number }[];
+    const lignes = el.querySelectorAll<HTMLElement>('[data-console-ligne]');
+    const barre = el.querySelector<HTMLElement>('[data-console-barre]');
+    const pourcent = el.querySelector<HTMLElement>('[data-console-pourcent]');
+    const finale = el.dataset.finale;
+    const fixer = (p: string) => { if (barre) barre.style.width = `${p}%`; if (pourcent) pourcent.textContent = `${p}%`; };
+    // Sans script, tout est visible et à 100 % ; avec script, le déroulé repart de 0.
+    el.dataset.anime = '';
+    fixer('0');
+    deroulerUneFois(
+      el,
+      lignes.length,
+      (i) => { lignes[i].classList.add('is-visible'); const p = etapes[i]?.progress; if (p !== undefined) fixer(String(p)); },
+      (i) => delaiEtape(etapes[i]),
+      () => { lignes.forEach((l) => l.classList.add('is-visible')); if (finale) fixer(finale); },
+    );
+  });
+</script>

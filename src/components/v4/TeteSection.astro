@@ -1,0 +1,16 @@
+---
+// En-tête de section v4 : sur-titre à carré cobalt, titre 32/40 500, filet d'1 px à tiret rouge.
+import Surtitre from './Surtitre.astro';
+interface Props { surtitre?: string; titre: string; id?: string; niveau?: 'h2' | 'h3'; picto?: 'trace' | 'bouclier' | 'oeil' | 'liste' | 'cle' | 'courrier'; }
+const { surtitre, titre, id, niveau = 'h2', picto } = Astro.props;
+const Titre = niveau;
+const avecAction = Astro.slots.has('action');
+---
+<div class:list={['tete-section', avecAction && 'tete-section--avec-action']}>
+  <div>
+    {surtitre && <Surtitre picto={picto}>{surtitre}</Surtitre>}
+    <Titre id={id} class="titre">{titre}</Titre>
+  </div>
+  {avecAction && <div><slot name="action" /></div>}
+  <hr class="filet" />
+</div>

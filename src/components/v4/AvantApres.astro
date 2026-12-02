@@ -1,0 +1,28 @@
+---
+// Avant / après (remplace ChatBubbleDemo) : le prompt brut, puis la version relue,
+// marquée d'une barre cobalt (la donnée retenue). Apparition une fois, bloc à bloc.
+interface Message { role: 'user' | 'assistant'; text: string; }
+interface Props { messages: Message[]; class?: string; }
+const { messages, class: className = '' } = Astro.props;
+---
+<div class:list={['avant-apres', className]} data-avant-apres>
+  {messages.map((m) => (
+    <p class:list={['avant-apres__bloc', m.role === 'assistant' && 'est-relu']} data-avant-apres-bloc>{m.text}</p>
+  ))}
+</div>
+
+<script>
+  import { deroulerUneFois, RYTHME } from '../../lib/mouvement';
+
+  document.querySelectorAll<HTMLElement>('[data-avant-apres]').forEach((el) => {
+    const blocs = el.querySelectorAll<HTMLElement>('[data-avant-apres-bloc]');
+    el.dataset.anime = '';
+    deroulerUneFois(
+      el,
+      blocs.length,
+      (i) => blocs[i].classList.add('is-visible'),
+      () => RYTHME.bloc,
+      () => blocs.forEach((b) => b.classList.add('is-visible')),
+    );
+  });
+</script>

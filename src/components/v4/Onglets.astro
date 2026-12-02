@@ -1,0 +1,44 @@
+---
+// Onglets v4 (remplace sections/ModeTabs) : carte, barre de commande noire de 32 px portant
+// le titre, onglets 12/16 500 (actif sur fond incrusté), contenu en mono.
+interface Onglet { id: string; label: string; content: string; }
+interface Props { tabs: Onglet[]; artifactTitle?: string; class?: string; }
+const { tabs, artifactTitle, class: className = '' } = Astro.props;
+const base = `onglets-${tabs.map((t) => t.id).join('-')}`;
+---
+<div class:list={['console', className]} data-mode-tabs>
+  {artifactTitle && <div class="console__commande"><span class="console__invite" aria-hidden="true">$</span><span>{artifactTitle}</span></div>}
+  <div class="onglets" role="tablist" aria-label={artifactTitle ?? 'Modes'}>
+    {tabs.map((tab, index) => (
+      <button class="onglet" type="button" role="tab" id={`${base}-${tab.id}-onglet`} aria-controls={`${base}-${tab.id}`} data-mode-tab={tab.id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? '0' : '-1'}>{tab.label}</button>
+    ))}
+  </div>
+  {tabs.map((tab, index) => (
+    <div class="onglets-panneau" id={`${base}-${tab.id}`} role="tabpanel" aria-labelledby={`${base}-${tab.id}-onglet`} data-mode-panel={tab.id} hidden={index !== 0} tabindex="0">{tab.content}</div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-mode-tabs]').forEach((group) => {
+    const pills = [...group.querySelectorAll<HTMLButtonElement>('[data-mode-tab]')];
+    const panels = group.querySelectorAll<HTMLElement>('[data-mode-panel]');
+    const activate = (id: string) => {
+      pills.forEach((p) => { const on = p.dataset.modeTab === id; p.setAttribute('aria-selected', String(on)); p.tabIndex = on ? 0 : -1; });
+      panels.forEach((panel) => { panel.hidden = panel.dataset.modePanel !== id; });
+    };
+    pills.forEach((p) => p.addEventListener('click', () => p.dataset.modeTab && activate(p.dataset.modeTab)));
+    group.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
+      const e = event as KeyboardEvent;
+      const idx = pills.indexOf(e.target as HTMLButtonElement);
+      if (idx < 0) return;
+      let next: number | null = null;
+      if (e.key === 'ArrowRight') next = (idx + 1) % pills.length;
+      if (e.key === 'ArrowLeft') next = (idx - 1 + pills.length) % pills.length;
+      if (next === null) return;
+      e.preventDefault();
+      pills[next].focus();
+      const id = pills[next].dataset.modeTab;
+      if (id) activate(id);
+    });
+  });
+</script>

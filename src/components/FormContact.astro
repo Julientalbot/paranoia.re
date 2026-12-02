@@ -52,7 +52,7 @@ const formId = `form-contact-pilote-${lang}`;
   id={formId}
   method="post"
   action="/api/contact"
-  class="xo-form-contact"
+  class="formulaire xo-form-contact"
   data-variant="pilote"
   data-page={pagePath}
   data-msg-success={copy.success}
@@ -62,21 +62,21 @@ const formId = `form-contact-pilote-${lang}`;
   data-msg-required={isFr ? 'Merci de remplir tous les champs.' : 'Please fill every field.'}
   novalidate
 >
-  <div class="xo-form-contact__fields">
+  <div class="formulaire xo-form-contact__fields">
     {
       (['champ1', 'champ2', 'champ3'] as const).map((key) => {
         const field = fields[key];
         const fieldId = `${formId}-${key}`;
         return (
-          <div class="xo-form-contact__field">
-            <label class="xo-form-contact__label" for={fieldId}>
+          <div class="champ">
+            <label class="champ__libelle" for={fieldId}>
               {field.label}
             </label>
             {field.type === 'textarea' ? (
               <textarea
                 id={fieldId}
                 name={key}
-                class="xo-form-contact__input xo-form-contact__input--area"
+                class="champ__saisie"
                 rows={4}
                 required
                 maxlength={2000}
@@ -87,7 +87,7 @@ const formId = `form-contact-pilote-${lang}`;
                 id={fieldId}
                 name={key}
                 type="text"
-                class="xo-form-contact__input"
+                class="champ__saisie"
                 required
                 maxlength={2000}
                 autocomplete="off"
@@ -98,13 +98,13 @@ const formId = `form-contact-pilote-${lang}`;
       })
     }
 
-    <div class="xo-form-contact__field">
-      <label class="xo-form-contact__label" for={`${formId}-email`}>{copy.email}</label>
+    <div class="champ">
+      <label class="champ__libelle" for={`${formId}-email`}>{copy.email}</label>
       <input
         id={`${formId}-email`}
         name="email"
         type="email"
-        class="xo-form-contact__input"
+        class="champ__saisie"
         required
         maxlength={254}
         autocomplete="email"
@@ -112,7 +112,7 @@ const formId = `form-contact-pilote-${lang}`;
       />
     </div>
 
-    <div class="xo-form-contact__hp" aria-hidden="true">
+    <div class="formulaire__piege" aria-hidden="true">
       <label for={`${formId}-website`}>Website</label>
       <input
         id={`${formId}-website`}
@@ -124,10 +124,10 @@ const formId = `form-contact-pilote-${lang}`;
     </div>
   </div>
 
-  <div class="xo-form-contact__actions">
+  <div class="actions">
     <button
       type="submit"
-      class="xo-button xo-button--primary"
+      class="bouton bouton--plein"
       data-event="form_submit_pilote"
       data-label-default={copy.submit}
       data-label-sending={copy.sending}
@@ -137,108 +137,16 @@ const formId = `form-contact-pilote-${lang}`;
     </button>
   </div>
 
-  <div class="xo-form-contact__status" role="status" aria-live="polite" hidden></div>
+  <div class="formulaire__etat xo-form-contact__status" role="status" aria-live="polite" hidden></div>
 </form>
 <noscript>
   <p>
     {isFr ? 'Sans JavaScript, écrivez à' : 'Without JavaScript, email'}
-    <a class="xo-link" href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.
+    <a class="lien" href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.
   </p>
 </noscript>
 
-<style>
-  .xo-form-contact {
-    width: 100%;
-    max-width: 28rem;
-    display: grid;
-    gap: 1.1rem;
-  }
 
-  .xo-form-contact__fields {
-    display: grid;
-    gap: 0.85rem;
-  }
-
-  .xo-form-contact__field {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .xo-form-contact__label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--xo-text-soft, rgba(255, 255, 255, 0.55));
-  }
-
-  .xo-form-contact__input {
-    width: 100%;
-    margin: 0;
-    padding: 0.65rem 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--xo-text, #fff);
-    font: inherit;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-    transition:
-      border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-      background 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .xo-form-contact__input--area {
-    min-height: 6.5rem;
-    resize: vertical;
-  }
-
-  .xo-form-contact__input:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-
-  .xo-form-contact__input:focus {
-    outline: none;
-  }
-
-  .xo-form-contact__input:focus-visible {
-    border-color: rgba(255, 255, 255, 0.45);
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
-  }
-
-  .xo-form-contact__hp {
-    position: absolute;
-    left: -10000px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-
-  .xo-form-contact__actions {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-  }
-
-  .xo-form-contact__status {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-  }
-
-  .xo-form-contact__status[data-state='success'] {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .xo-form-contact__status[data-state='error'] {
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  .xo-form-contact.is-success .xo-form-contact__fields,
-  .xo-form-contact.is-success .xo-form-contact__actions {
-    display: none;
-  }
-</style>
 
 <script>
   function initFormContact(form: HTMLFormElement) {
@@ -272,7 +180,7 @@ const formId = `form-contact-pilote-${lang}`;
       if (withFallback && fallbackEmail) {
         status.append(document.createTextNode(` ${fallbackMsg} `));
         const link = document.createElement('a');
-        link.className = 'xo-link';
+        link.className = 'lien';
         link.href = `mailto:${fallbackEmail}`;
         link.textContent = fallbackEmail;
         status.append(link);

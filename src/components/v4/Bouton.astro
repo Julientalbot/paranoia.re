@@ -1,0 +1,20 @@
+---
+// Bouton v4 : rectangle de 32 px, 14/20 500 ; plein, doux ou contour ; chevron « › » qui devient « → » au survol.
+interface Props {
+  href?: string;
+  variante?: 'plein' | 'doux' | 'contour';
+  chevron?: boolean;
+  event?: string;
+  class?: string;
+  hreflang?: string;
+  ariaLabel?: string;
+}
+const { href, variante = 'doux', chevron = true, event, class: className = '', hreflang, ariaLabel } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['bouton', `bouton--${variante}`, className]} href={href} data-event={event} hreflang={hreflang} aria-label={ariaLabel} type={href ? undefined : 'button'}>
+  <span><slot /></span>
+  {chevron && (
+    <svg class="bouton__chevron" viewBox="0 0 16 16" aria-hidden="true"><path class="fut" d="M4 8h6.5" /><path class="pointe" d="M7 4.5 10.5 8 7 11.5" /></svg>
+  )}
+</Tag>
