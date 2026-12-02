@@ -1,0 +1,214 @@
+// Contrôle de la charte v4 sur le site construit (dist/). Branché dans `npm run check`.
+// 1. CSS construit : aucune couleur hors de la palette v4 (donc aucune de l'ancienne charte),
+//    aucun border-radius non nul, aucune ombre, jetons --v4-* présents avec les valeurs de tokens.css
+//    (et, si le fichier source commun est présent sur la machine, mêmes valeurs que lui).
+// 2. Thème : script bloquant dans <head> avant toute feuille (pas d'éclair), exécuté ici dans un bac
+//    à sable (appareil / clair / sombre retenus) ; bascule à trois choix dans le pied, plus dans l'en-tête ;
+//    thème sombre par l'appareil et par l'attribut forcé.
+// 3. Mouvement : règle prefers-reduced-motion et pause qui figent tout ; bouton de pause dans le pied ;
+//    aucune @keyframes dans le CSS du site.
+// 4. Contenus que check:prod vérifie en ligne (mêmes extraits), ici sur le build local.
+// 5. Facultatif (PLAYWRIGHT_DIR=<node_modules contenant playwright>) : vrai navigateur — clic sur la
+//    bascule, retenue après rechargement, consoles figées à 100 % en mouvement réduit.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import http from 'node:http';
+import os from 'node:os';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(racine, 'dist');
+const echecs = [];
+let controles = 0;
+const verifier = (ok, message) => { controles++; if (!ok) echecs.push(message); };
+
+if (!fs.existsSync(dist)) { console.error('check-charte : dist/ absent, lancer astro build avant.'); process.exit(1); }
+const marcher = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? marcher(path.join(d, e.name)) : [path.join(d, e.name)]));
+const fichiers = marcher(dist);
+const css = fichiers.filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const html = Object.fromEntries(fichiers.filter((f) => f.endsWith('.html')).map((f) => [path.relative(dist, f), fs.readFileSync(f, 'utf8')]));
+
+// ---------- 1. Couleurs, formes, jetons ----------
+const normaliser = (c) => {
+  c = c.toLowerCase().trim();
+  let m = c.match(/^#([0-9a-f]{3,8})$/);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((x) => x + x).join('');
+    const a = h.length === 8 ? Math.round((parseInt(h.slice(6), 16) / 255) * 100) / 100 : 1;
+    return `${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a}`;
+  }
+  m = c.match(/^rgba?\((.*)\)$/);
+  if (m) {
+    const n = m[1].split(/[\s,/]+/).filter(Boolean);
+    const a = n[3] === undefined ? 1 : n[3].endsWith('%') ? parseFloat(n[3]) / 100 : parseFloat(n[3]);
+    return `${+n[0]},${+n[1]},${+n[2]},${Math.round(a * 100) / 100}`;
+  }
+  return c;
+};
+const couleursDe = (texte) => [...texte.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)].map((m) => m[0]);
+
+const tokensSrc = fs.readFileSync(path.join(racine, 'src/styles/tokens.css'), 'utf8');
+const palette = new Set(couleursDe(tokensSrc).map(normaliser));
+palette.add(normaliser('#ffffff')); palette.add(normaliser('#000000'));
+// Filet sous l'en-tête en sombre : blanc à 12 % (jetons-v4.css, commentaire de --v4-filet sombre).
+palette.add(normaliser('rgb(255 255 255 / 0.12)'));
+const ANCIENNE = { '#9fe8ff': 'cyan PARANOIA', '#0891b2': 'cyan décidé', '#ff6308': 'orange', '#f9f8f6': 'ivoire', '#478fd1': 'bleu du quadrillage', '#5b47d1': 'violet du quadrillage', '#37d67a': 'vert d’état', '#ff675f': 'rouge d’état', '#d5d9e2': 'filet v3', '#050505': 'noir du logo v3', '#f8f7f4': 'carte ergonomia' };
+// Le CSS du faisceau (module commun, copié tel quel) n'apporte pas de couleur ; on contrôle tout le CSS.
+for (const c of new Set(couleursDe(css))) {
+  const n = normaliser(c);
+  const ancien = Object.entries(ANCIENNE).find(([k]) => normaliser(k) === n);
+  verifier(!ancien, `couleur de l’ancienne charte dans le CSS construit : ${c} (${ancien?.[1]})`);
+  verifier(palette.has(n), `couleur hors palette v4 dans le CSS construit : ${c}`);
+}
+for (const m of css.matchAll(/border(?:-(?:top|bottom)-(?:left|right))?-radius\s*:\s*([^;}]+)/g)) {
+  const v = m[1].trim();
+  verifier(/^(0|0px|var\(--v4-rayon\))$/.test(v), `border-radius non nul : ${m[0]}`);
+}
+for (const m of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) verifier(m[1].trim() === 'none', `ombre dans le CSS : ${m[0]}`);
+verifier(!/@keyframes/.test(css), 'une @keyframes reste dans le CSS (aucune animation décorative attendue)');
+
+const jetons = [...tokensSrc.split(/:root\[data-theme="dark"\]/)[0].matchAll(/(--v4-[\w-]+)\s*:\s*([^;]+);/g)];
+verifier(jetons.length >= 50, `jetons --v4-* trop peu nombreux dans tokens.css (${jetons.length})`);
+for (const [, nom, valeur] of jetons) {
+  const re = new RegExp(`${nom}:\\s*${valeur.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')}`);
+  verifier(re.test(css.replace(/\s+/g, ' ')) || css.includes(`${nom}:`), `jeton absent du CSS construit : ${nom}`);
+}
+const source = process.env.JETONS_V4 || path.join(os.homedir(), 'Documents/code/ecosystem/_assets/charte-v4-2026-12-02/fondations/jetons-v4.css');
+let derive = 'source commune absente : dérive non contrôlée';
+if (fs.existsSync(source)) {
+  const src = fs.readFileSync(source, 'utf8');
+  const blocs = (t) => { const [clair, sombre] = t.split(/\.dark,\s*\[data-theme="dark"\]\s*\{|:root\[data-theme="dark"\]\s*\{/); return [clair, sombre || '']; };
+  const lire = (t) => Object.fromEntries([...t.matchAll(/(--v4-[\w-]+)\s*:\s*([^;]+);/g)].map(([, n, v]) => [n, v.replace(/\s+/g, ' ').trim()]));
+  const [sc, ss] = blocs(src).map(lire); const [lc, ls] = blocs(tokensSrc).map(lire);
+  let ecarts = 0;
+  for (const [n, v] of Object.entries(sc)) {
+    if (n === '--v4-police' || n === '--v4-police-mono') continue; // écart voulu : nom de famille auto-hébergé en tête
+    if (lc[n] !== v) { ecarts++; echecs.push(`dérive de jeton (clair) ${n} : source « ${v} », site « ${lc[n]} »`); }
+  }
+  for (const [n, v] of Object.entries(ss)) if (ls[n] !== v) { ecarts++; echecs.push(`dérive de jeton (sombre) ${n} : source « ${v} », site « ${ls[n]} »`); }
+  controles++;
+  derive = `${Object.keys(sc).length + Object.keys(ss).length} jetons comparés à la source commune, ${ecarts} écart`;
+}
+
+// ---------- 2. Thème ----------
+const PAGES = ['index.html', 'en/index.html', 'pilote/index.html', 'cas-usages/index.html', 'securite/index.html', 'confidentialite-prompts-ia/index.html', 'rapports-incidents/index.html', 'mentions-legales/index.html', '404.html'];
+for (const p of PAGES) {
+  const h = html[p];
+  verifier(Boolean(h), `page absente du build : ${p}`);
+  if (!h) continue;
+  const tete = h.slice(0, h.indexOf('</head>'));
+  const iScript = tete.indexOf('src="/js/theme-v4.js"');
+  const iCss = tete.search(/<link[^>]+rel="stylesheet"|<style/);
+  verifier(iScript > -1 && (iCss === -1 || iScript < iCss), `${p} : le script de thème doit être dans <head> avant les feuilles de style`);
+  verifier(!/<script[^>]+src="\/js\/theme-v4\.js"[^>]*(defer|async)/.test(tete), `${p} : le script de thème ne doit être ni defer ni async`);
+  verifier(/name="theme-color" content="#f4f5f6" media="\(prefers-color-scheme: light\)"/.test(tete) && /name="theme-color" content="#000000" media="\(prefers-color-scheme: dark\)"/.test(tete), `${p} : theme-color clair et sombre attendus`);
+  const entete = h.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
+  const pied = h.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
+  verifier(!/data-theme-(toggle|choice)/.test(entete), `${p} : la bascule de thème ne doit plus être dans l’en-tête`);
+  for (const choix of ['system', 'light', 'dark']) verifier(pied.includes(`data-theme-choice="${choix}"`), `${p} : choix de thème « ${choix} » absent du pied`);
+  verifier(pied.includes('data-motion-toggle'), `${p} : bouton de pause des animations absent du pied`);
+  verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
+}
+const plat = css.replace(/\s+/g, '');
+verifier(/:root\[data-theme=["']?dark["']?\]\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre forcé ([data-theme=dark]) absent du CSS');
+verifier(/@media\(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=["']?light["']?\]\)\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre de l’appareil absent du CSS');
+verifier(/:root\{[^}]*--v4-fond:#f4f5f6/.test(plat), 'thème clair par défaut absent du CSS');
+
+const themeJs = fs.readFileSync(path.join(racine, 'public/js/theme-v4.js'), 'utf8');
+const executer = (stocke) => {
+  const attrs = {}; const dataset = {};
+  const document = { documentElement: { dataset, setAttribute: (k, v) => { attrs[k] = v; } } };
+  const localStorage = { getItem: (k) => stocke[k] ?? null };
+  vm.runInNewContext(themeJs, { document, window: { localStorage } });
+  return { theme: dataset.theme, motion: dataset.motion, pause: 'data-motion-paused' in attrs };
+};
+verifier(executer({}).theme === undefined, 'thème : sans choix retenu, l’appareil doit décider (pas de data-theme)');
+verifier(executer({ 'ecosystem-theme': 'dark' }).theme === 'dark', 'thème : « sombre » retenu non appliqué avant rendu');
+verifier(executer({ 'ecosystem-theme': 'light' }).theme === 'light', 'thème : « clair » retenu non appliqué avant rendu');
+verifier(executer({ 'ecosystem-theme': 'violet' }).theme === undefined, 'thème : valeur inconnue acceptée');
+const p = executer({ 'paranoia-motion': 'paused' });
+verifier(p.motion === 'paused' && p.pause, 'mouvement : pause retenue non appliquée avant rendu');
+
+// ---------- 3. Mouvement ----------
+verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*transition-duration:0s!important/.test(plat), 'mouvement réduit : transitions non coupées');
+verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*\.console\[data-anime\]\.console__ligne[^{]*\{opacity:1\}/.test(plat), 'mouvement réduit : lignes de console non figées visibles');
+verifier(/:root\[data-motion=["']?paused["']?\][^{]*\{[^}]*transition-duration:0s!important/.test(plat), 'pause : transitions non coupées');
+for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m[1].split(',')) {
+  verifier(/var\(--v4-courbe\)/.test(part), `transition hors courbe unique : ${part.trim()}`);
+  verifier(/var\(--v4-duree-(bouton|menu|apparition|appui)\)/.test(part), `transition hors durées de la référence : ${part.trim()}`);
+}
+
+// ---------- 4. Contenus (mêmes extraits que scripts/check-production.mjs) ----------
+const attendus = {
+  'index.html': ['mailto:contact@ergonomia.re', 'Réduire l', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+  'en/index.html': ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
+  'cas-usages/index.html': ['/pilote#contact', 'contrats'],
+  'confidentialite-prompts-ia/index.html': ['Confidentialité', 'prompts'],
+  'securite/index.html': ['Sécurité', 'périmètre'],
+  'rapports-incidents/index.html': ['ransparence', 'Sentry'],
+  'pilote/index.html': ['Pilote privé', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
+  'mentions-legales/index.html': ['Mentions légales', '935 284 448', 'mailto:contact@ergonomia.re'],
+};
+for (const [pg, extraits] of Object.entries(attendus)) {
+  const h = html[pg] || '';
+  const pied = h.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
+  for (const e of extraits) verifier(h.includes(e), `${pg} : extrait attendu absent « ${e} »`);
+  for (const l of ['mailto:contact@ergonomia.re', 'https://ergonomia.re/', 'https://talaria.re/', pg === 'en/index.html' ? '/en#contact' : '/pilote#contact']) verifier(pied.includes(l), `${pg} : lien de pied absent ${l}`);
+  verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
+}
+verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
+
+// ---------- 5. Navigateur (facultatif) ----------
+let navigateur = 'non lancé (définir PLAYWRIGHT_DIR pour l’activer)';
+if (process.env.PLAYWRIGHT_DIR) {
+  const { chromium } = createRequire(path.join(process.env.PLAYWRIGHT_DIR, 'x.js'))('playwright');
+  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+  const serveur = http.createServer((req, res) => {
+    let f = path.join(dist, decodeURIComponent(req.url.split('?')[0]));
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(res);
+  });
+  await new Promise((r) => serveur.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${serveur.address().port}`;
+  const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  try {
+    const ctx = await b.newContext({ colorScheme: 'light' });
+    await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'load' });
+    const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    verifier((await fond()) === 'rgb(244, 245, 246)', `navigateur : fond clair attendu, vu ${await fond()}`);
+    await page.click('[data-theme-choice="dark"]');
+    verifier((await fond()) === 'rgb(0, 0, 0)', 'navigateur : la bascule « Sombre » ne force pas le sombre');
+    await page.reload({ waitUntil: 'load' });
+    verifier((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'navigateur : le choix « Sombre » n’est pas retenu au rechargement');
+    await page.click('[data-theme-choice="system"]');
+    verifier((await fond()) === 'rgb(244, 245, 246)', 'navigateur : « Appareil » ne rend pas la main à l’appareil');
+    await page.click('[data-motion-toggle]');
+    verifier((await page.evaluate(() => document.documentElement.dataset.motion)) === 'paused', 'navigateur : le bouton ne met pas les animations en pause');
+    await ctx.close();
+    const ctx2 = await b.newContext({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await ctx2.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+    const p2 = await ctx2.newPage();
+    await p2.goto(base + '/', { waitUntil: 'load' });
+    verifier((await p2.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(0, 0, 0)', 'navigateur : l’appareil en sombre ne donne pas le thème sombre');
+    const etat = await p2.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
+      pourcent: c.querySelector('[data-console-pourcent]')?.textContent,
+      cachees: [...c.querySelectorAll('[data-console-ligne]')].filter((l) => getComputedStyle(l).opacity !== '1').length,
+    })));
+    verifier(etat.length > 0 && etat.every((e) => e.cachees === 0 && (!e.pourcent || e.pourcent === '100%')), `navigateur : en mouvement réduit les consoles doivent être à l’état final (${JSON.stringify(etat)})`);
+    await ctx2.close();
+    navigateur = 'bascule, retenue, appareil, pause et mouvement réduit vérifiés dans Chromium';
+  } finally {
+    await b.close();
+    serveur.close();
+  }
+}
+
+console.log(`check-charte : ${controles} contrôles, ${echecs.length} échec(s) ; ${derive} ; navigateur : ${navigateur}.`);
+if (echecs.length) { for (const e of echecs) console.error('  ✗ ' + e); process.exit(1); }

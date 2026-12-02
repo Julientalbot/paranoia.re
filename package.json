@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "check:prod": "node scripts/check-production.mjs",
-    "check": "astro check"
+    "check": "astro check && astro build && node scripts/check-charte.mjs",
+    "check:charte": "node scripts/check-charte.mjs",
+    "identite": "node scripts/identite.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
