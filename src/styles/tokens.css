@@ -1,0 +1,130 @@
+/* Jetons charte v4 de paranoia.re — SEULE source des couleurs, tailles et formes du site.
+   Copie de ~/Documents/code/ecosystem/_assets/charte-v4-2026-12-02/fondations/jetons-v4.css
+   (valeurs mesurées sur spacexsi.com le 02/12/2026, propriétaire : l'orchestrateur).
+   Les noms --v4-* sont gardés tels quels pour que le contrôle de dérive
+   (scripts/check-charte.mjs) compare valeur à valeur. Ne pas modifier ici :
+   une valeur douteuse se signale, elle ne se corrige pas localement.
+
+   Écarts voulus avec la source :
+   - --v4-police / --v4-police-mono nomment d'abord « Geist Variable » / « Geist Mono Variable »,
+     le nom de famille des fichiers auto-hébergés (@fontsource-variable, licence OFL) ;
+   - le thème sombre s'applique par [data-theme="dark"] (forcé) OU par l'appareil
+     (prefers-color-scheme: dark) tant que [data-theme="light"] n'est pas forcé. */
+
+:root {
+  color-scheme: light;
+  --v4-fond: #f4f5f6;
+  --v4-encre: #000000;
+  --v4-sur-encre: #ffffff;
+  --v4-encre-2: rgb(0 0 0 / 0.6);
+  --v4-encre-3: rgb(0 0 0 / 0.5);
+  --v4-carte: #ffffff;
+  --v4-carte-survol: #eaebeb;
+  --v4-carte-incrustee: #f4f5f6;
+  --v4-bandeau: #ffffff;
+  --v4-panneau: #000000;
+  --v4-bordure: #e0e1e2;
+  --v4-filet: rgb(0 0 0 / 0.08);
+  --v4-doux: #e0e1e2;
+  --v4-doux-survol: #d2d4d5;
+  --v4-plein-survol: #1f2228;
+  --v4-lien-souligne: rgb(0 0 0 / 0.2);
+
+  --v4-cobalt: #0055ff;
+  --v4-signal: #ff1a1a;
+  --v4-serie-precedente: #99bbff;
+  --v4-surtitre-tete: #0055ff;
+
+  --v4-succes: #21c45d;
+  --v4-attention: #e7b008;
+  --v4-erreur: #ef4343;
+  --v4-info: #9cb8dd;
+
+  --v4-rayon: 0px;
+  --v4-rainure: 1px;
+  --v4-bloc: 231px;
+  --v4-marge-carte: 24px;
+  --v4-hauteur-bouton: 32px;
+  --v4-entete: 64px;
+  --v4-conteneur: 1280px;
+  --v4-colonne-article: 720px;
+  --v4-colonne-legal: 768px;
+  --v4-colonne-chapeau: 600px;
+  --v4-carre-surtitre: 16px;
+  --v4-tiret-largeur: 8px;
+  --v4-tiret-hauteur: 1px;
+
+  --v4-police: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --v4-police-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --v4-titre: 500 32px/40px var(--v4-police);
+  --v4-titre-carte: 400 20px/32px var(--v4-police);
+  --v4-intertitre: 500 24px/32px var(--v4-police);
+  --v4-corps: 400 16px/28px var(--v4-police);
+  --v4-vitrine: 500 14px/24px var(--v4-police);
+  --v4-bouton: 500 14px/20px var(--v4-police);
+  --v4-surtitre: 500 14px/16px var(--v4-police);
+  --v4-note: 400 12px/16px var(--v4-police);
+  --v4-etiquette: 600 11px/15.7px var(--v4-police);
+  --v4-nom-offre-interlettrage: 0.02em;
+
+  --v4-courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --v4-courbe-logo: cubic-bezier(0.83, 0, 0.17, 1);
+  --v4-duree-bouton: 150ms;
+  --v4-duree-menu: 200ms;
+  --v4-duree-apparition: 400ms;
+  --v4-duree-appui: 75ms;
+}
+
+/* Sombre : forcé par la bascule du pied… */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --v4-fond: #000000;
+  --v4-encre: #ffffff;
+  --v4-sur-encre: #000000;
+  --v4-encre-2: rgb(255 255 255 / 0.6);
+  --v4-encre-3: rgb(255 255 255 / 0.5);
+  --v4-carte: #141414;
+  --v4-carte-survol: #1f1f1f;
+  --v4-carte-incrustee: #272727;
+  --v4-bandeau: #141414;
+  --v4-panneau: #0a0a0a;
+  --v4-bordure: #292929;
+  --v4-filet: rgb(255 255 255 / 0.08);
+  --v4-doux: #3a3a3a;
+  --v4-doux-survol: #474747;
+  --v4-plein-survol: #cccccc;
+  --v4-lien-souligne: rgb(255 255 255 / 0.2);
+  --v4-serie-precedente: #5980cf;
+  --v4-surtitre-tete: rgb(255 255 255 / 0.6);
+  --v4-succes: #4ade80;
+  --v4-attention: #f8c630;
+  --v4-erreur: #e66565;
+}
+
+/* …ou demandé par l'appareil tant que le clair n'est pas forcé. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --v4-fond: #000000;
+    --v4-encre: #ffffff;
+    --v4-sur-encre: #000000;
+    --v4-encre-2: rgb(255 255 255 / 0.6);
+    --v4-encre-3: rgb(255 255 255 / 0.5);
+    --v4-carte: #141414;
+    --v4-carte-survol: #1f1f1f;
+    --v4-carte-incrustee: #272727;
+    --v4-bandeau: #141414;
+    --v4-panneau: #0a0a0a;
+    --v4-bordure: #292929;
+    --v4-filet: rgb(255 255 255 / 0.08);
+    --v4-doux: #3a3a3a;
+    --v4-doux-survol: #474747;
+    --v4-plein-survol: #cccccc;
+    --v4-lien-souligne: rgb(255 255 255 / 0.2);
+    --v4-serie-precedente: #5980cf;
+    --v4-surtitre-tete: rgb(255 255 255 / 0.6);
+    --v4-succes: #4ade80;
+    --v4-attention: #f8c630;
+    --v4-erreur: #e66565;
+  }
+}

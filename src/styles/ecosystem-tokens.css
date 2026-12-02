@@ -1,55 +1,41 @@
+/* Ancienne couche --eco-* : alias transitoires vers les jetons v4 (tokens.css).
+   Plus aucun accent propre à PARANOIA (le cyan #9fe8ff est retiré). */
 :root {
-  /* Geist (Vercel, open-source) — substitut mesuré à universalSans/universalSansDisplay (xAI, propriétaire).
-     @font-face géré par @fontsource-variable/geist importé dans les layouts. */
-  --eco-font-body: "Geist Variable", "Avenir Next", "Helvetica Neue", sans-serif;
-  --eco-font-display: "Geist Variable", "Avenir Next", "Helvetica Neue", sans-serif;
-  --eco-font-mono: "Geist Mono Variable", "SFMono-Regular", Consolas, monospace;
-
-  /* Monochrome x.ai (goal 2026-07-13). Canvas/ink autoritaires = --xo-* mesurés.
-     --eco-color-signal est l’accent de site : blanc pour JT, patché par sync.sh
-     pour Paranoia (cyan produit). Pas de teinte saturée de marque sur la vitrine. */
-  --eco-color-black: #0a0a0a;
-  --eco-color-graphite: #111111;
-  --eco-color-charcoal: #181818;
-  --eco-color-white: #ffffff;
-  --eco-color-canvas: #0a0a0a;
-  --eco-color-text: #ffffff;
-  --eco-color-text-soft: rgba(255, 255, 255, 0.5);
-  --eco-color-text-muted: rgba(255, 255, 255, 0.45);
-  --eco-color-line-inverse: rgba(255, 255, 255, 0.14);
-  --eco-color-line-inverse-soft: rgba(255, 255, 255, 0.08);
-  --eco-color-signal: #9fe8ff; /* product cold */
-  /* Produit / sémantique uniquement — pas accents de vitrine JT */
-  --eco-color-cold: #9fe8ff;
-  --eco-color-green: #37d67a;
-  --eco-color-red: #ff675f;
-
-  --eco-radius-panel: 12px;
-  --eco-radius-control: 999px;
-  --eco-radius-tight: 4px;
-  --eco-control-min: 2.75rem;
-
-  --eco-space-2: 0.5rem;
-  --eco-space-3: 0.75rem;
-  --eco-space-4: 1rem;
-  --eco-space-5: 1.5rem;
-  --eco-space-6: 2rem;
-  --eco-space-7: 3rem;
-  --eco-space-8: 4rem;
-
-  --eco-container: 1232px;
-  --eco-readable: 70ch;
-  --eco-page-x: 1.25rem;
-
+  --eco-font-body: var(--v4-police);
+  --eco-font-display: var(--v4-police);
+  --eco-font-mono: var(--v4-police-mono);
+  --eco-color-black: var(--v4-panneau);
+  --eco-color-graphite: var(--v4-carte);
+  --eco-color-charcoal: var(--v4-carte);
+  --eco-color-white: var(--v4-carte);
+  --eco-color-canvas: var(--v4-fond);
+  --eco-color-text: var(--v4-encre);
+  --eco-color-text-soft: var(--v4-encre-2);
+  --eco-color-text-muted: var(--v4-encre-3);
+  --eco-color-line-inverse: var(--v4-filet);
+  --eco-color-line-inverse-soft: var(--v4-filet);
+  --eco-color-signal: var(--v4-cobalt);
+  --eco-color-cold: var(--v4-cobalt);
+  --eco-color-green: var(--v4-succes);
+  --eco-color-red: var(--v4-erreur);
+  --eco-radius-panel: var(--v4-rayon);
+  --eco-radius-control: var(--v4-rayon);
+  --eco-radius-tight: var(--v4-rayon);
+  --eco-control-min: var(--v4-hauteur-bouton);
+  --eco-space-2: 8px;
+  --eco-space-3: 12px;
+  --eco-space-4: 16px;
+  --eco-space-5: var(--v4-marge-carte);
+  --eco-space-6: 32px;
+  --eco-space-7: 48px;
+  --eco-space-8: 64px;
+  --eco-container: calc(var(--v4-conteneur) - 48px);
+  --eco-readable: var(--v4-colonne-article);
+  --eco-page-x: 16px;
   --eco-z-header: 50;
-  --eco-motion-fast: 150ms;
-  --eco-motion-standard: 220ms;
-  --eco-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --eco-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --eco-motion-fast: var(--v4-duree-bouton);
+  --eco-motion-standard: var(--v4-duree-menu);
+  --eco-ease-out: var(--v4-courbe);
+  --eco-ease-snap: var(--v4-courbe);
 }
-
-@media (min-width: 768px) {
-  :root {
-    --eco-page-x: 2rem;
-  }
-}
+@media (min-width: 640px) { :root { --eco-page-x: 24px; } }
