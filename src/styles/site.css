@@ -219,10 +219,10 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 .heros--partage .heros__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
 @media (max-width: 1023px) { .heros--partage .heros__grille { grid-template-columns: 1fr; gap: 32px; } }
 
-/* ---------- Faisceau (emplacement réservé) ---------- */
-.faisceau { position: relative; height: 232px; margin-top: 24px; pointer-events: none; }
-.faisceau canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.faisceau--pied { position: absolute; inset: 0 0 auto 0; height: 232px; margin: 0; opacity: 0.1; }
+/* ---------- Faisceau (module commun, src/faisceau/faisceau.css) ---------- */
+.heros .faisceau[data-faisceau] { margin-top: 24px; }
+.heros .faisceau + .heros__chapeau { position: relative; z-index: 1; margin-top: 0; }
+.pied .faisceau[data-faisceau] { position: absolute; inset: 0 0 auto 0; }
 
 /* ---------- Cartes, tuiles, panneau ---------- */
 .carte { background: var(--v4-carte); padding: var(--v4-marge-carte); }

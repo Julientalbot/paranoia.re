@@ -33,6 +33,8 @@ function appliquerTheme(choix: Choix) {
 
 function appliquerMouvement(pause: boolean) {
   if (pause) root.dataset.motion = 'paused'; else delete root.dataset.motion;
+  // Attribut lu par le module commun du faisceau (brancher.mjs) pour la pause globale.
+  root.toggleAttribute('data-motion-paused', pause);
   document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]').forEach((b) => {
     b.setAttribute('aria-pressed', String(pause));
     const libelle = b.querySelector('[data-motion-label]');

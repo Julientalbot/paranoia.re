@@ -1,0 +1,88 @@
+/* Faisceau — emplacement, repli sans script et variante de pied de page. Version 1.0.0.
+ *
+ * Emplacement à réserver (un par page, plus celui du pied) :
+ *   <div class="faisceau" data-faisceau="trajectoire" aria-hidden="true"><canvas></canvas></div>
+ * Bande de 232 px ; le canevas fait 575 px de haut et déborde vers le bas sous un masque en fondu
+ * (mesures de l'accueil de la référence : canevas 1336 × 575, bande 232 px, masque
+ * linear-gradient(black 78%, transparent)). Le contenu qui suit passe au-dessus : lui donner
+ * position: relative (ou z-index: 1) et poser le texte sur bandeau.
+ *
+ * Sans script, l'image fixe (export/<motif>-bande-<thème>.svg) est posée en fond. brancher.mjs
+ * ajoute data-faisceau-monte quand le canevas est monté, ce qui retire l'image.
+ * Les URL sont relatives à ce fichier : copier le dossier avec export/, ou redéfinir
+ * --faisceau-image-clair / --faisceau-image-sombre.
+ */
+
+.faisceau[data-faisceau] {
+  --faisceau-bande: 232px;
+  --faisceau-hauteur: 575px;
+  --faisceau-masque: linear-gradient(black 78%, transparent);
+  position: relative;
+  z-index: 0;
+  height: var(--faisceau-bande);
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.faisceau[data-faisceau] > canvas,
+.faisceau[data-faisceau]::before {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: block;
+  width: 100%;
+  height: var(--faisceau-hauteur);
+  -webkit-mask-image: var(--faisceau-masque);
+  mask-image: var(--faisceau-masque);
+}
+
+/* Repli sans script (et avant montage) : image fixe du thème clair, ou sombre. */
+.faisceau[data-faisceau]::before {
+  content: "";
+  background: var(--faisceau-image-clair, none) center top / cover no-repeat;
+}
+.faisceau[data-faisceau][data-faisceau-monte]::before { content: none; }
+.faisceau[data-faisceau]:not([data-faisceau-monte]) > canvas { visibility: hidden; }
+
+:root.dark .faisceau[data-faisceau]::before,
+:root[data-theme="dark"] .faisceau[data-faisceau]::before {
+  background-image: var(--faisceau-image-sombre, none);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark):not([data-theme]) .faisceau[data-faisceau]::before {
+    background-image: var(--faisceau-image-sombre, none);
+  }
+}
+
+.faisceau[data-faisceau=""],
+.faisceau[data-faisceau="trajectoire"] { --faisceau-image-clair: url("export/trajectoire-bande-clair.svg"); --faisceau-image-sombre: url("export/trajectoire-bande-sombre.svg"); }
+.faisceau[data-faisceau="rangees"]     { --faisceau-image-clair: url("export/rangees-bande-clair.svg");     --faisceau-image-sombre: url("export/rangees-bande-sombre.svg"); }
+.faisceau[data-faisceau="ondes"]       { --faisceau-image-clair: url("export/ondes-bande-clair.svg");       --faisceau-image-sombre: url("export/ondes-bande-sombre.svg"); }
+.faisceau[data-faisceau="perspective"] { --faisceau-image-clair: url("export/perspective-bande-clair.svg"); --faisceau-image-sombre: url("export/perspective-bande-sombre.svg"); }
+.faisceau[data-faisceau="orbites"]     { --faisceau-image-clair: url("export/orbites-bande-clair.svg");     --faisceau-image-sombre: url("export/orbites-bande-sombre.svg"); }
+.faisceau[data-faisceau="paraboles"]   { --faisceau-image-clair: url("export/paraboles-bande-clair.svg");   --faisceau-image-sombre: url("export/paraboles-bande-sombre.svg"); }
+.faisceau[data-faisceau="sillage"]     { --faisceau-image-clair: url("export/sillage-bande-clair.svg");     --faisceau-image-sombre: url("export/sillage-bande-sombre.svg"); }
+
+/* Pied de page : 10 % d'opacité, demi-vitesse et demi-cadence (réglées par brancher.mjs),
+   bande de 232 px dans un canevas de 552 px, fondu à gauche de 6 à 30 % (mesure du pied de la référence). */
+.faisceau[data-faisceau][data-faisceau-variante="pied"] {
+  --faisceau-hauteur: 552px;
+  --faisceau-masque: linear-gradient(to right, transparent 6%, black 30%), linear-gradient(black 42%, transparent);
+  opacity: 0.1;
+}
+.faisceau[data-faisceau][data-faisceau-variante="pied"] > canvas,
+.faisceau[data-faisceau][data-faisceau-variante="pied"]::before {
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Petits écrans : même bande, canevas moins haut (le dessin se recalcule à la taille). */
+@media (max-width: 640px) {
+  .faisceau[data-faisceau] { --faisceau-hauteur: 420px; }
+}
+
+/* Impression : l'image fixe, jamais le canevas. */
+@media print {
+  .faisceau[data-faisceau] > canvas { display: none; }
+  .faisceau[data-faisceau]::before { content: ""; }
+}

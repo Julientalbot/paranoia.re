@@ -1,8 +1,13 @@
 ---
-// Emplacement du faisceau (charte v4, contrat commun). Le module commun
-// _assets/charte-v4-2026-12-02/fondations/faisceau/faisceau.mjs n'était pas livré
-// (pas de LIVRE.md) au moment de ce lot : l'emplacement est réservé et reste vide.
-interface Props { motif?: string; pied?: boolean; }
-const { motif = 'trajectoire', pied = false } = Astro.props;
+// Faisceau de la charte v4 : module commun recopié dans src/faisceau/ (voir PROVENANCE.md),
+// branché côté client par brancher.mjs. Sans script : image SVG fixe du thème.
+// Un en tête de l'accueil, un au pied (variante « pied » : 10 % d'opacité, demi-vitesse).
+import '../../faisceau/faisceau.css';
+interface Props { motif?: string; pied?: boolean; graine?: number; }
+const { motif = 'trajectoire', pied = false, graine = 1 } = Astro.props;
 ---
-<div class:list={['faisceau', pied && 'faisceau--pied']} data-faisceau={motif} aria-hidden="true"><canvas></canvas></div>
+<div class="faisceau" data-faisceau={motif} data-faisceau-graine={String(graine)} data-faisceau-variante={pied ? 'pied' : undefined} aria-hidden="true"><canvas></canvas></div>
+
+<script>
+  import '../../faisceau/brancher.mjs';
+</script>

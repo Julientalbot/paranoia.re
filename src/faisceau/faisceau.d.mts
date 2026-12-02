@@ -1,0 +1,66 @@
+// Types du module faisceau (pour les sites en TypeScript : julientalbot.com, talaria.re…).
+export type Motif = 'trajectoire' | 'rangees' | 'ondes' | 'perspective' | 'orbites' | 'paraboles' | 'sillage'
+export type Theme = 'auto' | 'clair' | 'sombre'
+
+export const VERSION: string
+export const MOTIFS: readonly Motif[]
+
+export interface OptionsCanevas {
+  motif?: Motif
+  theme?: Theme
+  graine?: number
+  /** multiplicateur d'opacité, 0 à 1 (1 = 40 % par famille) */
+  opacite?: number
+  /** lignes par famille (40 par défaut) */
+  lignes?: number
+  /** épaisseur du trait en px CSS (1 par défaut) */
+  epaisseur?: number
+  /** multiplicateur de vitesse (1 = 21 px/s le long des lignes) */
+  vitesse?: number
+  /** images par seconde au plus (60 par défaut) */
+  cadence?: number
+  /** démarrage ×10 qui retombe sur 6 s (true par défaut) */
+  demarrage?: boolean
+  /** révélation en 1 200 ms (true par défaut) */
+  revelation?: boolean
+}
+
+export interface Faisceau {
+  pause(): void
+  reprendre(): void
+  detruire(): void
+}
+
+export function monterFaisceau(canvas: HTMLCanvasElement, options?: OptionsCanevas): Faisceau
+
+export interface OptionsSVG {
+  motif?: Motif
+  largeur?: number
+  hauteur?: number
+  theme?: 'clair' | 'sombre'
+  graine?: number
+  opacite?: number
+  lignes?: number
+  epaisseur?: number
+  /** rectangle de fond du thème (true par défaut) */
+  fond?: boolean
+  /** taille d'affichage, ex. '210mm' (sinon largeur/hauteur en px) */
+  largeurAffichee?: string | number
+  hauteurAffichee?: string | number
+}
+
+export function faisceauSVG(options?: OptionsSVG): string
+
+export interface Ligne {
+  famille: 'bleu' | 'rouge'
+  points: number[]
+  tiret: number
+  periode: number
+  decalage: number
+}
+export function geometrie(motif: Motif, largeur: number, hauteur: number, graine?: number, lignes?: number): {
+  motif: Motif
+  largeur: number
+  hauteur: number
+  lignes: Ligne[]
+}
