@@ -29,8 +29,8 @@ interface Props {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const DEFAULT_OG_IMAGE = '/social/linkedin-share.png';
-const DEFAULT_TWITTER_IMAGE = '/social/x-card.png';
+const DEFAULT_OG_IMAGE = '/social/partage.png';
+const DEFAULT_TWITTER_IMAGE = '/social/partage.png';
 
 const {
   title,
@@ -54,7 +54,7 @@ const resolvedHeaderCtaLabel = headerCtaLabel ?? (isEnglish ? 'Request pilot acc
 const canonicalUrl = new URL(canonicalPath, 'https://paranoia.re').toString();
 const resolvedOgImage = ogImage ?? image ?? DEFAULT_OG_IMAGE;
 const resolvedTwitterImage = twitterImage ?? image ?? DEFAULT_TWITTER_IMAGE;
-const resolvedOgImageHeight = ogImageHeight ?? (resolvedOgImage === DEFAULT_OG_IMAGE ? 627 : 630);
+const resolvedOgImageHeight = ogImageHeight ?? 630;
 const ogImageUrl = new URL(resolvedOgImage, 'https://paranoia.re').toString();
 const twitterImageUrl = new URL(resolvedTwitterImage, 'https://paranoia.re').toString();
 const structuredDataItems = Array.isArray(structuredData) ? structuredData : [structuredData];

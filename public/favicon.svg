@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 128 128" role="img" aria-labelledby="title">
   <title id="title">Paranoia</title>
-  <desc id="desc">Favicon Paranoia</desc>
-  <rect width="64" height="64" rx="12" fill="#050505"/>
-  <text x="14" y="46" fill="#ffffff" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="41" font-weight="900">P</text>
-  <circle cx="49" cy="45" r="5.5" fill="#9fe8ff"/>
+  <rect width="128" height="128" rx="24" fill="#000000"/>
+  <text x="28" y="91" fill="#ffffff" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text>
 </svg>
