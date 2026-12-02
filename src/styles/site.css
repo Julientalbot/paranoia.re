@@ -56,13 +56,14 @@ img, svg { display: block; }
 @media (max-width: 639px) { .conteneur { padding-inline: 16px; } }
 
 /* ---------- Typographie ---------- */
-.titre, h1.titre, h2.titre {
+.titre {
   font: var(--v4-titre);
   letter-spacing: normal;
   text-wrap: balance;
 }
 .surtitre + .titre, .surtitre-tete + .titre { margin-top: 8px; }
 @media (max-width: 639px) { .titre { font-size: 24px; line-height: 32px; } }
+.titre-carte.bandeau { max-width: var(--v4-colonne-chapeau); }
 
 .titre-carte { font: var(--v4-titre-carte); }
 @media (max-width: 639px) { .titre-carte { font-size: 18px; } }
@@ -434,3 +435,28 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 }
 :root[data-motion="paused"] .console[data-anime] .console__ligne,
 :root[data-motion="paused"] .avant-apres[data-anime] .avant-apres__bloc { opacity: 1; }
+
+/* ---------- Compléments de mise en page ---------- */
+.section-tuiles { margin-top: 48px; }
+.tuile__ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mini-rangees > div {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px;
+  padding: 8px 0; border-top: 1px solid var(--v4-filet);
+}
+.mini-rangees dt { font: 400 12px/24px var(--v4-police-mono); color: var(--v4-encre-2); }
+.mini-rangees dd { font: var(--v4-vitrine); color: var(--v4-encre); }
+@media (min-width: 640px) {
+  .avant-apres { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.tuiles + .tuiles, .tuiles + .console, .console + .tuiles { margin-top: var(--v4-rainure); }
+.intro-actions { margin-top: 16px; }
+.intro-section + .appel, .intro-actions + .appel { margin-top: 24px; }
+.intro-section + .tuiles, .intro-section + .carte, .intro-actions + .tuiles, .intro-actions + .panneau { margin-top: 24px; }
+.carte--carte-exposition { display: grid; gap: 16px; }
+.limite { display: flex; flex-wrap: wrap; gap: 8px; font: var(--v4-vitrine); }
+.resume-rapports { display: grid; gap: 16px; margin-bottom: var(--v4-rainure); }
+.mini-rangees--larges { display: grid; }
+.mini-rangee { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; padding: 8px 0; border-top: 1px solid var(--v4-filet); font: var(--v4-vitrine); }
+.mini-rangee__cle { color: var(--v4-encre-2); }
+@media (max-width: 767px) { .mini-rangee { grid-template-columns: 1fr; gap: 0; } }
+.carte + .console { margin-top: var(--v4-rainure); }

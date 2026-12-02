@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AgentTraceDemo from '../components/living-artefacts/AgentTraceDemo.astro';
-import ChatBubbleDemo from '../components/living-artefacts/ChatBubbleDemo.astro';
-import HeroHeadline from '../components/living-artefacts/HeroHeadline.astro';
-
-import GridShimmer from '../components/living-artefacts/GridShimmer.astro';
-import ArtefactCard from '../components/living-artefacts/ArtefactCard.astro';
-import LivePulse from '../components/living-artefacts/LivePulse.astro';
 import FormContact from '../components/FormContact.astro';
+import Heros from '../components/v4/Heros.astro';
+import TeteSection from '../components/v4/TeteSection.astro';
+import Tuile from '../components/v4/Tuile.astro';
+import Console from '../components/v4/Console.astro';
+import AvantApres from '../components/v4/AvantApres.astro';
+import Bouton from '../components/v4/Bouton.astro';
+import Coches from '../components/v4/Coches.astro';
+import Surtitre from '../components/v4/Surtitre.astro';
+import RangeeAppel from '../components/v4/RangeeAppel.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
 const heroDetectSteps = [
@@ -27,6 +29,13 @@ const transparencyRows = [
   { tag: '90j', label: 'Conservation 90 jours maximum.' },
   { tag: 'off', label: 'Prompts non stockés côté Paranoia.' },
   { tag: 'rm', label: 'Suppression sur demande.' },
+];
+
+const avantApres = [
+  { role: 'user' as const, text: 'Peux-tu résumer le contrat Atelier Kanopé ? Contact : Maya Hoarau, direction ops, maya.hoarau@atelier-kanope.example. Dossier fournisseur K-47B. Inclure la clause 4.2.' },
+  { role: 'assistant' as const, text: 'Peux-tu résumer le contrat [Organisation] ? Contact : [Prénom] [Nom], [Rôle], [Email]. Dossier fournisseur [Identifiant]. Inclure la clause 4.2.' },
+  { role: 'user' as const, text: 'Quelle est la politique de conservation des prompts ?' },
+  { role: 'assistant' as const, text: 'Quelle est la politique de conservation des [documents] ?' },
 ];
 
 const productFaq = {
@@ -61,195 +70,97 @@ const productFaq = {
 ---
 
 <BaseLayout title="Paranoia — réduire l’exposition des prompts IA" structuredData={productFaq}>
-  <main id="main" class="xo-page xo-page--product xo-home">
-    <section class="xo-shell xo-home-hero xo-home-hero--stack" aria-labelledby="home-title">
-      <div class="xo-hero-lead">
-        <p class="xo-kicker">Confidentialité des prompts IA · pilote privé</p>
-        <HeroHeadline
-          id="home-title"
-          class="xo-title--wide"
-          text="Réduire l’exposition avant l’envoi."
-        />
-        <p class="xo-subtitle">
-          Paranoia détecte, masque et fait relire les contenus sensibles d’un prompt avant usage d’un assistant IA.
-          Un seul rôle : rendre visible ce qui risque de sortir.
-        </p>
-        <ul class="paranoia-hero-limits" aria-label="Limites du pilote Paranoia">
-          <li>Avant l’envoi.</li>
-          <li>Validation humaine.</li>
-          <li>Prompts non stockés côté Paranoia.</li>
-        </ul>
-        <div class="xo-actions">
-          <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF} data-event="primary_cta_click">Demander un accès pilote</a>
-          <a class="xo-button" href="/rapports-incidents" data-event="transparency_click">Voir la transparence</a>
-        </div>
+  <main id="main">
+    <Heros surtitre="Confidentialité des prompts IA · pilote privé" titre="Réduire l’exposition avant l’envoi." id="home-title" faisceau>
+      <p class="chapeau bandeau">
+        <span>Paranoia détecte, masque et fait relire les contenus sensibles d’un prompt avant usage d’un assistant IA. Un seul rôle : rendre visible ce qui risque de sortir.</span>
+      </p>
+      <div class="actions">
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="primary_cta_click">Demander un accès pilote</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">Voir la transparence</Bouton>
       </div>
+      <Coches ligne label="Limites du pilote Paranoia" items={['Avant l’envoi.', 'Validation humaine.', 'Prompts non stockés côté Paranoia.']} />
+    </Heros>
 
-      <div class="xo-hero-tray" aria-label="Quatre artefacts de la revue de prompt Paranoia">
-        <ArtefactCard label="Détection" href="/securite" cta="Voir la sécurité →" ariaLabel="Détection des champs sensibles" event="security_click">
-          <AgentTraceDemo
-            title="paranoia/prompt-review"
-            progressLabel="5 champs"
-            steps={heroDetectSteps}
-          />
-        </ArtefactCard>
-
-        <ArtefactCard label="Avant / après" href="/confidentialite-prompts-ia" cta="Voir la confidentialité →" ariaLabel="Prompt avant et après masquage" event="privacy_click">
-          <ChatBubbleDemo
-            messages={[
-              { role: 'user', text: 'Peux-tu résumer le contrat Atelier Kanopé ? Contact : Maya Hoarau, direction ops, maya.hoarau@atelier-kanope.example. Dossier fournisseur K-47B. Inclure la clause 4.2.' },
-              { role: 'assistant', text: 'Peux-tu résumer le contrat [Organisation] ? Contact : [Prénom] [Nom], [Rôle], [Email]. Dossier fournisseur [Identifiant]. Inclure la clause 4.2.' },
-              { role: 'user', text: 'Quelle est la politique de conservation des prompts ?' },
-              { role: 'assistant', text: 'Quelle est la politique de conservation des [documents] ?' },
-            ]}
-          />
-        </ArtefactCard>
-
-        <ArtefactCard label="Transparence" href="/rapports-incidents" cta="Lire la transparence →" ariaLabel="Transparence des données" event="transparency_click">
-          <div class="xo-tile-stream">
-            <div class="xo-tile-stream__head">
-              <span>Données</span>
-              <LivePulse label="documenté" />
-            </div>
+    <section class="conteneur section-tuiles" aria-label="Quatre artefacts de la revue de prompt Paranoia">
+      <div class="tuiles tuiles--2">
+        <Tuile nom="Détection" href="/securite" cta="Voir la sécurité" event="security_click" double titreId="tuile-detection" ariaLabel="Détection des champs sensibles">
+          <Console title="paranoia/prompt-review" progressLabel="5 champs" steps={heroDetectSteps} />
+        </Tuile>
+        <Tuile nom="Avant / après" href="/confidentialite-prompts-ia" cta="Voir la confidentialité" event="privacy_click" double titreId="tuile-avant-apres" ariaLabel="Prompt avant et après masquage">
+          <AvantApres messages={avantApres} />
+        </Tuile>
+        <Tuile nom="Transparence" href="/rapports-incidents" cta="Lire la transparence" event="transparency_click" titreId="tuile-transparence" ariaLabel="Transparence des données">
+          <div class="tuile__ligne"><span class="tuile__titre">Données</span><span class="etiquette">documenté</span></div>
+          <dl class="mini-rangees">
             {transparencyRows.map((row) => (
-              <div class="xo-tile-stream__row">
-                <span>{row.tag}</span>
-                <strong>{row.label}</strong>
-              </div>
+              <div><dt class="mono">{row.tag}</dt><dd>{row.label}</dd></div>
             ))}
+          </dl>
+        </Tuile>
+        <Tuile nom="Exposition" href="/securite" cta="Voir la sécurité" event="security_click" panneau titreId="tuile-exposition" ariaLabel="Champs sensibles détectés dans un prompt">
+          <div>
+            <p class="tuile__texte">exposition</p>
+            <p class="titre-carte bandeau"><span>5 champs sensibles détectés</span></p>
           </div>
-        </ArtefactCard>
-
-        <ArtefactCard label="Exposition" href="/securite" cta="Voir la sécurité →" ariaLabel="Champs sensibles détectés dans un prompt" event="security_click">
-          <div class="paranoia-review-body">
-            <div class="paranoia-exposure">
-              <div>
-                <span>exposition</span>
-                <strong>5 champs sensibles détectés</strong>
-              </div>
-              <div class="paranoia-exposure-bar" aria-hidden="true"><i></i></div>
-            </div>
-            <div class="paranoia-token-grid" role="list" aria-label="Types de données détectées">
-              <span role="listitem">personne</span>
-              <span role="listitem">email</span>
-              <span role="listitem">org</span>
-              <span role="listitem">rôle</span>
-              <span role="listitem">id</span>
-            </div>
+          <div class="jauge" aria-hidden="true"><div class="jauge__plein"></div></div>
+          <div class="jetons" role="list" aria-label="Types de données détectées">
+            <span class="jeton" role="listitem">personne</span>
+            <span class="jeton" role="listitem">email</span>
+            <span class="jeton" role="listitem">org</span>
+            <span class="jeton" role="listitem">rôle</span>
+            <span class="jeton" role="listitem">id</span>
           </div>
-        </ArtefactCard>
+        </Tuile>
       </div>
     </section>
 
-    <section id="concrete" class="xo-shell xo-section xo-compact-section" aria-labelledby="concrete-title">
-      <div class="xo-proof-layout">
-        <div class="xo-proof-copy">
-          <p class="xo-kicker">Cas-type réaliste</p>
-          <h2 id="concrete-title" class="xo-title xo-title--section">Un contrat, cinq champs, une version relue.</h2>
-          <p>
+    <section id="concrete" class="section conteneur" aria-labelledby="concrete-title">
+      <TeteSection surtitre="Cas-type réaliste" titre="Un contrat, cinq champs, une version relue." id="concrete-title" picto="trace" />
+      <div class="tuiles tuiles--2">
+        <article class="tuile">
+          <p class="tuile__texte">
             Un prompt de synthèse de contrat contient un nom, un email, une organisation, un rôle et un identifiant.
             Paranoia les détecte, les masque, et laisse l’utilisateur décider avant l’envoi.
           </p>
-        </div>
-        <AgentTraceDemo
-          title="paranoia/prompt-review"
-          progressLabel="5 champs"
-          steps={[
-            { prompt: '❯', text: 'Analyser le prompt avant envoi.', dim: true },
-            { text: 'Scanning...', dim: true },
-            { prompt: '▸', text: 'detect personne → "Maya Hoarau"', accent: true, progress: 20 },
-            { prompt: '▸', text: 'detect email → maya.hoarau@atelier-kanope.example', accent: true, progress: 40 },
-            { prompt: '▸', text: 'detect org → "Atelier Kanopé"', accent: true, progress: 60 },
-            { prompt: '▸', text: 'detect id → "K-47B"', accent: true, progress: 80 },
-            { prompt: '▸', text: 'detect rôle → "direction ops"', accent: true, progress: 100 },
-            { prompt: '✓', text: '5 champs détectés. Masquage prêt.', accent: true },
-            { text: 'rule: mask before send', dim: true },
-            { text: 'state: review required', dim: true },
-          ]}
-        />
-      </div>
-
-      <div class="xo-proof-layout" style="margin-top: 3rem;">
-        <div class="xo-proof-copy">
-          <p class="xo-kicker">Avant / après</p>
-          <h3 class="xo-title xo-title--section" style="font-size: clamp(1.5rem, 2vw, 2rem);">Le prompt garde son intention, pas ses secrets.</h3>
-          <p>
-            À gauche, le prompt brut. À droite, la version relue. L’intention de travail reste intacte.
-          </p>
-        </div>
-        <a
-          class="xo-artifact-panel xo-card-shimmer"
-          href="/confidentialite-prompts-ia"
-          data-event="privacy_click"
-          aria-label="Voir la confidentialité des prompts — avant et après masquage"
-          style="padding: 0; overflow: hidden; text-decoration: none; color: inherit;"
-        >
-          <ChatBubbleDemo
-            messages={[
-              { role: 'user', text: 'Peux-tu résumer le contrat Atelier Kanopé ? Contact : Maya Hoarau, direction ops, maya.hoarau@atelier-kanope.example. Dossier fournisseur K-47B. Inclure la clause 4.2.' },
-              { role: 'assistant', text: 'Peux-tu résumer le contrat [Organisation] ? Contact : [Prénom] [Nom], [Rôle], [Email]. Dossier fournisseur [Identifiant]. Inclure la clause 4.2.' },
-              { role: 'user', text: 'Quelle est la politique de conservation des prompts ?' },
-              { role: 'assistant', text: 'Quelle est la politique de conservation des [documents] ?' },
-            ]}
-          />
-        </a>
-      </div>
-    </section>
-
-    <section id="proof" class="xo-shell xo-section" aria-labelledby="proof-title" style="position: relative;">
-      <GridShimmer count={14} style="position: absolute; inset: 0; pointer-events: none;" />
-      <div class="xo-proof-layout" style="position: relative;">
-        <div class="xo-proof-copy">
-          <p class="xo-kicker">Preuve</p>
-          <h2 id="proof-title" class="xo-title xo-title--section">Transparence documentée, pas promesse.</h2>
-          <p>
-            Sentry pour les crashs, Vercel Analytics pour l’usage agrégé, conservation 90 jours maximum,
-            prompts non stockés côté Paranoia, suppression sur demande. Tout est nommé sur la page transparence.
-          </p>
-        </div>
-        <a class="xo-path-card xo-card-shimmer" href="/rapports-incidents" data-event="transparency_click">
-          <div class="xo-path-artifact" aria-hidden="true">
-            <div><span>01</span><strong>collecte</strong></div>
-            <div><span>02</span><strong>conservation</strong></div>
-            <div class="is-output"><span>03</span><strong>suppression</strong></div>
-          </div>
-          <div>
-            <p class="xo-label">Transparence</p>
-            <h3>Lire le périmètre exact.</h3>
-            <p>Rapports techniques, exclusions, durée de conservation, support et suppression.</p>
-          </div>
-          <span class="xo-card-arrow">Lire la transparence →</span>
-        </a>
-      </div>
-    </section>
-
-    <section id="cta" class="xo-shell xo-section" aria-labelledby="start-title">
-      <div class="xo-start-paths">
-        <article class="xo-start-panel">
-          <div>
-            <p class="xo-label">Pilote privé</p>
-            <h2 id="start-title">Demander un accès pilote.</h2>
-          </div>
-          <p>
-            Envoyez trois lignes, pas un dossier. Le premier échange sert seulement à vérifier
-            si Paranoia répond au risque réel.
-          </p>
-          <FormContact lang="fr" />
-          <p class="pilot-hint">Email direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
+          <Console title="paranoia/prompt-review" progressLabel="5 champs" steps={heroDetectSteps} />
         </article>
-        <a class="xo-path-card xo-card-shimmer" href="/cas-usages" data-event="cases_click">
-          <div class="xo-path-artifact" aria-hidden="true">
-            <div><span>01</span><strong>contrats</strong></div>
-            <div><span>02</span><strong>RH</strong></div>
-            <div class="is-output"><span>03</span><strong>support</strong></div>
+        <article class="tuile" aria-labelledby="avant-apres-title">
+          <Surtitre picto="oeil">Avant / après</Surtitre>
+          <h3 id="avant-apres-title" class="titre-carte bandeau"><span>Le prompt garde son intention, pas ses secrets.</span></h3>
+          <p class="tuile__texte">À gauche, le prompt brut. À droite, la version relue. L’intention de travail reste intacte.</p>
+          <AvantApres messages={avantApres} />
+          <div class="tuile__pied"><Bouton href="/confidentialite-prompts-ia" event="privacy_click" ariaLabel="Voir la confidentialité des prompts — avant et après masquage">Voir la confidentialité</Bouton></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="proof" class="section conteneur" aria-labelledby="proof-title">
+      <TeteSection surtitre="Preuve" titre="Transparence documentée, pas promesse." id="proof-title" picto="liste" />
+      <p class="texte intro-section">
+        Sentry pour les crashs, Vercel Analytics pour l’usage agrégé, conservation 90 jours maximum,
+        prompts non stockés côté Paranoia, suppression sur demande. Tout est nommé sur la page transparence.
+      </p>
+      <div class="appel">
+        <RangeeAppel surtitre="Transparence" titre="Lire le périmètre exact." texte="Rapports techniques, exclusions, durée de conservation, support et suppression." items={['collecte', 'conservation', 'suppression']} href="/rapports-incidents" cta="Lire la transparence" event="transparency_click" picto="liste" />
+      </div>
+    </section>
+
+    <section id="cta" class="section conteneur" aria-labelledby="start-title">
+      <TeteSection surtitre="Pilote privé" titre="Demander un accès pilote." id="start-title" picto="courrier" />
+      <div class="appel">
+        <div class="appel__rangee">
+          <div class="appel__gauche">
+            <p class="texte">
+              Envoyez trois lignes, pas un dossier. Le premier échange sert seulement à vérifier
+              si Paranoia répond au risque réel.
+            </p>
+            <p class="texte">Email direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
-          <div>
-            <p class="xo-label">Cas d’usage</p>
-            <h3>Vérifier sur votre flux.</h3>
-            <p>Contrats, RH, support, opérations : un exemple concret par contexte.</p>
-          </div>
-          <span class="xo-card-arrow">Voir les cas →</span>
-        </a>
+          <div class="appel__droite"><FormContact lang="fr" /></div>
+        </div>
+        <hr class="filet" />
+        <RangeeAppel surtitre="Cas d’usage" titre="Vérifier sur votre flux." texte="Contrats, RH, support, opérations : un exemple concret par contexte." items={['contrats', 'RH', 'support']} href="/cas-usages" cta="Voir les cas" event="cases_click" picto="trace" />
       </div>
     </section>
   </main>

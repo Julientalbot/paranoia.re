@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Heros from '../components/v4/Heros.astro';
+import TeteSection from '../components/v4/TeteSection.astro';
+import Bouton from '../components/v4/Bouton.astro';
+import RangeeAppel from '../components/v4/RangeeAppel.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
-import HeroHeadline from '../components/living-artefacts/HeroHeadline.astro';
 
-import LivePulse from '../components/living-artefacts/LivePulse.astro';
 
 const reportItems = [
   {
@@ -70,100 +72,54 @@ const transparencyFaq = {
   canonicalPath="/rapports-incidents"
   structuredData={transparencyFaq}
 >
-  <main id="main" class="xo-page xo-page--product">
-    <section class="xo-shell xo-home-hero--stack" aria-labelledby="incidents-title">
-      <div class="xo-hero-lead">
-        <p class="xo-kicker">Transparence</p>
-        <HeroHeadline id="incidents-title" class="xo-title--wide" text="Ce qui est envoyé. Ce qui ne l’est pas." />
-        <p class="xo-subtitle">
-          Paranoia peut utiliser Sentry pour diagnostiquer les bugs et la stabilité du pilote.
-          Les rapports automatiques concernent le fonctionnement technique, pas le contenu des prompts.
-          Vercel Analytics et Speed Insights mesurent l’usage agrégé du site, sans collecter le texte des prompts.
-        </p>
-        <div class="xo-actions">
-          <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF} data-event="support_mail_click">Contacter le support</a>
-          <a class="xo-button" href="/#concrete" data-event="product_click">Retour au produit</a>
-        </div>
+  <main id="main">
+    <Heros surtitre="Transparence" titre="Ce qui est envoyé. Ce qui ne l’est pas." id="incidents-title">
+      <p class="chapeau bandeau">
+        <span>Paranoia peut utiliser Sentry pour diagnostiquer les bugs et la stabilité du pilote. Les rapports automatiques concernent le fonctionnement technique, pas le contenu des prompts. Vercel Analytics et Speed Insights mesurent l’usage agrégé du site, sans collecter le texte des prompts.</span>
+      </p>
+      <div class="actions">
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Contacter le support</Bouton>
+        <Bouton href="/#concrete" event="product_click">Retour au produit</Bouton>
       </div>
-    </section>
+    </Heros>
 
-    <section class="xo-shell xo-section" aria-labelledby="reports-title">
-      <div style="position: relative;">
-        <div class="xo-grid-shimmer" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; opacity: 0.4;">
-          <div class="xo-grid-shimmer-line" style="top: 20%; --xo-shimmer-color: var(--v4-cobalt); --xo-shimmer-color-2: var(--v4-signal); --xo-shimmer-duration: 2.58s; --xo-shimmer-delay: 2.82s;"></div>
-          <div class="xo-grid-shimmer-line" style="top: 45%; --xo-shimmer-color: var(--v4-cobalt); --xo-shimmer-color-2: var(--v4-signal); --xo-shimmer-duration: 2.06s; --xo-shimmer-delay: 3.85s;"></div>
-          <div class="xo-grid-shimmer-line" style="top: 70%; --xo-shimmer-color: var(--v4-cobalt); --xo-shimmer-color-2: var(--v4-signal); --xo-shimmer-duration: 2.21s; --xo-shimmer-delay: 0.77s;"></div>
-        </div>
-        <div class="xo-proof-layout" style="position: relative;">
-          <div class="xo-proof-copy">
-            <p class="xo-kicker">Rapports techniques</p>
-            <h2 id="reports-title" class="xo-title xo-title--section">Le périmètre reste étroit.</h2>
-            <p>Le suivi sert à corriger le produit pilote, pas à inspecter les prompts des utilisateurs.</p>
-            <div class="xo-actions">
-              <a class="xo-button" href={PARANOIA_CONTACT_HREF} data-event="support_mail_click">Contacter le support →</a>
-            </div>
-          </div>
-          <a
-            class="xo-artifact-panel"
-            href="#report-details"
-            aria-label="Voir le détail des rapports techniques"
-            style="text-decoration: none; color: inherit;"
-          >
-            <div class="xo-tile-stream" style="border: 1px solid var(--xo-line); border-radius: var(--xo-radius-artifact, 16px);">
-              <div class="xo-tile-stream__head">
-                <span>Rapports techniques</span>
-                <LivePulse label="périmètre étroit" variant="locked" />
-              </div>
-              {reportItems.map((item) => (
-                <div class="xo-tile-stream__row">
-                  <span>{item.label}</span>
-                  <strong>{item.title}</strong>
-                </div>
-              ))}
-            </div>
-          </a>
-        </div>
-      <div id="report-details" class="xo-signal-list">
+    <section class="section conteneur" aria-labelledby="reports-title">
+      <TeteSection surtitre="Rapports techniques" titre="Le périmètre reste étroit." id="reports-title" picto="liste" />
+      <p class="texte intro-section">Le suivi sert à corriger le produit pilote, pas à inspecter les prompts des utilisateurs.</p>
+      <div class="actions intro-actions">
+        <Bouton href={PARANOIA_CONTACT_HREF} event="support_mail_click">Contacter le support</Bouton>
+      </div>
+      <a class="panneau carte resume-rapports" href="#report-details" aria-label="Voir le détail des rapports techniques">
+        <span class="tuile__ligne"><span class="tuile__titre">Rapports techniques</span><span class="etiquette">périmètre étroit</span></span>
+        <span class="mini-rangees mini-rangees--larges">
+          {reportItems.map((item) => (
+            <span class="mini-rangee"><span class="mini-rangee__cle">{item.label}</span><strong>{item.title}</strong></span>
+          ))}
+        </span>
+      </a>
+      <div id="report-details" class="rangees">
         {reportItems.map((item) => (
-          <article>
-            <span>{item.label}</span>
-            <strong>{item.title}</strong>
-            <p>{item.body}</p>
+          <article class="rangee">
+            <span class="rangee__cle">{item.label}</span>
+            <strong class="rangee__titre">{item.title}</strong>
+            <p class="rangee__texte">{item.body}</p>
           </article>
         ))}
       </div>
-      </div>
     </section>
 
-    <section class="xo-shell xo-section" aria-labelledby="incidents-cta">
-      <div class="xo-start-paths">
-        <article class="xo-start-panel">
-          <div>
-            <p class="xo-label">Support</p>
-            <h2 id="incidents-cta">Demander une suppression ou signaler un problème.</h2>
-          </div>
-          <p>
-            Écrivez à <a class="xo-link" href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a> pour une question, un signalement de bug
-            ou une demande de suppression anticipée d’un rapport technique.
-          </p>
-          <div class="xo-contact-actions">
-            <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF} data-event="support_mail_click">Contacter le support</a>
-            <a class="xo-button" href="/securite" data-event="security_click">Voir la sécurité</a>
-          </div>
-        </article>
-        <a class="xo-path-card xo-card-shimmer" href="/securite" data-event="security_click">
-          <div class="xo-path-artifact" aria-hidden="true">
-            <div><span>01</span><strong>périmètre</strong></div>
-            <div><span>02</span><strong>relecture</strong></div>
-            <div class="is-output"><span>03</span><strong>limites</strong></div>
-          </div>
-          <div>
-            <p class="xo-label">Sécurité</p>
-            <h3>Un contrôle limité, documenté.</h3>
-            <p>Le périmètre, la relecture obligatoire et les limites du produit sont explicites.</p>
-          </div>
-          <span class="xo-card-arrow">Voir la sécurité →</span>
-        </a>
+    <section class="section conteneur" aria-labelledby="incidents-cta">
+      <TeteSection surtitre="Support" titre="Demander une suppression ou signaler un problème." id="incidents-cta" picto="courrier" />
+      <p class="texte intro-section">
+        Écrivez à <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a> pour une question, un signalement de bug
+        ou une demande de suppression anticipée d’un rapport technique.
+      </p>
+      <div class="actions intro-actions">
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Contacter le support</Bouton>
+        <Bouton href="/securite" event="security_click">Voir la sécurité</Bouton>
+      </div>
+      <div class="appel">
+        <RangeeAppel surtitre="Sécurité" titre="Un contrôle limité, documenté." texte="Le périmètre, la relecture obligatoire et les limites du produit sont explicites." items={['périmètre', 'relecture', 'limites']} href="/securite" cta="Voir la sécurité" event="security_click" picto="bouclier" />
       </div>
     </section>
   </main>

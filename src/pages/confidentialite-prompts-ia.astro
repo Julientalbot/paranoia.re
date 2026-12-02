@@ -1,7 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AgentTraceDemo from '../components/living-artefacts/AgentTraceDemo.astro';
-import ModeTabs from '../components/sections/ModeTabs.astro';
+import TeteSection from '../components/v4/TeteSection.astro';
+import Bouton from '../components/v4/Bouton.astro';
+import Console from '../components/v4/Console.astro';
+import Onglets from '../components/v4/Onglets.astro';
+import RangeeAppel from '../components/v4/RangeeAppel.astro';
+import Surtitre from '../components/v4/Surtitre.astro';
 import { PARANOIA_CONTACT_HREF } from '../lib/contact';
 
 
@@ -50,23 +54,22 @@ const privacyFaq = {
   canonicalPath="/confidentialite-prompts-ia"
   structuredData={privacyFaq}
 >
-  <main id="main" class="xo-page xo-page--product">
-    <section class="xo-shell xo-hero xo-hero--split" aria-labelledby="privacy-title">
-      <div>
-        <p class="xo-kicker">Confidentialité des prompts IA</p>
-        <h1 id="privacy-title" class="xo-title xo-title--wide">Réduire l’exposition ne suffit pas toujours.</h1>
-        <p class="xo-subtitle">
-          Paranoia aide à préparer un prompt plus contrôlable. La règle reste simple :
-          ce qui ne doit pas sortir ne doit pas être envoyé, même masqué.
-        </p>
-        <div class="xo-actions">
-          <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF} data-event="primary_cta_click">Demander un accès pilote</a>
-          <a class="xo-button" href="/securite" data-event="security_click">Voir la sécurité</a>
+  <main id="main">
+    <section class="heros heros--partage conteneur" aria-labelledby="privacy-title">
+      <p class="surtitre-tete">Confidentialité des prompts IA</p>
+      <h1 id="privacy-title" class="titre">Réduire l’exposition ne suffit pas toujours.</h1>
+      <hr class="filet" />
+      <div class="heros__grille heros__chapeau">
+        <div>
+          <p class="chapeau bandeau">
+            <span>Paranoia aide à préparer un prompt plus contrôlable. La règle reste simple : ce qui ne doit pas sortir ne doit pas être envoyé, même masqué.</span>
+          </p>
+          <div class="actions">
+            <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="primary_cta_click">Demander un accès pilote</Bouton>
+            <Bouton href="/securite" event="security_click">Voir la sécurité</Bouton>
+          </div>
         </div>
-      </div>
-
-      <a class="xo-card-shimmer" href={PARANOIA_CONTACT_HREF} aria-label="Demander un accès pilote">
-        <AgentTraceDemo
+        <Console
           title="privacy/controls"
           progressLabel="contrôles"
           steps={[
@@ -81,40 +84,30 @@ const privacyFaq = {
             { prompt: '✓', text: 'Contrôles appliqués. Relecture requise avant envoi.', accent: true },
           ]}
         />
-      </a>
+      </div>
     </section>
 
-    <section class="xo-shell xo-section" aria-labelledby="concrete-title">
-      <div class="xo-proof-layout">
-        <div class="xo-proof-copy">
-          <p class="xo-kicker">Cas-type réaliste</p>
-          <h2 id="concrete-title" class="xo-title xo-title--section">Un prompt traverse cinq états.</h2>
-          <p>
-            Du texte brut à la décision humaine, chaque étape est nommée et inspectable.
-            Le masquage n’autorise jamais l’envoi : la relecture décide.
-          </p>
+    <section class="section conteneur" aria-labelledby="concrete-title">
+      <TeteSection surtitre="Cas-type réaliste" titre="Un prompt traverse cinq états." id="concrete-title" picto="trace" />
+      <p class="texte intro-section">
+        Du texte brut à la décision humaine, chaque étape est nommée et inspectable.
+        Le masquage n’autorise jamais l’envoi : la relecture décide.
+      </p>
+      <div class="carte carte--carte-exposition" aria-label="Carte d'exposition d'un prompt avant assistant IA">
+        <Surtitre picto="oeil">surface d’exposition</Surtitre>
+        <p class="titre-carte bandeau"><span>Ce qui sort doit être décidé, pas seulement masqué.</span></p>
+        <div class="chaine" role="list">
+          {exposureFlow.map(([step, label, body], index) => (
+            <div class:list={['chaine__etape', index === exposureFlow.length - 1 && 'est-retenue']} role="listitem">
+              <span class="chaine__num">{step}</span>
+              <strong>{label}</strong>
+              <p class="chaine__texte">{body}</p>
+            </div>
+          ))}
         </div>
-        <div class="paranoia-exposure-map xo-artifact-panel" aria-label="Carte d'exposition d'un prompt avant assistant IA">
-          <div class="paranoia-exposure-map__header">
-            <span>surface d’exposition</span>
-            <strong>Ce qui sort doit être décidé, pas seulement masqué.</strong>
-          </div>
-          <div class="paranoia-exposure-map__chain" role="list">
-            {exposureFlow.map(([step, label, body], index) => (
-              <div class:list={['paranoia-exposure-map__node', index === exposureFlow.length - 1 && 'is-output']} role="listitem">
-                <span>{step}</span>
-                <strong>{label}</strong>
-                <p>{body}</p>
-              </div>
-            ))}
-          </div>
-          <div class="paranoia-exposure-map__rule">
-            <span>limite</span>
-            <strong>secret, contrat, client sensible : rester hors assistant</strong>
-          </div>
-        </div>
+        <p class="limite"><span class="repere">limite</span> <strong>secret, contrat, client sensible : rester hors assistant</strong></p>
       </div>
-      <ModeTabs
+      <Onglets
         artifactTitle="confidentialité · 3 frontières"
         tabs={[
           { id: 'donnees', label: 'Données', content: 'Noms, emails, organisations: masqués\nIdentifiants: masqués\nSecrets: bloqués (pas masqués)' },
@@ -124,62 +117,30 @@ const privacyFaq = {
       />
     </section>
 
-    <section class="xo-shell xo-section" aria-labelledby="proof-title">
-      <div class="xo-proof-layout">
-        <div class="xo-proof-copy">
-          <p class="xo-kicker">Preuve</p>
-          <h2 id="proof-title" class="xo-title xo-title--section">Les limites sont nommées publiquement.</h2>
-          <p>
-            Sentry masque emails, noms, tokens et secrets. Conservation 90 jours maximum.
-            Prompts non stockés côté Paranoia. Suppression sur demande.
-            Le périmètre est documenté, pas promis.
-          </p>
-        </div>
-        <a class="xo-path-card xo-card-shimmer" href="/rapports-incidents" data-event="transparency_click">
-          <div class="xo-path-artifact" aria-hidden="true">
-            <div><span>01</span><strong>collecte</strong></div>
-            <div><span>02</span><strong>conservation</strong></div>
-            <div class="is-output"><span>03</span><strong>suppression</strong></div>
-          </div>
-          <div>
-            <p class="xo-label">Transparence</p>
-            <h3>Lire le périmètre exact.</h3>
-            <p>Rapports techniques, exclusions, durée de conservation et support.</p>
-          </div>
-          <span class="xo-card-arrow">Lire la transparence →</span>
-        </a>
+    <section class="section conteneur" aria-labelledby="proof-title">
+      <TeteSection surtitre="Preuve" titre="Les limites sont nommées publiquement." id="proof-title" picto="liste" />
+      <p class="texte intro-section">
+        Sentry masque emails, noms, tokens et secrets. Conservation 90 jours maximum.
+        Prompts non stockés côté Paranoia. Suppression sur demande.
+        Le périmètre est documenté, pas promis.
+      </p>
+      <div class="appel">
+        <RangeeAppel surtitre="Transparence" titre="Lire le périmètre exact." texte="Rapports techniques, exclusions, durée de conservation et support." items={['collecte', 'conservation', 'suppression']} href="/rapports-incidents" cta="Lire la transparence" event="transparency_click" picto="liste" />
       </div>
     </section>
 
-    <section class="xo-shell xo-section" aria-labelledby="privacy-cta">
-      <div class="xo-start-paths">
-        <article class="xo-start-panel">
-          <div>
-            <p class="xo-label">Pilote privé</p>
-            <h2 id="privacy-cta">Tester le contrôle avant l’envoi.</h2>
-          </div>
-          <p>
-            Le pilote sert à vérifier si ce contrôle répond à votre risque réel.
-            Trois lignes suffisent : l’assistant utilisé, les contenus copiés, la limite à garder visible.
-          </p>
-          <div class="xo-contact-actions">
-            <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF} data-event="contact_mail_click">Demander un accès pilote</a>
-            <a class="xo-button" href="/securite" data-event="security_click">Voir la sécurité</a>
-          </div>
-        </article>
-        <a class="xo-path-card xo-card-shimmer" href="/securite" data-event="security_click">
-          <div class="xo-path-artifact" aria-hidden="true">
-            <div><span>01</span><strong>périmètre</strong></div>
-            <div><span>02</span><strong>relecture</strong></div>
-            <div class="is-output"><span>03</span><strong>limites</strong></div>
-          </div>
-          <div>
-            <p class="xo-label">Sécurité</p>
-            <h3>Un contrôle limité, documenté.</h3>
-            <p>Le périmètre, la relecture obligatoire et les limites du produit sont explicites.</p>
-          </div>
-          <span class="xo-card-arrow">Voir la sécurité →</span>
-        </a>
+    <section class="section conteneur" aria-labelledby="privacy-cta">
+      <TeteSection surtitre="Pilote privé" titre="Tester le contrôle avant l’envoi." id="privacy-cta" picto="courrier" />
+      <p class="texte intro-section">
+        Le pilote sert à vérifier si ce contrôle répond à votre risque réel.
+        Trois lignes suffisent : l’assistant utilisé, les contenus copiés, la limite à garder visible.
+      </p>
+      <div class="actions intro-actions">
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="contact_mail_click">Demander un accès pilote</Bouton>
+        <Bouton href="/securite" event="security_click">Voir la sécurité</Bouton>
+      </div>
+      <div class="appel">
+        <RangeeAppel surtitre="Sécurité" titre="Un contrôle limité, documenté." texte="Le périmètre, la relecture obligatoire et les limites du produit sont explicites." items={['périmètre', 'relecture', 'limites']} href="/securite" cta="Voir la sécurité" event="security_click" picto="bouclier" />
       </div>
     </section>
   </main>

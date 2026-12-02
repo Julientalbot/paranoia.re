@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Heros from '../components/v4/Heros.astro';
+import Bouton from '../components/v4/Bouton.astro';
 import { PARANOIA_CONTACT_HREF } from '../lib/contact';
 ---
 
@@ -8,19 +10,13 @@ import { PARANOIA_CONTACT_HREF } from '../lib/contact';
   description="Cette page n'existe pas ou plus. Reprendre par le produit ou par la page de transparence."
   noIndex={true}
 >
-  <main id="main" class="xo-page xo-page--product">
-    <section class="xo-shell xo-hero" aria-labelledby="notfound-title">
-      <div>
-        <p class="xo-kicker">404</p>
-        <h1 id="notfound-title" class="xo-title xo-title--wide">Cette page n'existe pas ou plus.</h1>
-        <p class="xo-subtitle">
-          Le lien a peut-être changé. Reprenez par le produit ou par la page de transparence.
-        </p>
-        <div class="xo-actions">
-          <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF}>Demander un accès pilote</a>
-          <a class="xo-button" href="/rapports-incidents">Voir la transparence</a>
-        </div>
+  <main id="main">
+    <Heros surtitre="404" titre="Cette page n'existe pas ou plus." id="notfound-title">
+      <p class="chapeau bandeau"><span>Le lien a peut-être changé. Reprenez par le produit ou par la page de transparence.</span></p>
+      <div class="actions">
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein">Demander un accès pilote</Bouton>
+        <Bouton href="/rapports-incidents">Voir la transparence</Bouton>
       </div>
-    </section>
+    </Heros>
   </main>
 </BaseLayout>

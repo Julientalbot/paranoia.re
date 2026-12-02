@@ -1,37 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Heros from '../components/v4/Heros.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO, PARANOIA_PHONE } from '../lib/contact';
 ---
 
 <BaseLayout title="Mentions légales — Paranoia" description="Éditeur, hébergeur et coordonnées du site paranoia.re.">
   <main id="main">
-    <section class="xo-shell xo-hero" aria-labelledby="legal-title">
-      <div>
-        <h1 id="legal-title" class="xo-title">Mentions légales</h1>
-        <p class="xo-subtitle">PARANOIA est un produit d’ERGONOMIA.</p>
+    <Heros titre="Mentions légales" id="legal-title">
+      <p class="chapeau bandeau"><span>PARANOIA est un produit d’ERGONOMIA.</span></p>
+    </Heros>
+    <div class="conteneur">
+      <div class="prose">
+        <section aria-labelledby="editor-title">
+          <h2 id="editor-title">Éditeur</h2>
+          <p>
+            ERGONOMIA, SARL à associé unique au capital de 2 000 €<br />
+            RCS Saint-Denis de La Réunion 935 284 448 · SIRET 935 284 448 00021<br />
+            TVA intracommunautaire : FR25935284448<br />
+            Siège social : 129 avenue Marcel Hoarau, 97490 Saint-Denis, La Réunion, France<br />
+            Gérant et directeur de la publication : Julien Talbot
+          </p>
+          <p>
+            Nous écrire : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a><br />
+            Nous appeler : <a href={PARANOIA_PHONE.href}>{PARANOIA_PHONE.en}</a>
+          </p>
+        </section>
+        <section aria-labelledby="host-title">
+          <h2 id="host-title">Hébergeur</h2>
+          <p>
+            Vercel Inc.<br />
+            440 N Barranca Ave #4133, Covina, CA 91723, États-Unis<br />
+            Téléphone : +1 559 288 7060 · <a href="https://vercel.com/">vercel.com</a>
+          </p>
+        </section>
       </div>
-    </section>
-    <section class="xo-shell xo-section" aria-labelledby="editor-title">
-      <h2 id="editor-title">Éditeur</h2>
-      <p>
-        ERGONOMIA, SARL à associé unique au capital de 2 000 €<br />
-        RCS Saint-Denis de La Réunion 935 284 448 · SIRET 935 284 448 00021<br />
-        TVA intracommunautaire : FR25935284448<br />
-        Siège social : 129 avenue Marcel Hoarau, 97490 Saint-Denis, La Réunion, France<br />
-        Gérant et directeur de la publication : Julien Talbot
-      </p>
-      <p>
-        Nous écrire : <a class="xo-link" href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a><br />
-        Nous appeler : <a class="xo-link" href={PARANOIA_PHONE.href}>{PARANOIA_PHONE.en}</a>
-      </p>
-    </section>
-    <section class="xo-shell xo-section" aria-labelledby="host-title">
-      <h2 id="host-title">Hébergeur</h2>
-      <p>
-        Vercel Inc.<br />
-        440 N Barranca Ave #4133, Covina, CA 91723, États-Unis<br />
-        Téléphone : +1 559 288 7060 · <a class="xo-link" href="https://vercel.com/">vercel.com</a>
-      </p>
-    </section>
+    </div>
   </main>
 </BaseLayout>

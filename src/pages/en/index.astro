@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HeroHeadline from '../../components/living-artefacts/HeroHeadline.astro';
 import FormContact from '../../components/FormContact.astro';
+import Heros from '../../components/v4/Heros.astro';
+import TeteSection from '../../components/v4/TeteSection.astro';
+import Bouton from '../../components/v4/Bouton.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF_EN, PARANOIA_CONTACT_MAILTO } from '../../lib/contact';
 
 const scopeRows = [
@@ -18,54 +20,45 @@ const scopeRows = [
   lang="en"
   canonicalPath="/en"
 >
-  <main id="main" class="xo-page xo-page--product xo-home">
-    <section class="xo-shell xo-home-hero xo-home-hero--stack" aria-labelledby="en-title">
-      <div class="xo-hero-lead">
-        <p class="xo-kicker">AI prompt privacy · private pilot</p>
-        <HeroHeadline
-          id="en-title"
-          class="xo-title--wide"
-          text="Reduce exposure before send."
-        />
-        <p class="xo-subtitle">
-          Paranoia detects, masks, and surfaces sensitive fields in a prompt before it reaches an AI assistant.
-          One job: make visible what might leak out.
-        </p>
-        <div class="xo-actions">
-          <a class="xo-button xo-button--primary" href={PARANOIA_CONTACT_HREF_EN} data-event="primary_cta_click">Request pilot access</a>
-          <a class="xo-button" href="/pilote" data-event="pilot_click">Pilot scope (FR)</a>
-        </div>
+  <main id="main">
+    <Heros surtitre="AI prompt privacy · private pilot" titre="Reduce exposure before send." id="en-title">
+      <p class="chapeau bandeau">
+        <span>Paranoia detects, masks, and surfaces sensitive fields in a prompt before it reaches an AI assistant. One job: make visible what might leak out.</span>
+      </p>
+      <div class="actions">
+        <Bouton href={PARANOIA_CONTACT_HREF_EN} variante="plein" event="primary_cta_click">Request pilot access</Bouton>
+        <Bouton href="/pilote" event="pilot_click">Pilot scope (FR)</Bouton>
       </div>
-    </section>
+    </Heros>
 
-    <section id="concrete" class="xo-shell xo-section xo-compact-section" aria-labelledby="scope-title">
-      <h2 id="scope-title" class="xo-title xo-title--section">Scope in four lines</h2>
-      <div class="xo-signal-list">
+    <section id="concrete" class="section conteneur" aria-labelledby="scope-title">
+      <TeteSection titre="Scope in four lines" id="scope-title" />
+      <div class="rangees">
         {scopeRows.map((row) => (
-          <article class="xo-signal-row">
-            <span>{row.tag}</span>
-            <strong>{row.label}</strong>
+          <article class="rangee rangee--2">
+            <span class="rangee__cle mono">{row.tag}</span>
+            <strong class="rangee__titre">{row.label}</strong>
           </article>
         ))}
       </div>
     </section>
 
-    <section id="contact" class="xo-shell xo-section" aria-labelledby="en-contact-title">
-      <div class="xo-start-paths">
-        <article class="xo-start-panel">
-          <div>
-            <p class="xo-label">Private pilot</p>
-            <h2 id="en-contact-title">Three lines, not a brief.</h2>
+    <section id="contact" class="section conteneur" aria-labelledby="en-contact-title">
+      <TeteSection surtitre="Private pilot" titre="Three lines, not a brief." id="en-contact-title" picto="courrier" />
+      <div class="appel">
+        <div class="appel__rangee">
+          <div class="appel__gauche">
+            <p class="texte">The assistant in use, what might leak in a prompt, the constraint to keep visible.</p>
+            <p class="texte">Direct email: <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
-          <p>The assistant in use, what might leak in a prompt, the constraint to keep visible.</p>
-          <FormContact lang="en" />
-          <p class="pilot-hint">Direct email: <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
-        </article>
+          <div class="appel__droite"><FormContact lang="en" /></div>
+        </div>
       </div>
     </section>
 
-    <section class="xo-shell xo-section xo-compact-section">
-      <p>
+    <section class="section conteneur">
+      <hr class="filet" />
+      <p class="texte intro-section">
         Full product pages are in French today:
         <a href="/cas-usages">use cases</a>,
         <a href="/confidentialite-prompts-ia">prompt privacy</a>,

@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroHeadline from '../components/living-artefacts/HeroHeadline.astro';
+import Heros from '../components/v4/Heros.astro';
+import TeteSection from '../components/v4/TeteSection.astro';
+import Bouton from '../components/v4/Bouton.astro';
+import RangeeAppel from '../components/v4/RangeeAppel.astro';
 import FormContact from '../components/FormContact.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
@@ -33,66 +36,42 @@ const scopeItems = [
   description="Demander un accès pilote Paranoia : périmètre, prérequis, délai et limites du produit avant le premier échange."
   canonicalPath="/pilote"
 >
-  <main id="main" class="xo-page xo-page--product">
-    <section class="xo-shell xo-home-hero--stack" aria-labelledby="pilot-title">
-      <div class="xo-hero-lead">
-        <p class="xo-kicker">Pilote privé</p>
-        <HeroHeadline id="pilot-title" class="xo-title--wide" text="Vérifier Paranoia sur un flux réel." />
-        <p class="xo-subtitle">
-          Un écran pour comprendre le périmètre avant d’écrire. Trois lignes suffisent :
-          l’assistant utilisé, les contenus copiés, la limite à garder visible.
-        </p>
-        <div class="xo-actions">
-          <a class="xo-button xo-button--primary" href="#contact" data-event="primary_cta_click">Demander un accès pilote</a>
-          <a class="xo-button" href="/rapports-incidents" data-event="transparency_click">Voir la transparence</a>
-        </div>
+  <main id="main">
+    <Heros surtitre="Pilote privé" titre="Vérifier Paranoia sur un flux réel." id="pilot-title">
+      <p class="chapeau bandeau">
+        <span>Un écran pour comprendre le périmètre avant d’écrire. Trois lignes suffisent : l’assistant utilisé, les contenus copiés, la limite à garder visible.</span>
+      </p>
+      <div class="actions">
+        <Bouton href="#contact" variante="plein" event="primary_cta_click">Demander un accès pilote</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">Voir la transparence</Bouton>
       </div>
-    </section>
+    </Heros>
 
-    <section class="xo-shell xo-section" aria-labelledby="scope-title">
-      <div class="xo-section-heading">
-        <div>
-          <p class="xo-kicker">Cadre</p>
-          <h2 id="scope-title" class="xo-title xo-title--section">Ce que le pilote couvre — et ce qu’il exclut.</h2>
-        </div>
-      </div>
-      <div class="xo-signal-list xo-signal-list--spaced">
+    <section class="section conteneur" aria-labelledby="scope-title">
+      <TeteSection surtitre="Cadre" titre="Ce que le pilote couvre — et ce qu’il exclut." id="scope-title" picto="bouclier" />
+      <div class="tuiles tuiles--4">
         {scopeItems.map((item) => (
-          <article>
-            <span>{item.label}</span>
-            <strong>{item.title}</strong>
-            <p>{item.body}</p>
+          <article class="tuile">
+            <p class="tuile__tete"><span class="tuile__carre" aria-hidden="true"></span><span>{item.label}</span></p>
+            <strong class="tuile__titre">{item.title}</strong>
+            <p class="tuile__texte">{item.body}</p>
           </article>
         ))}
       </div>
     </section>
 
-    <section id="contact" class="xo-shell xo-section" aria-labelledby="pilot-cta">
-      <div class="xo-start-paths">
-        <article class="xo-start-panel">
-          <div>
-            <p class="xo-label">Contact</p>
-            <h2 id="pilot-cta">Trois lignes, pas un dossier.</h2>
+    <section id="contact" class="section conteneur" aria-labelledby="pilot-cta">
+      <TeteSection surtitre="Contact" titre="Trois lignes, pas un dossier." id="pilot-cta" picto="courrier" />
+      <div class="appel">
+        <div class="appel__rangee">
+          <div class="appel__gauche">
+            <p class="texte">L’assistant utilisé, les contenus copiés, la limite à garder visible.</p>
+            <p class="texte">Email direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
-          <p>
-            L’assistant utilisé, les contenus copiés, la limite à garder visible.
-          </p>
-          <FormContact lang="fr" />
-          <p class="pilot-hint">Email direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
-        </article>
-        <a class="xo-path-card xo-card-shimmer" href="/securite" data-event="security_click">
-          <div class="xo-path-artifact" aria-hidden="true">
-            <div><span>01</span><strong>périmètre</strong></div>
-            <div><span>02</span><strong>relecture</strong></div>
-            <div class="is-output"><span>03</span><strong>limites</strong></div>
-          </div>
-          <div>
-            <p class="xo-label">Sécurité</p>
-            <h3>Un contrôle limité, documenté.</h3>
-            <p>Le périmètre, la relecture obligatoire et les limites du produit sont explicites.</p>
-          </div>
-          <span class="xo-card-arrow">Voir la sécurité →</span>
-        </a>
+          <div class="appel__droite"><FormContact lang="fr" /></div>
+        </div>
+        <hr class="filet" />
+        <RangeeAppel surtitre="Sécurité" titre="Un contrôle limité, documenté." texte="Le périmètre, la relecture obligatoire et les limites du produit sont explicites." items={['périmètre', 'relecture', 'limites']} href="/securite" cta="Voir la sécurité" event="security_click" picto="bouclier" />
       </div>
     </section>
   </main>

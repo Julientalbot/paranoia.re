@@ -1,0 +1,13 @@
+---
+// Héros v4 : sur-titre de tête (cobalt en clair), titre 32/40, filet à tiret, [faisceau], chapeau sur bandeau, actions.
+import Faisceau from './Faisceau.astro';
+interface Props { surtitre?: string; titre: string; id: string; faisceau?: boolean; }
+const { surtitre, titre, id, faisceau = false } = Astro.props;
+---
+<section class="heros conteneur" aria-labelledby={id}>
+  {surtitre && <p class="surtitre-tete">{surtitre}</p>}
+  <h1 id={id} class="titre">{titre}</h1>
+  <hr class="filet" />
+  {faisceau && <Faisceau />}
+  <div class="heros__chapeau"><slot /></div>
+</section>
