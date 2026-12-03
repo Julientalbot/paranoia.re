@@ -170,10 +170,15 @@ img, svg { display: block; }
 .menu-mobile { display: none; }
 @media (max-width: 1023px) {
   .nav { display: none; }
+  /* Bouton menu de la référence (dom/home.txt l. 63 : aspect-square size-8, --btn-bg: var(--color-soft) ;
+     captures/accueil-390-light.png) : carré de 32 px au fond doux, sans bordure, survol doux-survol. */
   .entete__menu-bouton {
     display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
-    border: 1px solid var(--v4-bordure); background: transparent; cursor: pointer;
+    border: 0; background: var(--v4-doux); color: var(--v4-encre); cursor: pointer;
+    transition: background-color var(--v4-duree-bouton) var(--v4-courbe), transform var(--v4-duree-appui) var(--v4-courbe);
   }
+  .entete__menu-bouton:hover { background: var(--v4-doux-survol); }
+  .entete__menu-bouton:active { transform: scale(0.98); }
   .entete__menu-bouton svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.25; }
   .menu-mobile:not([hidden]) {
     display: block; position: fixed; top: var(--v4-entete); left: 0; right: 0; bottom: 0;
