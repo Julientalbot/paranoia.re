@@ -66,6 +66,7 @@ for (const m of css.matchAll(/border(?:-(?:top|bottom)-(?:left|right))?-radius\s
   verifier(/^(0|0px|var\(--v4-rayon\))$/.test(v), `border-radius non nul : ${m[0]}`);
 }
 for (const m of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) verifier(m[1].trim() === 'none', `ombre dans le CSS : ${m[0]}`);
+verifier(/@media screen and \(scripting:\s*enabled\)\s*\{\s*\.faisceau\[data-faisceau\]\[data-faisceau\]\s*\{\s*--faisceau-image-clair:\s*none;\s*--faisceau-image-sombre:\s*none;?\s*\}/.test(css), 'faisceau : image de repli à réserver au cas sans script');
 verifier(!/@keyframes/.test(css), 'une @keyframes reste dans le CSS (aucune animation décorative attendue)');
 
 const jetons = [...tokensSrc.split(/:root\[data-theme="dark"\]/)[0].matchAll(/(--v4-[\w-]+)\s*:\s*([^;]+);/g)];

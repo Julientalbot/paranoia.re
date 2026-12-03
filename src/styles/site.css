@@ -218,6 +218,14 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 @media (max-width: 1023px) { .heros--partage .heros__grille { grid-template-columns: 1fr; gap: 32px; } }
 
 /* ---------- Faisceau (module commun, src/faisceau/faisceau.css) ---------- */
+/* Image de repli du faisceau : seulement sans script. Mesure (finitions/repli.mjs, 390 px, 2 pages) : avec script,
+   le SVG (49 127 o brut) était téléchargé sur chaque page mais jamais affiché (canevas monté, mouvement réduit compris :
+   le moteur y dessine l'image fixe) ; le plus grand élément affiché est un texte. Le moteur commun n'est pas modifié :
+   on retire seulement l'URL de l'image quand le script est actif. */
+@media screen and (scripting: enabled) {
+  .faisceau[data-faisceau][data-faisceau] { --faisceau-image-clair: none; --faisceau-image-sombre: none; }
+}
+
 .heros .faisceau[data-faisceau] { margin-top: 24px; }
 .heros .faisceau + .heros__chapeau { position: relative; z-index: 1; margin-top: 0; }
 .pied .faisceau[data-faisceau] { position: absolute; inset: 0 0 auto 0; }
