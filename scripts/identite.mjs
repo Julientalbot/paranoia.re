@@ -1,5 +1,5 @@
 // Identité de paranoia.re, charte v4 : favicon, logotypes, image de partage et visuels des réseaux,
-// en noir et blanc (le point cyan du logotype est retiré ; le logotype n'est pas redessiné).
+// en noir et blanc (le point du logotype perd son cyan et prend la couleur du « P » ; rien n'est redessiné).
 //
 // Usage : PLAYWRIGHT_DIR=<node_modules contenant playwright> [CHROMIUM=<chrome>] node scripts/identite.mjs
 //   Chaque visuel est d'abord écrit en SVG (source), puis rendu en PNG par Chromium avec Geist
@@ -34,21 +34,27 @@ const POLICE = "'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif";
 const MONO = "'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace";
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// Logotype existant (carré à coins arrondis + « P » Arial Black), sans le point de couleur.
-const marque = (taille, rx, fond, lettre) => `<svg xmlns="http://www.w3.org/2000/svg" width="${taille}" height="${taille}" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+// Logotype existant (carré à coins arrondis + « P » Arial Black + point), dessin d'origine (origin/main,
+// public/logo-mark.svg, favicon.svg, logo.svg : mêmes coordonnées et rayons), sans couleur.
+// RÈGLE UNIQUE PARANOIA : le point prend toujours la couleur du « P » (la contre-forme de la tuile) :
+// tuile noire → P et point blancs ; tuile blanche → P et point noirs ; mot-symbole → texte et point de même couleur.
+const POINT = { marque: { cx: 96, cy: 89, r: 11 }, favicon: { cx: 98, cy: 90, r: 11 } }; // favicon : 49/45/5,5 sur 64, ×2
+const marque = (taille, rx, fond, lettre, point = POINT.marque) => `<svg xmlns="http://www.w3.org/2000/svg" width="${taille}" height="${taille}" viewBox="0 0 128 128" role="img" aria-labelledby="title">
   <title id="title">Paranoia</title>
   <rect width="128" height="128" rx="${rx}" fill="${fond}"/>
   <text x="28" y="91" fill="${lettre}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text>
+  <circle cx="${point.cx}" cy="${point.cy}" r="${point.r}" fill="${lettre}"/>
 </svg>
 `;
 const motMarque = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260" role="img" aria-labelledby="title">
   <title id="title">Paranoia</title>
   <rect width="760" height="260" fill="#000000"/>
   <text x="58" y="166" fill="#ffffff" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900">Paranoia</text>
+  <circle cx="636" cy="145" r="21" fill="#ffffff"/>
 </svg>
 `;
-// Logotype posé dans une composition : même dessin, noir sur papier, blanc sur noir.
-const marqueEn = (x, y, taille, t) => `<svg x="${x}" y="${y}" width="${taille}" height="${taille}" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="${t.encre}"/><text x="28" y="91" fill="${t.fond}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text></svg>`;
+// Logotype posé dans une composition : même dessin, tuile à l'encre, P et point couleur du fond.
+const marqueEn = (x, y, taille, t) => `<svg x="${x}" y="${y}" width="${taille}" height="${taille}" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="${t.encre}"/><text x="28" y="91" fill="${t.fond}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text><circle cx="${POINT.marque.cx}" cy="${POINT.marque.cy}" r="${POINT.marque.r}" fill="${t.fond}"/></svg>`;
 
 /**
  * Composition v4 d'un visuel. u = unité (1 px de la référence à cette échelle).
@@ -131,7 +137,7 @@ const VISUELS = [
 ];
 const MARQUE = marque(128, 22, '#000000', '#ffffff');
 const ICONES = [
-  { fichier: 'favicon-v4', svg: marque(64, 24, '#000000', '#ffffff'), taille: 512, source: true },
+  { fichier: 'favicon-v4', svg: marque(64, 24, '#000000', '#ffffff', POINT.favicon), taille: 512, source: true },
   { fichier: 'logo-mark-v4', svg: MARQUE, taille: 1024, source: true },
   { fichier: 'social/linkedin-profile-v4', svg: MARQUE, taille: 400 },
   { fichier: 'social/x-profile-v4', svg: MARQUE, taille: 400 },
@@ -141,6 +147,11 @@ const svgs = new Map(VISUELS.map((v) => [v.fichier, v.svg()]));
 for (const v of VISUELS) if (v.source !== false) fs.writeFileSync(pub(v.fichier + '.svg'), svgs.get(v.fichier));
 for (const ic of ICONES) if (ic.source) fs.writeFileSync(pub(ic.fichier + '.svg'), ic.svg);
 fs.writeFileSync(pub('logo-v4.svg'), motMarque);
+// Anciens noms réécrits au premier passage (sans le point) : remis d'accord avec la règle, contenu identique au -v4.
+// Ils ne sont plus cités par les pages ; les visiteurs qui les ont en cache gardent l'ancienne version.
+const ANCIENS = { 'favicon': 'favicon-v4', 'logo-mark': 'logo-mark-v4', 'logo': 'logo-v4', 'social/linkedin-share': 'social/linkedin-share-v4', 'social/x-card': 'social/x-card-v4' };
+const copierAnciens = (ext) => { for (const [ancien, v4] of Object.entries(ANCIENS)) if (fs.existsSync(pub(v4 + ext)) && (ext === '.png' || !ancien.startsWith('social/'))) fs.copyFileSync(pub(v4 + ext), pub(ancien + ext)); };
+copierAnciens('.svg');
 
 const dossier = process.env.PLAYWRIGHT_DIR;
 if (!dossier) {
@@ -164,3 +175,4 @@ for (const v of VISUELS) await rendre(svgs.get(v.fichier), v.w, v.h, v.fichier +
 for (const ic of ICONES) await rendre(ic.svg.replace(/width="\d+" height="\d+"/, `width="${ic.taille}" height="${ic.taille}"`), ic.taille, ic.taille, ic.fichier + '.png', true);
 await rendre(motMarque.replace('width="760" height="260"', 'width="1520" height="520"'), 1520, 520, 'logo-v4.png');
 await navigateur.close();
+copierAnciens('.png');

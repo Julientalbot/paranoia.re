@@ -99,6 +99,14 @@ for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v
   if (f.endsWith('.svg') && fs.existsSync(chemin)) verifier(!/9fe8ff|0891b2/i.test(fs.readFileSync(chemin, 'utf8')), `${f} : cyan de l’ancienne charte`);
 }
 
+// Logotype PARANOIA, règle unique : le point prend la couleur du « P » (jamais de couleur, jamais supprimé).
+for (const f of ['favicon-v4.svg', 'logo-mark-v4.svg', 'favicon.svg', 'logo-mark.svg']) {
+  const t = fs.existsSync(path.join(dist, f)) ? fs.readFileSync(path.join(dist, f), 'utf8') : '';
+  const lettre = (t.match(/<text[^>]*fill="([^"]+)"/) || [])[1];
+  verifier(Boolean(lettre) && new RegExp(`<circle[^>]*fill="${lettre}"`).test(t), `${f} : point du logotype absent ou d’une autre couleur que le P`);
+}
+for (const [p, h] of Object.entries(html)) if (/class="marque__logo"/.test(h)) verifier(/class="marque__logo"[^>]*>[\s\S]*?<circle cx="96" cy="89" r="11" fill="var\(--v4-fond\)"/.test(h), `${p} : point du logotype absent ou d’une autre couleur que le P`);
+
 // ---------- 2. Thème ----------
 const PAGES = ['index.html', 'en/index.html', 'pilote/index.html', 'cas-usages/index.html', 'securite/index.html', 'confidentialite-prompts-ia/index.html', 'rapports-incidents/index.html', 'mentions-legales/index.html', '404.html'];
 for (const p of PAGES) {

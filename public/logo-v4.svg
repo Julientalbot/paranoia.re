@@ -2,4 +2,5 @@
   <title id="title">Paranoia</title>
   <rect width="760" height="260" fill="#000000"/>
   <text x="58" y="166" fill="#ffffff" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900">Paranoia</text>
+  <circle cx="636" cy="145" r="21" fill="#ffffff"/>
 </svg>

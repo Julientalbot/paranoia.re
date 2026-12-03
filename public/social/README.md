@@ -11,8 +11,9 @@ Generated social-network assets for PARANOIA.
 - `x-card.png` — 1200x600 X summary_large_image card.
 
 Charte v4 (02/12 puis 03/12/2026) : tous les visuels sont générés par `scripts/identite.mjs`
-(`PLAYWRIGHT_DIR=<node_modules> node scripts/identite.mjs`) : papier ou noir, logotype existant en noir ou blanc
-sans point cyan, faisceau fixe du moteur commun (`src/faisceau/faisceau.mjs`). Chaque fichier v4 porte un nom
+(`PLAYWRIGHT_DIR=<node_modules> node scripts/identite.mjs`) : papier ou noir, logotype existant en noir ou blanc,
+point compris (règle unique : le point prend la couleur du « P » ; tuile noire, P et point blancs ; tuile blanche,
+P et point noirs), faisceau fixe du moteur commun (`src/faisceau/faisceau.mjs`). Chaque fichier v4 porte un nom
 versionné, parce que `/social/*`, `/logo*` et `/favicon*` sont servis avec un cache immuable d'un an : un fichier
 réécrit sous le même nom resterait ancien chez les visiteurs et dans les caches des réseaux.
 
