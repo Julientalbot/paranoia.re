@@ -229,6 +229,7 @@ const jsonLd = {
             <p class="marque"><Logo class="marque__logo" /><span class="nom-offre">Paranoia</span></p>
             <p class="pied__phrase">{isEnglish ? 'Pilot product to inspect, mask, and review sensitive AI prompts before sending.' : 'Produit pilote pour inspecter, masquer et relire les prompts IA sensibles avant envoi.'}</p>
           </div>
+          <div class="pied__liens">
           <nav class="pied__col" aria-labelledby="pied-produit">
             <h2 id="pied-produit">{isEnglish ? 'Product' : 'Produit'}</h2>
             <a href={isEnglish ? '/en#concrete' : '/#concrete'}>{isEnglish ? 'How it works' : 'Fonctionnement'}</a>
@@ -248,8 +249,9 @@ const jsonLd = {
             <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>
             <a href={PARANOIA_PHONE.href}>{isEnglish ? PARANOIA_PHONE.en : PARANOIA_PHONE.fr}</a>
           </nav>
+          </div>
         </div>
-        <hr class="filet" />
+        <hr class="filet filet--second" />
         <div class="pied__bas">
           <p class="pied__editeur">
             {isEnglish ? 'A product by ' : 'Un produit d’'}<a href={isEnglish ? 'https://ergonomia.re/en' : 'https://ergonomia.re/'}>ERGONOMIA</a>

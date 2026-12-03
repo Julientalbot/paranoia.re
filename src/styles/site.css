@@ -394,20 +394,31 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .prose p + p { margin-top: 16px; }
 
 /* ---------- Pied ---------- */
-.pied { position: relative; margin-top: 152px; padding-bottom: 32px; overflow: hidden; }
+.pied { position: relative; margin-top: 152px; padding-bottom: 48px; overflow: hidden; }
 @media (max-width: 1023px) { .pied { margin-top: 100px; } }
 .pied .conteneur { position: relative; }
-.pied__haut { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 24px; padding: 24px 0 48px; }
+/* Grille du pied de la référence (dom/home.txt) : marque | liens, 1,1 fr / 2,4 fr, écart 64 px ; colonnes
+   de liens en largeur de contenu, calées à droite, écart (50cqw − 351,27 px) / 3 ; 15 px sous le filet ;
+   second filet 56 / 64 / 48 px plus bas ; ligne basse en colonne, puis en ligne à partir de 1280 px. */
+.pied__haut { display: grid; gap: 48px; padding-top: 15px; container-type: inline-size; }
+.pied__liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
 .pied__marque { display: grid; gap: 8px; align-content: start; }
 .pied__phrase { color: var(--v4-encre-2); max-width: 340px; }
 .pied__col h2 { font: var(--v4-vitrine); color: var(--v4-encre); }
-.pied__col a { display: block; font: var(--v4-vitrine); color: var(--v4-encre-2); }
+.pied__col a { display: block; font: var(--v4-vitrine); color: var(--v4-encre-2); white-space: nowrap; }
 .pied__col a:hover { color: var(--v4-encre); }
-.pied__bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; }
-.pied__editeur { color: var(--v4-encre-2); }
+.filet--second { margin-top: 56px; }
+.pied__bas { display: flex; flex-direction: column; gap: 16px; padding-top: 15px; }
+.pied__editeur { color: var(--v4-encre); }
+.pied__editeur a { color: var(--v4-encre-2); }
 .pied__editeur a:hover { color: var(--v4-encre); }
 .pied__reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-@media (max-width: 767px) { .pied__haut { grid-template-columns: 1fr 1fr; } .pied__marque { grid-column: 1 / -1; } }
+@media (min-width: 640px) { .pied__liens { grid-template-columns: repeat(3, minmax(0, 1fr)); } .filet--second { margin-top: 64px; } }
+@media (min-width: 1024px) {
+  .pied__haut { grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.4fr); gap: 64px; }
+  .pied__liens { grid-template-columns: repeat(3, max-content); justify-content: end; column-gap: calc((50cqw - 351.27px) / 3); }
+}
+@media (min-width: 1280px) { .filet--second { margin-top: 48px; } .pied__bas { flex-direction: row; align-items: center; justify-content: space-between; } }
 
 /* Bascule de thème : bouton carré de 16 px, fond doux, icône à l'encre (référence : accueil--bascule_theme,
    fond #e0e1e2 / #3a3a3a, survol #d2d4d5 / #474747). Zone de toucher étendue à 44 px sur écran tactile. */
