@@ -91,6 +91,13 @@ if (fs.existsSync(source)) {
   derive = `${Object.keys(sc).length + Object.keys(ss).length} jetons comparés à la source commune, ${ecarts} écart`;
 }
 
+// Visuels v4 présents (générés par scripts/identite.mjs), sans le cyan de l'ancienne charte.
+for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
+  const chemin = path.join(dist, f);
+  verifier(fs.existsSync(chemin), `visuel v4 absent du build : ${f}`);
+  if (f.endsWith('.svg') && fs.existsSync(chemin)) verifier(!/9fe8ff|0891b2/i.test(fs.readFileSync(chemin, 'utf8')), `${f} : cyan de l’ancienne charte`);
+}
+
 // ---------- 2. Thème ----------
 const PAGES = ['index.html', 'en/index.html', 'pilote/index.html', 'cas-usages/index.html', 'securite/index.html', 'confidentialite-prompts-ia/index.html', 'rapports-incidents/index.html', 'mentions-legales/index.html', '404.html'];
 for (const p of PAGES) {
@@ -118,6 +125,8 @@ for (const p of PAGES) {
   // Pas de bouton de pause : la référence n'en a pas (rectificatif de Julien du 03/12). Le pied n'a qu'une icône.
   verifier(!/data-motion|Mettre les animations en pause|Pause animations|paranoia-motion/.test(h), `${p} : bouton ou mémoire de pause des animations encore présent`);
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
+  // Visuels sous un nom versionné (cache immuable d'un an sur /favicon*, /logo*, /social/*).
+  verifier(/<link rel="icon" href="\/favicon-v4\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v4\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v4 (nom versionné) attendu`);
 }
 const plat = css.replace(/\s+/g, '');
 verifier(/:root\[data-theme=["']?dark["']?\]\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre forcé ([data-theme=dark]) absent du CSS');

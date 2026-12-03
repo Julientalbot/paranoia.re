@@ -1,23 +1,38 @@
-// Identité de paranoia.re, charte v4 : favicon, logotypes et images de partage, en noir et blanc
-// (le point cyan du logotype est retiré ; le logotype n'est pas redessiné).
+// Identité de paranoia.re, charte v4 : favicon, logotypes, image de partage et visuels des réseaux,
+// en noir et blanc (le point cyan du logotype est retiré ; le logotype n'est pas redessiné).
 //
-// Usage : node scripts/identite.mjs
-//   Les SVG sont écrits directement ; les PNG sont rendus par Chromium (Playwright).
-//   Playwright n'est pas une dépendance du dépôt : indiquer son dossier node_modules par
-//   PLAYWRIGHT_DIR=/chemin/vers/node_modules (et, si besoin, CHROMIUM=/chemin/vers/chrome).
+// Usage : PLAYWRIGHT_DIR=<node_modules contenant playwright> [CHROMIUM=<chrome>] node scripts/identite.mjs
+//   Chaque visuel est d'abord écrit en SVG (source), puis rendu en PNG par Chromium avec Geist
+//   (fichiers @fontsource-variable du dépôt). Sans PLAYWRIGHT_DIR, seuls les SVG sont écrits.
 //
-// Image de partage (1200 × 630) : page papier #f4f5f6, sur-titre cobalt, titre 500 sans
-// interlettrage, filet d'1 px avec le tiret rouge 8 × 1 px (à l'échelle ×2), coin bas gauche vide.
+// Cache : /favicon*, /logo* et /social/* sont servis avec un cache immuable d'un an (vercel.json).
+// Un fichier réécrit sous le même nom resterait ancien chez les visiteurs et dans les caches des réseaux :
+// chaque visuel v4 porte donc un nom versionné (suffixe -v4) et les anciens fichiers restent en place.
+// Seule exception : social/partage.png, créé sur cette branche et jamais publié.
+//
+// Composition (référence spacexsi.com, jetons de src/styles/tokens.css) : page papier #f4f5f6 ou noire,
+// logotype + nom en capitales (Geist 500, +2 %), sur-titre de tête (cobalt en clair, blanc 60 % en sombre),
+// titre Geist 500 sans interlettrage, filet d'une unité avec le tiret rouge, texte à 60 %, faisceau fixe
+// du moteur commun (src/faisceau/faisceau.mjs, faisceauSVG) sous le filet, en fondu vers la gauche.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (...p) => path.join(racine, 'public', ...p);
+const { faisceauSVG } = await import(pathToFileURL(path.join(racine, 'src/faisceau/faisceau.mjs')).href);
 
 // Valeurs de src/styles/tokens.css (charte v4).
-const V = { fond: '#f4f5f6', encre: '#000000', blanc: '#ffffff', cobalt: '#0055ff', signal: '#ff1a1a', filet: 'rgb(0 0 0 / 0.08)', encre2: 'rgb(0 0 0 / 0.6)' };
+const THEMES = {
+  clair: { fond: '#f4f5f6', encre: '#000000', encre2: 'rgb(0 0 0 / 0.6)', filet: 'rgb(0 0 0 / 0.08)', surtitre: '#0055ff', carte: '#ffffff' },
+  sombre: { fond: '#000000', encre: '#ffffff', encre2: 'rgb(255 255 255 / 0.6)', filet: 'rgb(255 255 255 / 0.08)', surtitre: 'rgb(255 255 255 / 0.6)', carte: '#141414' },
+};
+const COBALT = '#0055ff';
+const SIGNAL = '#ff1a1a';
+const POLICE = "'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif";
+const MONO = "'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace";
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Logotype existant (carré à coins arrondis + « P » Arial Black), sans le point de couleur.
 const marque = (taille, rx, fond, lettre) => `<svg xmlns="http://www.w3.org/2000/svg" width="${taille}" height="${taille}" viewBox="0 0 128 128" role="img" aria-labelledby="title">
@@ -28,73 +43,124 @@ const marque = (taille, rx, fond, lettre) => `<svg xmlns="http://www.w3.org/2000
 `;
 const motMarque = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260" role="img" aria-labelledby="title">
   <title id="title">Paranoia</title>
-  <rect width="760" height="260" fill="${V.encre}"/>
-  <text x="58" y="166" fill="${V.blanc}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900">Paranoia</text>
+  <rect width="760" height="260" fill="#000000"/>
+  <text x="58" y="166" fill="#ffffff" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900">Paranoia</text>
 </svg>
 `;
+// Logotype posé dans une composition : même dessin, noir sur papier, blanc sur noir.
+const marqueEn = (x, y, taille, t) => `<svg x="${x}" y="${y}" width="${taille}" height="${taille}" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="${t.encre}"/><text x="28" y="91" fill="${t.fond}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text></svg>`;
 
-fs.writeFileSync(pub('favicon.svg'), marque(64, 24, V.encre, V.blanc));
-fs.writeFileSync(pub('logo-mark.svg'), marque(128, 22, V.encre, V.blanc));
-fs.writeFileSync(pub('logo.svg'), motMarque);
+/**
+ * Composition v4 d'un visuel. u = unité (1 px de la référence à cette échelle).
+ * texte : { surtitre, lignes: [titre…], sous, x, yMarque, y, filetFin } ; demo : blocs à droite (facultatif).
+ */
+function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, faisceauHaut }) {
+  const t = THEMES[theme];
+  const x0 = texte.x;
+  let y = texte.y;
+  const corps = [];
+  const tm = 24 * u;
+  corps.push(marqueEn(x0, texte.yMarque, tm, t));
+  corps.push(`<text x="${x0 + tm + 8 * u}" y="${texte.yMarque + tm * 0.72}" fill="${t.encre}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}" letter-spacing="${0.02 * 14 * u}">PARANOIA</text>`);
+  corps.push(`<text x="${x0}" y="${y}" fill="${t.surtitre}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}">${esc(texte.surtitre)}</text>`);
+  y += 8 * u + 32 * u;
+  for (const l of texte.lignes) { corps.push(`<text x="${x0}" y="${y}" fill="${t.encre}" font-family="${POLICE}" font-weight="500" font-size="${32 * u}">${esc(l)}</text>`); y += 40 * u; }
+  y += 16 * u - 40 * u + 10 * u;
+  const filetFin = texte.filetFin ?? W - x0;
+  corps.push(`<rect x="${x0}" y="${y}" width="${filetFin - x0}" height="${u}" fill="${t.filet}"/><rect x="${x0}" y="${y}" width="${8 * u}" height="${u}" fill="${SIGNAL}"/>`);
+  const yFilet = y;
+  if (texte.sous) { y += 24 * u + 14 * u; corps.push(`<text x="${x0}" y="${y}" fill="${t.encre2}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}">${esc(texte.sous)}</text>`); }
+  corps.push(`<text x="${W - 24 * u}" y="${H - 20 * u}" text-anchor="end" fill="${t.encre2}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}">paranoia.re</text>`);
+  // Blocs avant / après (contenu des anciens visuels) : cartes, la version relue marquée d'une barre cobalt.
+  if (demo) {
+    let yd = demo.y;
+    for (const b of demo.blocs) {
+      const hb = (b.lignes.length * 24 + 16 + 24) * u;
+      corps.push(`<rect x="${demo.x}" y="${yd}" width="${demo.largeur}" height="${hb}" fill="${t.carte}"/>`);
+      if (b.retenu) corps.push(`<rect x="${demo.x}" y="${yd}" width="${2 * u}" height="${hb}" fill="${COBALT}"/>`);
+      corps.push(`<text x="${demo.x + 16 * u}" y="${yd + 24 * u}" fill="${t.encre2}" font-family="${POLICE}" font-weight="500" font-size="${12 * u}">${esc(b.titre)}</text>`);
+      b.lignes.forEach((l, i) => {
+        const yl = yd + 22 * u + 24 * u * (i + 1);
+        corps.push(`<text x="${demo.x + 16 * u}" y="${yl}" fill="${t.encre}" font-family="${MONO}" font-size="${13 * u}">${esc(l.texte)}</text>`);
+        if (l.etiquette) {
+          const le = (l.etiquette.length * 7.4 + 12) * u;
+          corps.push(`<rect x="${demo.x + demo.largeur - 16 * u - le}" y="${yl - 13 * u}" width="${le}" height="${18 * u}" fill="${COBALT}"/><text x="${demo.x + demo.largeur - 16 * u - le / 2}" y="${yl}" text-anchor="middle" fill="#ffffff" font-family="${POLICE}" font-weight="600" font-size="${11 * u}" letter-spacing="${0.025 * 11 * u}">${esc(l.etiquette.toUpperCase())}</text>`);
+        }
+      });
+      yd += hb + u;
+    }
+  }
+  // Faisceau fixe sous le filet et le texte, en fondu vers la gauche : jamais derrière un texte.
+  const fy = faisceauHaut ?? (texte.sous ? y + 12 * u : yFilet + u); // sous le texte à 60 %, qui n'est pas sur bandeau
+  const fh = Math.max(H - fy, 120);
+  const fsvg = faisceauSVG({ motif: 'trajectoire', largeur: W, hauteur: fh, theme, graine, fond: false })
+    .replace(/^<svg /, `<svg x="0" y="${fy}" `);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Paranoia : ${esc(texte.lignes.join(' '))}">
+<defs><linearGradient id="fondu" x1="0" x2="1" y1="0" y2="0"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.62" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="masque"><rect width="${W}" height="${H}" fill="url(#fondu)"/></mask></defs>
+<rect width="${W}" height="${H}" fill="${t.fond}"/>
+<g mask="url(#masque)">${fsvg}</g>
+${corps.join('\n')}
+</svg>
+`;
+}
 
-const geist = path.join(racine, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
-const partage = ({ largeur, hauteur, surtitre, titre }) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: 'Geist Variable'; src: url('data:font/woff2;base64,${fs.readFileSync(geist).toString('base64')}') format('woff2'); font-weight: 100 900; }
-html, body { margin: 0; }
-body { width: ${largeur}px; height: ${hauteur}px; background: ${V.fond}; color: ${V.encre}; font-family: 'Geist Variable', sans-serif; position: relative; overflow: hidden; }
-.marque { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 16px; font-weight: 500; font-size: 28px; letter-spacing: 0.02em; text-transform: uppercase; }
-.marque svg { width: 48px; height: 48px; display: block; }
-.bloc { position: absolute; left: 72px; right: 72px; top: ${Math.round(hauteur * 0.36)}px; }
-.surtitre { font-weight: 500; font-size: 28px; line-height: 32px; color: ${V.cobalt}; }
-h1 { margin: 16px 0 0; font-weight: 500; font-size: 64px; line-height: 80px; letter-spacing: normal; max-width: 980px; }
-.filet { position: relative; height: 2px; background: ${V.filet}; margin-top: 32px; }
-.filet::before { content: ''; position: absolute; left: 0; top: 0; width: 16px; height: 2px; background: ${V.signal}; }
-.adresse { position: absolute; right: 72px; bottom: 56px; font-weight: 500; font-size: 24px; color: ${V.encre2}; }
-</style></head><body>
-<div class="marque">${marque(48, 22, V.encre, V.blanc).replace(/<title[^>]*>.*?<\/title>/, '')}<span>Paranoia</span></div>
-<div class="bloc"><div class="surtitre">${surtitre}</div><h1>${titre}</h1><div class="filet"></div></div>
-<div class="adresse">paranoia.re</div>
-</body></html>`;
-
-const TEXTE = { surtitre: 'Confidentialité des prompts IA · pilote privé', titre: 'Réduire l’exposition avant l’envoi.' };
-const IMAGES = [
-  { fichier: 'social/partage.png', largeur: 1200, hauteur: 630 },
-  { fichier: 'social/linkedin-share.png', largeur: 1200, hauteur: 627 },
-  { fichier: 'social/x-card.png', largeur: 1200, hauteur: 600 },
+const FR = { surtitre: 'Confidentialité des prompts IA · pilote privé', lignes: ['Réduire l’exposition avant l’envoi.'], sous: 'Détecter, masquer, relire. Limites documentées.' };
+const carte = (W, H) => composer({ largeur: W, hauteur: H, theme: 'clair', u: 2, texte: { ...FR, x: 72, yMarque: 56, y: Math.round(H * 0.4) } });
+const VISUELS = [
+  // Image de partage du site (Open Graph et X) : nom inchangé, jamais publiée.
+  { fichier: 'social/partage', w: 1200, h: 630, svg: () => carte(1200, 630), source: false },
+  { fichier: 'social/linkedin-share-v4', w: 1200, h: 627, svg: () => carte(1200, 627) },
+  { fichier: 'social/x-card-v4', w: 1200, h: 600, svg: () => carte(1200, 600) },
+  // Couverture LinkedIn (4200 × 700) : zone du logo de la page, en bas à gauche, laissée libre.
+  { fichier: 'social/linkedin-cover-v4', w: 4200, h: 700, svg: () => composer({
+    largeur: 4200, hauteur: 700, theme: 'sombre', u: 3, graine: 2, faisceauHaut: 470,
+    texte: { surtitre: 'Prompts IA · pilote', lignes: ['Réduire l’exposition avant l’envoi'], sous: 'Détecter, masquer, relire. Limites documentées.', x: 930, yMarque: 96, y: 260, filetFin: 2350 },
+    demo: { x: 2430, y: 150, largeur: 1100, blocs: [
+      { titre: 'Prompt original', lignes: [{ texte: 'Maya Hoarau · maya@example · K-47B' }] },
+      { titre: 'Prompt masqué', retenu: true, lignes: [{ texte: '[Prénom] [Nom] · [Email] · [ID]' }] },
+    ] },
+  }) },
+  // En-tête X (1500 × 500, anglais) : photo de profil, en bas à gauche, laissée libre.
+  { fichier: 'social/x-header-v4', w: 1500, h: 500, svg: () => composer({
+    largeur: 1500, hauteur: 500, theme: 'sombre', u: 2, graine: 3, faisceauHaut: 360,
+    texte: { surtitre: 'Prompts IA', lignes: ['Inspect before', 'sending'], sous: 'Detect, mask, review. Documented limits.', x: 380, yMarque: 48, y: 150, filetFin: 900 },
+    demo: { x: 980, y: 110, largeur: 440, blocs: [
+      { titre: 'Rules applied', retenu: true, lignes: [{ texte: 'PII', etiquette: 'Masked' }, { texte: 'Secrets', etiquette: 'Masked' }] },
+    ] },
+  }) },
 ];
+const MARQUE = marque(128, 22, '#000000', '#ffffff');
 const ICONES = [
-  { fichier: 'favicon.png', svg: 'favicon.svg', taille: 512 },
-  { fichier: 'logo-mark.png', svg: 'logo-mark.svg', taille: 1024 },
+  { fichier: 'favicon-v4', svg: marque(64, 24, '#000000', '#ffffff'), taille: 512, source: true },
+  { fichier: 'logo-mark-v4', svg: MARQUE, taille: 1024, source: true },
+  { fichier: 'social/linkedin-profile-v4', svg: MARQUE, taille: 400 },
+  { fichier: 'social/x-profile-v4', svg: MARQUE, taille: 400 },
 ];
+
+const svgs = new Map(VISUELS.map((v) => [v.fichier, v.svg()]));
+for (const v of VISUELS) if (v.source !== false) fs.writeFileSync(pub(v.fichier + '.svg'), svgs.get(v.fichier));
+for (const ic of ICONES) if (ic.source) fs.writeFileSync(pub(ic.fichier + '.svg'), ic.svg);
+fs.writeFileSync(pub('logo-v4.svg'), motMarque);
 
 const dossier = process.env.PLAYWRIGHT_DIR;
 if (!dossier) {
   console.log('SVG écrits. PNG non rendus : définir PLAYWRIGHT_DIR (dossier node_modules contenant playwright).');
   process.exit(0);
 }
+const b64 = (f) => fs.readFileSync(path.join(racine, 'node_modules/@fontsource-variable', f)).toString('base64');
+const polices = `@font-face{font-family:'Geist Variable';src:url(data:font/woff2;base64,${b64('geist/files/geist-latin-wght-normal.woff2')}) format('woff2');font-weight:100 900}`
+  + `@font-face{font-family:'Geist Mono Variable';src:url(data:font/woff2;base64,${b64('geist-mono/files/geist-mono-latin-wght-normal.woff2')}) format('woff2');font-weight:100 900}`;
 const { chromium } = createRequire(path.join(dossier, 'x.js'))('playwright');
 const navigateur = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-for (const img of IMAGES) {
-  const page = await navigateur.newPage({ viewport: { width: img.largeur, height: img.hauteur }, deviceScaleFactor: 1 });
-  await page.setContent(partage({ ...img, ...TEXTE }), { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: pub(img.fichier) });
+const rendre = async (svg, w, h, fichier, transparent = false) => {
+  const page = await navigateur.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  await page.setContent(`<html><head><style>${polices}html,body{margin:0;background:transparent}svg{display:block}</style></head><body>${svg}</body></html>`, { waitUntil: 'load' });
+  await page.evaluate(async () => { await document.fonts.load("500 20px 'Geist Variable'"); await document.fonts.load("20px 'Geist Mono Variable'"); await document.fonts.ready; });
+  await page.screenshot({ path: pub(fichier), omitBackground: transparent, clip: { x: 0, y: 0, width: w, height: h } });
   await page.close();
-  console.log('écrit', img.fichier);
-}
-for (const ic of ICONES) {
-  const page = await navigateur.newPage({ viewport: { width: ic.taille, height: ic.taille }, deviceScaleFactor: 1 });
-  const svg = fs.readFileSync(pub(ic.svg), 'utf8').replace(/width="\d+" height="\d+"/, `width="${ic.taille}" height="${ic.taille}"`);
-  await page.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`);
-  await page.screenshot({ path: pub(ic.fichier), omitBackground: true, clip: { x: 0, y: 0, width: ic.taille, height: ic.taille } });
-  await page.close();
-  console.log('écrit', ic.fichier);
-}
-{
-  const page = await navigateur.newPage({ viewport: { width: 1520, height: 520 }, deviceScaleFactor: 1 });
-  await page.setContent(`<html><body style="margin:0">${motMarque.replace('width="760" height="260"', 'width="1520" height="520"')}</body></html>`);
-  await page.screenshot({ path: pub('logo.png'), clip: { x: 0, y: 0, width: 1520, height: 520 } });
-  await page.close();
-  console.log('écrit logo.png');
-}
+  console.log('écrit', fichier);
+};
+for (const v of VISUELS) await rendre(svgs.get(v.fichier), v.w, v.h, v.fichier + '.png');
+for (const ic of ICONES) await rendre(ic.svg.replace(/width="\d+" height="\d+"/, `width="${ic.taille}" height="${ic.taille}"`), ic.taille, ic.taille, ic.fichier + '.png', true);
+await rendre(motMarque.replace('width="760" height="260"', 'width="1520" height="520"'), 1520, 520, 'logo-v4.png');
 await navigateur.close();

@@ -10,4 +10,21 @@ Generated social-network assets for PARANOIA.
 - `x-header.png` — 1500x500 English X profile header, retouched for the profile-photo safe area.
 - `x-card.png` — 1200x600 X summary_large_image card.
 
-Charte v4 (02/12/2026) : `partage.png` (1200×630, image Open Graph et X du site), `linkedin-share.png` et `x-card.png`, ainsi que `../favicon.*`, `../logo-mark.*` et `../logo.*`, sont générés en noir et blanc par `scripts/identite.mjs` (`PLAYWRIGHT_DIR=<node_modules> node scripts/identite.mjs`). Les autres fichiers de ce dossier (couvertures, profils, SVG) n'ont pas été refaits et portent encore l'ancienne charte (point cyan).
+Charte v4 (02/12 puis 03/12/2026) : tous les visuels sont générés par `scripts/identite.mjs`
+(`PLAYWRIGHT_DIR=<node_modules> node scripts/identite.mjs`) : papier ou noir, logotype existant en noir ou blanc
+sans point cyan, faisceau fixe du moteur commun (`src/faisceau/faisceau.mjs`). Chaque fichier v4 porte un nom
+versionné, parce que `/social/*`, `/logo*` et `/favicon*` sont servis avec un cache immuable d'un an : un fichier
+réécrit sous le même nom resterait ancien chez les visiteurs et dans les caches des réseaux.
+
+| Ancien fichier (laissé en place) | Fichier v4 |
+|---|---|
+| `linkedin-cover.png` / `.svg` | `linkedin-cover-v4.png` / `.svg` (4200 × 700, noir) |
+| `x-header.png` / `.svg` | `x-header-v4.png` / `.svg` (1500 × 500, noir, anglais) |
+| `linkedin-profile.png`, `x-profile.png` | `linkedin-profile-v4.png`, `x-profile-v4.png` (400 × 400) |
+| `linkedin-share.png` / `.svg` | `linkedin-share-v4.png` / `.svg` (1200 × 627, papier) |
+| `x-card.png` / `.svg` | `x-card-v4.png` / `.svg` (1200 × 600, papier) |
+| `../favicon.*`, `../logo-mark.*`, `../logo.*` | `../favicon-v4.*`, `../logo-mark-v4.*`, `../logo-v4.*` |
+
+`partage.png` (1200 × 630, image Open Graph et X des pages) garde son nom : il n'a jamais été publié.
+Les pages citent `favicon-v4.svg` / `favicon-v4.png` et `social/partage.png`. Les couvertures et profils se
+téléversent à la main sur LinkedIn et X.
