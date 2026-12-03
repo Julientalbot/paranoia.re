@@ -1,6 +1,6 @@
 ---
 // Onglets v4 (remplace sections/ModeTabs) : carte, barre de commande noire de 32 px portant
-// le titre, onglets 12/16 500 (actif sur fond incrusté), contenu en mono.
+// le titre, onglets de la référence (28 px, 12/16 500, fond de carte, actif plein d'encre), contenu en mono.
 interface Onglet { id: string; label: string; content: string; }
 interface Props { tabs: Onglet[]; artifactTitle?: string; class?: string; }
 const { tabs, artifactTitle, class: className = '' } = Astro.props;

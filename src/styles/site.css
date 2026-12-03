@@ -367,11 +367,17 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 
 /* Onglets (ancien ModeTabs) */
 .onglets { display: flex; flex-wrap: wrap; gap: 1px; }
+/* Onglets de la référence (dom/article.txt l. 109-113, role=tablist) : boutons collés (gap 1 px), h-7 (28 px), px-2.5,
+   12/16 500, fond de carte, texte à 60 % puis 100 % au survol ; onglet actif plein d'encre, texte couleur de fond. */
 .onglet {
-  height: 24px; padding: 4px 8px; border: 0; cursor: pointer;
-  font: 500 12px/16px var(--v4-police); background: transparent; color: var(--v4-encre-2);
+  height: 28px; padding: 0 10px; border: 0; cursor: pointer;
+  font: 500 12px/16px var(--v4-police); background: var(--v4-carte); color: var(--v4-encre-2);
+  transition: color var(--v4-duree-bouton) var(--v4-courbe), background-color var(--v4-duree-bouton) var(--v4-courbe);
 }
-.onglet[aria-selected="true"] { background: var(--v4-carte-incrustee); color: var(--v4-encre); }
+.onglet:hover { color: var(--v4-encre); }
+/* Posés sur une carte (console) : fond incrusté, comme le bandeau sur carte de la référence (#f4f5f6 C / #272727 S). */
+.console .onglet:not([aria-selected="true"]) { background: var(--v4-carte-incrustee); }
+.onglet[aria-selected="true"] { background: var(--v4-encre); color: var(--v4-fond); }
 .onglets-panneau { white-space: pre-line; font: 400 13px/24px var(--v4-police-mono); color: var(--v4-encre); }
 
 /* Jauge et jetons (tuile « Exposition ») */
