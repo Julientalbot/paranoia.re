@@ -110,7 +110,7 @@ for (const p of PAGES) {
   const en = /<html lang="en"/.test(h);
   const bascule = pied.match(/<button class="bascule" type="button" data-theme-toggle aria-label="([^"]+)" data-vers-sombre="([^"]+)" data-vers-clair="([^"]+)" hidden[^>]*>([\s\S]*?)<\/button>/);
   verifier(Boolean(bascule), `${p} : bascule de thème à une icône absente du pied (ou visible sans script)`);
-  verifier(!/data-theme-choice/.test(h) && (h.match(/data-theme-toggle/g) || []).length === 1, `${p} : sélecteur de thème à plusieurs choix encore présent`);
+  verifier(!/data-theme-choice/.test(h) && (h.replace(/<script[\s\S]*?<\/script>/g, '').match(/data-theme-toggle/g) || []).length === 1, `${p} : sélecteur de thème à plusieurs choix encore présent`);
   if (bascule) {
     verifier(bascule[2] === (en ? 'Switch to dark theme' : 'Passer au thème sombre') && bascule[3] === (en ? 'Switch to light theme' : 'Passer au thème clair') && bascule[1] === bascule[2], `${p} : libellés de la bascule (${bascule[1]})`);
     verifier(/class="bascule__lune"/.test(bascule[4]) && /class="bascule__soleil"/.test(bascule[4]), `${p} : icônes lune et soleil absentes`);
@@ -146,7 +146,9 @@ verifier(p.motion === 'paused' && p.pause, 'mouvement : pause retenue non appliq
 
 // ---------- 3. Mouvement ----------
 verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*transition-duration:0s!important/.test(plat), 'mouvement réduit : transitions non coupées');
-verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*\.console\[data-anime\]\.console__ligne[^{]*\{opacity:1\}/.test(plat), 'mouvement réduit : lignes de console non figées visibles');
+// Consoles et avant / après : texte posé d'emblée (aucune entrée animée du texte, comme la référence).
+verifier(!/data-anime|console__ligne[^{]*\{[^}]*opacity:0|avant-apres__bloc[^{]*\{[^}]*opacity:0/.test(plat), 'consoles : plus aucune apparition animée des lignes attendue');
+for (const p of PAGES) if (html[p]) verifier(!/data-etapes=|data-anime/.test(html[p]), `${p} : console encore déroulée par script`);
 verifier(/:root\[data-motion=["']?paused["']?\][^{]*\{[^}]*transition-duration:0s!important/.test(plat), 'pause : transitions non coupées');
 for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m[1].split(',')) {
   verifier(/var\(--v4-courbe\)/.test(part), `transition hors courbe unique : ${part.trim()}`);
@@ -195,6 +197,11 @@ if (process.env.PLAYWRIGHT_DIR) {
     await page.goto(base + '/', { waitUntil: 'load' });
     const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     verifier((await fond()) === 'rgb(244, 245, 246)', `navigateur : fond clair attendu, vu ${await fond()}`);
+    const etatNormal = await page.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
+      pourcent: c.querySelector('[data-console-pourcent]')?.textContent,
+      cachees: [...c.querySelectorAll('[data-console-ligne]')].filter((l) => getComputedStyle(l).opacity !== '1').length,
+    })));
+    verifier(etatNormal.length > 0 && etatNormal.every((e) => e.cachees === 0 && (!e.pourcent || e.pourcent === '100%')), `navigateur : sans mouvement réduit aussi, les consoles doivent être posées d’emblée à l’état final (${JSON.stringify(etatNormal)})`);
     const libelle = () => page.getAttribute('[data-theme-toggle]', 'aria-label');
     const boite = await page.locator('[data-theme-toggle]').boundingBox();
     verifier(boite && Math.round(boite.width) === 16 && Math.round(boite.height) === 16, `navigateur : bascule de 16 × 16 px attendue (${boite?.width} × ${boite?.height})`);

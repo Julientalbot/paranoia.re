@@ -341,10 +341,7 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .console__titre { font: 400 13px/16px var(--v4-police-mono); color: var(--v4-encre-2); overflow-wrap: anywhere; }
 .console__progression { display: flex; align-items: center; gap: 8px; font: 400 13px/16px var(--v4-police-mono); color: var(--v4-encre-2); }
 .console__barre { position: relative; width: 64px; height: 2px; background: var(--v4-filet); overflow: hidden; }
-.console__barre-plein {
-  position: absolute; inset: 0 auto 0 0; width: 0; background: var(--v4-cobalt);
-  transition: width var(--v4-duree-apparition) var(--v4-courbe);
-}
+.console__barre-plein { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--v4-cobalt); }
 .console__commande {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
   background: var(--v4-code); color: #ffffff; font: 400 13px/16px var(--v4-police-mono);
@@ -355,9 +352,6 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .console__ligne { display: flex; gap: 8px; color: var(--v4-encre-2); overflow-wrap: anywhere; }
 .console__ligne.est-accent { color: var(--v4-encre); }
 .console__ligne .console__invite { color: var(--v4-encre-3); flex: none; }
-/* Lignes qui apparaissent : 400 ms, courbe unique. Sans script : tout est visible. */
-.console[data-anime] .console__ligne { opacity: 0; transition: opacity var(--v4-duree-apparition) var(--v4-courbe); }
-.console[data-anime] .console__ligne.is-visible { opacity: 1; }
 
 /* Avant / après (ancienne démo de bulles) */
 .avant-apres { display: grid; gap: 8px; }
@@ -367,8 +361,6 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 }
 .avant-apres__bloc { position: relative; }
 .avant-apres__bloc.est-relu::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--v4-cobalt); }
-.avant-apres[data-anime] .avant-apres__bloc { opacity: 0; transition: opacity var(--v4-duree-apparition) var(--v4-courbe); }
-.avant-apres[data-anime] .avant-apres__bloc.is-visible { opacity: 1; }
 
 /* Onglets (ancien ModeTabs) */
 .onglets { display: flex; flex-wrap: wrap; gap: 1px; }
@@ -441,13 +433,10 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 /* ---------- Mouvement réduit ou mis en pause : tout figé à l'état final ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
-  .console[data-anime] .console__ligne, .avant-apres[data-anime] .avant-apres__bloc { opacity: 1; }
 }
 :root[data-motion="paused"] *, :root[data-motion="paused"] *::before, :root[data-motion="paused"] *::after {
   transition-duration: 0s !important; animation-play-state: paused !important;
 }
-:root[data-motion="paused"] .console[data-anime] .console__ligne,
-:root[data-motion="paused"] .avant-apres[data-anime] .avant-apres__bloc { opacity: 1; }
 
 /* ---------- Compléments de mise en page ---------- */
 .section-tuiles { margin-top: 48px; }
