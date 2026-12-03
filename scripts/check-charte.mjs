@@ -53,8 +53,6 @@ const couleursDe = (texte) => [...texte.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)
 const tokensSrc = fs.readFileSync(path.join(racine, 'src/styles/tokens.css'), 'utf8');
 const palette = new Set(couleursDe(tokensSrc).map(normaliser));
 palette.add(normaliser('#ffffff')); palette.add(normaliser('#000000'));
-// Filet sous l'en-tête en sombre : blanc à 12 % (jetons-v4.css, commentaire de --v4-filet sombre).
-palette.add(normaliser('rgb(255 255 255 / 0.12)'));
 const ANCIENNE = { '#9fe8ff': 'cyan PARANOIA', '#0891b2': 'cyan décidé', '#ff6308': 'orange', '#f9f8f6': 'ivoire', '#478fd1': 'bleu du quadrillage', '#5b47d1': 'violet du quadrillage', '#37d67a': 'vert d’état', '#ff675f': 'rouge d’état', '#d5d9e2': 'filet v3', '#050505': 'noir du logo v3', '#f8f7f4': 'carte ergonomia' };
 // Le CSS du faisceau (module commun, copié tel quel) n'apporte pas de couleur ; on contrôle tout le CSS.
 for (const c of new Set(couleursDe(css))) {
@@ -125,6 +123,11 @@ verifier(/:root\[data-theme=["']?dark["']?\]\{[^}]*--v4-fond:#000/.test(plat), '
 verifier(/@media\(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=["']?light["']?\]\)\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre de l’appareil absent du CSS');
 verifier(/:root\{[^}]*--v4-fond:#f4f5f6/.test(plat), 'thème clair par défaut absent du CSS');
 verifier(/\.bascule\{[^}]*width:16px;height:16px/.test(plat), 'bascule de thème : bouton de 16 px attendu');
+// Jetons du 03/12 employés là où le premier passage avait écrit des valeurs en dur.
+verifier(/\.entete__barre:+after\{[^}]*background:var\(--v4-filet-entete\)/.test(plat), 'en-tête : filet --v4-filet-entete attendu');
+verifier(/\.panneau\{[^}]*--v4-doux:var\(--v4-doux-panneau\);--v4-doux-survol:var\(--v4-doux-panneau-survol\)/.test(plat), 'panneau : bouton doux --v4-doux-panneau attendu');
+verifier(/\.panneau \.bandeau>span,\.panneau span\.bandeau\{background:var\(--v4-bandeau-panneau\)\}|\.panneau\.bandeau>span,\.panneauspan\.bandeau\{background:var\(--v4-bandeau-panneau\)\}/.test(plat), 'panneau : bandeau --v4-bandeau-panneau attendu');
+verifier(/\.console__commande\{[^}]*background:var\(--v4-code\)/.test(plat), 'console : barre de commande --v4-code attendue');
 
 const themeJs = fs.readFileSync(path.join(racine, 'public/js/theme-v4.js'), 'utf8');
 const executer = (stocke) => {

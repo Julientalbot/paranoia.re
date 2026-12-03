@@ -111,7 +111,7 @@ img, svg { display: block; }
 .chapeau { font: var(--v4-titre-carte); max-width: var(--v4-colonne-chapeau); }
 @media (max-width: 639px) { .chapeau { font-size: 18px; } }
 .carte .bandeau > span, .tuile .bandeau > span, .carte span.bandeau, .tuile span.bandeau { background: var(--v4-carte-incrustee); }
-.panneau .bandeau > span, .panneau span.bandeau { background: var(--v4-bordure); }
+.panneau .bandeau > span, .panneau span.bandeau { background: var(--v4-bandeau-panneau); }
 
 /* Étiquette : 11 px, 600, majuscules, +2,5 %, blanc sur cobalt. */
 .etiquette {
@@ -161,10 +161,8 @@ img, svg { display: block; }
 }
 .entete__barre::after {
   content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 1px;
-  background: var(--v4-filet);
+  background: var(--v4-filet-entete);
 }
-:root[data-theme="dark"] .entete__barre::after { background: rgb(255 255 255 / 0.12); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .entete__barre::after { background: rgb(255 255 255 / 0.12); } }
 @media (max-width: 639px) { .entete__barre::after { left: 16px; right: 16px; } }
 .marque { display: inline-flex; align-items: center; gap: 8px; font: var(--v4-vitrine); color: var(--v4-encre); }
 .marque__logo { width: 24px; height: 24px; }
@@ -263,8 +261,8 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
   --v4-bandeau: #141414;
   --v4-bordure: #292929;
   --v4-filet: rgb(255 255 255 / 0.08);
-  --v4-doux: #3a3a3a;
-  --v4-doux-survol: #474747;
+  --v4-doux: var(--v4-doux-panneau);
+  --v4-doux-survol: var(--v4-doux-panneau-survol);
   --v4-plein-survol: #cccccc;
   --v4-lien-souligne: rgb(255 255 255 / 0.2);
   color: var(--v4-encre);
@@ -289,8 +287,9 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 .tableau { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--v4-police); }
 .tableau th, .tableau td {
   padding: 12px 8px; text-align: left; vertical-align: top;
-  border-bottom: 1px solid color-mix(in srgb, var(--v4-encre) 10%, transparent);
+  border-bottom: 1px solid var(--v4-filet-tableau);
 }
+.tableau tr:first-child > * { border-top: 1px solid var(--v4-filet-tableau-fort); }
 .tableau th { font-weight: 500; }
 .tableau td { color: var(--v4-encre-2); }
 .tableau .est-retenue { position: relative; background: var(--v4-carte); color: var(--v4-encre); }
@@ -332,7 +331,7 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .formulaire__etat { font: var(--v4-vitrine); color: var(--v4-encre); }
 .formulaire__etat[data-state="error"] { color: var(--v4-erreur); }
 
-/* ---------- Console (terminal) : carte + barre de commande noire de 32 px ---------- */
+/* ---------- Console (terminal) : carte + barre de commande de 32 px au fond --v4-code, dans les deux thèmes ---------- */
 .console {
   display: flex; flex-direction: column; gap: 16px;
   background: var(--v4-carte); padding: var(--v4-marge-carte); min-width: 0;
@@ -348,7 +347,7 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 }
 .console__commande {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
-  background: var(--v4-panneau); color: #ffffff; font: 400 13px/16px var(--v4-police-mono);
+  background: var(--v4-code); color: #ffffff; font: 400 13px/16px var(--v4-police-mono);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .console__invite { color: rgb(255 255 255 / 0.5); }

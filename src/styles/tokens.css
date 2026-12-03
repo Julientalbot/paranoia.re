@@ -30,6 +30,15 @@
   --v4-plein-survol: #1f2228;
   --v4-lien-souligne: rgb(0 0 0 / 0.2);
 
+  /* Ajouts du 03/12 à la source commune : bandeau et bouton doux sur panneau, filets, bloc de code. */
+  --v4-bandeau-panneau: #292929;
+  --v4-doux-panneau: rgb(255 255 255 / 0.16);
+  --v4-doux-panneau-survol: rgb(255 255 255 / 0.22);
+  --v4-filet-entete: rgb(0 0 0 / 0.08);
+  --v4-filet-tableau: rgb(0 0 0 / 0.1);
+  --v4-filet-tableau-fort: rgb(0 0 0 / 0.25);
+  --v4-code: #121212;
+
   --v4-cobalt: #0055ff;
   --v4-signal: #ff1a1a;
   --v4-serie-precedente: #99bbff;
@@ -94,6 +103,10 @@
   --v4-doux-survol: #474747;
   --v4-plein-survol: #cccccc;
   --v4-lien-souligne: rgb(255 255 255 / 0.2);
+  --v4-bandeau-panneau: #1e1e1e;
+  --v4-filet-entete: rgb(255 255 255 / 0.12);
+  --v4-filet-tableau: rgb(255 255 255 / 0.1);
+  --v4-filet-tableau-fort: rgb(255 255 255 / 0.25);
   --v4-serie-precedente: #5980cf;
   --v4-surtitre-tete: rgb(255 255 255 / 0.6);
   --v4-succes: #4ade80;
@@ -121,6 +134,10 @@
     --v4-doux-survol: #474747;
     --v4-plein-survol: #cccccc;
     --v4-lien-souligne: rgb(255 255 255 / 0.2);
+    --v4-bandeau-panneau: #1e1e1e;
+    --v4-filet-entete: rgb(255 255 255 / 0.12);
+    --v4-filet-tableau: rgb(255 255 255 / 0.1);
+    --v4-filet-tableau-fort: rgb(255 255 255 / 0.25);
     --v4-serie-precedente: #5980cf;
     --v4-surtitre-tete: rgb(255 255 255 / 0.6);
     --v4-succes: #4ade80;
