@@ -3,7 +3,7 @@
 //    aucun border-radius non nul, aucune ombre, jetons --v4-* présents avec les valeurs de tokens.css
 //    (et, si le fichier source commun est présent sur la machine, mêmes valeurs que lui).
 // 2. Thème : script bloquant dans <head> avant toute feuille (pas d'éclair), exécuté ici dans un bac
-//    à sable (appareil / clair / sombre retenus) ; bascule à trois choix dans le pied, plus dans l'en-tête ;
+//    à sable (appareil / clair / sombre retenus) ; bascule à une icône dans le pied, plus dans l'en-tête ;
 //    thème sombre par l'appareil et par l'attribut forcé.
 // 3. Mouvement : règle prefers-reduced-motion et pause qui figent tout ; bouton de pause dans le pied ;
 //    aucune @keyframes dans le CSS du site.
@@ -108,7 +108,15 @@ for (const p of PAGES) {
   const entete = h.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
   const pied = h.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
   verifier(!/data-theme-(toggle|choice)/.test(entete), `${p} : la bascule de thème ne doit plus être dans l’en-tête`);
-  for (const choix of ['system', 'light', 'dark']) verifier(pied.includes(`data-theme-choice="${choix}"`), `${p} : choix de thème « ${choix} » absent du pied`);
+  // Bascule à une icône (comme la référence) : un seul bouton, caché sans script, libellé qui dit l'action.
+  const en = /<html lang="en"/.test(h);
+  const bascule = pied.match(/<button class="bascule" type="button" data-theme-toggle aria-label="([^"]+)" data-vers-sombre="([^"]+)" data-vers-clair="([^"]+)" hidden[^>]*>([\s\S]*?)<\/button>/);
+  verifier(Boolean(bascule), `${p} : bascule de thème à une icône absente du pied (ou visible sans script)`);
+  verifier(!/data-theme-choice/.test(h) && (h.match(/data-theme-toggle/g) || []).length === 1, `${p} : sélecteur de thème à plusieurs choix encore présent`);
+  if (bascule) {
+    verifier(bascule[2] === (en ? 'Switch to dark theme' : 'Passer au thème sombre') && bascule[3] === (en ? 'Switch to light theme' : 'Passer au thème clair') && bascule[1] === bascule[2], `${p} : libellés de la bascule (${bascule[1]})`);
+    verifier(/class="bascule__lune"/.test(bascule[4]) && /class="bascule__soleil"/.test(bascule[4]), `${p} : icônes lune et soleil absentes`);
+  }
   verifier(pied.includes('data-motion-toggle'), `${p} : bouton de pause des animations absent du pied`);
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
 }
@@ -116,6 +124,7 @@ const plat = css.replace(/\s+/g, '');
 verifier(/:root\[data-theme=["']?dark["']?\]\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre forcé ([data-theme=dark]) absent du CSS');
 verifier(/@media\(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=["']?light["']?\]\)\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre de l’appareil absent du CSS');
 verifier(/:root\{[^}]*--v4-fond:#f4f5f6/.test(plat), 'thème clair par défaut absent du CSS');
+verifier(/\.bascule\{[^}]*width:16px;height:16px/.test(plat), 'bascule de thème : bouton de 16 px attendu');
 
 const themeJs = fs.readFileSync(path.join(racine, 'public/js/theme-v4.js'), 'utf8');
 const executer = (stocke) => {
@@ -183,12 +192,18 @@ if (process.env.PLAYWRIGHT_DIR) {
     await page.goto(base + '/', { waitUntil: 'load' });
     const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     verifier((await fond()) === 'rgb(244, 245, 246)', `navigateur : fond clair attendu, vu ${await fond()}`);
-    await page.click('[data-theme-choice="dark"]');
-    verifier((await fond()) === 'rgb(0, 0, 0)', 'navigateur : la bascule « Sombre » ne force pas le sombre');
+    const libelle = () => page.getAttribute('[data-theme-toggle]', 'aria-label');
+    const boite = await page.locator('[data-theme-toggle]').boundingBox();
+    verifier(boite && Math.round(boite.width) === 16 && Math.round(boite.height) === 16, `navigateur : bascule de 16 × 16 px attendue (${boite?.width} × ${boite?.height})`);
+    verifier((await libelle()) === 'Passer au thème sombre', 'navigateur : en clair, le libellé doit dire « Passer au thème sombre »');
+    await page.click('[data-theme-toggle]');
+    verifier((await fond()) === 'rgb(0, 0, 0)', 'navigateur : un clic sur la bascule ne passe pas au sombre');
+    verifier((await libelle()) === 'Passer au thème clair', 'navigateur : en sombre, le libellé doit dire « Passer au thème clair »');
     await page.reload({ waitUntil: 'load' });
-    verifier((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'navigateur : le choix « Sombre » n’est pas retenu au rechargement');
-    await page.click('[data-theme-choice="system"]');
-    verifier((await fond()) === 'rgb(244, 245, 246)', 'navigateur : « Appareil » ne rend pas la main à l’appareil');
+    verifier((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'navigateur : le sombre n’est pas retenu au rechargement');
+    await page.click('[data-theme-toggle]');
+    verifier((await fond()) === 'rgb(244, 245, 246)', 'navigateur : un second clic ne revient pas au clair');
+    await page.evaluate(() => localStorage.removeItem('ecosystem-theme'));
     await page.click('[data-motion-toggle]');
     verifier((await page.evaluate(() => document.documentElement.dataset.motion)) === 'paused', 'navigateur : le bouton ne met pas les animations en pause');
     await ctx.close();
@@ -197,13 +212,14 @@ if (process.env.PLAYWRIGHT_DIR) {
     const p2 = await ctx2.newPage();
     await p2.goto(base + '/', { waitUntil: 'load' });
     verifier((await p2.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(0, 0, 0)', 'navigateur : l’appareil en sombre ne donne pas le thème sombre');
+    verifier((await p2.getAttribute('[data-theme-toggle]', 'aria-label')) === 'Passer au thème clair', 'navigateur : appareil sombre sans choix, le libellé doit dire « Passer au thème clair »');
     const etat = await p2.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
       pourcent: c.querySelector('[data-console-pourcent]')?.textContent,
       cachees: [...c.querySelectorAll('[data-console-ligne]')].filter((l) => getComputedStyle(l).opacity !== '1').length,
     })));
     verifier(etat.length > 0 && etat.every((e) => e.cachees === 0 && (!e.pourcent || e.pourcent === '100%')), `navigateur : en mouvement réduit les consoles doivent être à l’état final (${JSON.stringify(etat)})`);
     await ctx2.close();
-    navigateur = 'bascule, retenue, appareil, pause et mouvement réduit vérifiés dans Chromium';
+    navigateur = 'bascule à une icône (16 px, libellé, clic, retenue), appareil, pause et mouvement réduit vérifiés dans Chromium';
   } finally {
     await b.close();
     serveur.close();

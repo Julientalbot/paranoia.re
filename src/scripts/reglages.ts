@@ -1,7 +1,8 @@
 /**
  * Réglages du pied de page (charte v4) et mesure d'audience.
- * - Thème : « Appareil » (par défaut, prefers-color-scheme), « Clair » ou « Sombre » ; le choix forcé est
- *   retenu dans localStorage « ecosystem-theme » et relu avant le rendu par /js/theme-v4.js (pas d'éclair).
+ * - Thème : l'appareil décide par défaut (prefers-color-scheme) ; la bascule à une icône du pied passe du
+ *   thème affiché à l'autre et retient le choix dans localStorage « ecosystem-theme », relu avant le rendu
+ *   par /js/theme-v4.js (pas d'éclair).
  * - Mouvement : « Mettre les animations en pause » fige les animations ; retenu dans « paranoia-motion ».
  */
 import { CLE_MOUVEMENT, EVENEMENT_MOUVEMENT } from '../lib/mouvement';
@@ -15,19 +16,28 @@ const ecrire = (k: string, v: string | null) => {
   try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch { /* ignoré */ }
 };
 
-type Choix = 'system' | 'light' | 'dark';
+type Theme = 'light' | 'dark';
+const appareilSombre = window.matchMedia('(prefers-color-scheme: dark)');
+const affiche = (): Theme => (root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : appareilSombre.matches ? 'dark' : 'light');
 
-function appliquerTheme(choix: Choix) {
-  if (choix === 'system') delete root.dataset.theme;
-  else root.dataset.theme = choix;
+/** Thème forcé (light|dark) ou rendu à l'appareil (null) ; met à jour theme-color et le libellé de la bascule. */
+function appliquerTheme(force: Theme | null) {
+  if (force === null) delete root.dataset.theme;
+  else root.dataset.theme = force;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
     const media = m.dataset.media || m.getAttribute('media') || '';
     if (!m.dataset.media) m.dataset.media = media;
-    if (choix === 'system') { m.setAttribute('media', media); m.content = media.includes('dark') ? FOND.dark : FOND.light; }
-    else { m.removeAttribute('media'); m.content = FOND[choix]; }
+    if (force === null) { m.setAttribute('media', media); m.content = media.includes('dark') ? FOND.dark : FOND.light; }
+    else { m.removeAttribute('media'); m.content = FOND[force]; }
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choix));
+  marquerBascule();
+}
+
+/** Le libellé de la bascule dit l'action : « Passer au thème sombre » quand le clair est affiché, et inversement. */
+function marquerBascule() {
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
+    b.setAttribute('aria-label', (affiche() === 'dark' ? b.dataset.versClair : b.dataset.versSombre) || '');
+    b.hidden = false;
   });
 }
 
@@ -44,16 +54,17 @@ function appliquerMouvement(pause: boolean) {
 }
 
 const stocke = lire(CLE_THEME);
-appliquerTheme(stocke === 'light' || stocke === 'dark' ? stocke : 'system');
+appliquerTheme(stocke === 'light' || stocke === 'dark' ? stocke : null);
+appareilSombre.addEventListener('change', marquerBascule);
 appliquerMouvement(lire(CLE_MOUVEMENT) === 'paused');
 
 document.addEventListener('click', (event) => {
   const cible = event.target instanceof Element ? event.target : null;
-  const theme = cible?.closest<HTMLButtonElement>('[data-theme-choice]');
+  const theme = cible?.closest<HTMLButtonElement>('[data-theme-toggle]');
   if (theme) {
-    const choix = (theme.dataset.themeChoice || 'system') as Choix;
-    ecrire(CLE_THEME, choix === 'system' ? null : choix);
-    appliquerTheme(choix);
+    const suivant: Theme = affiche() === 'dark' ? 'light' : 'dark';
+    ecrire(CLE_THEME, suivant);
+    appliquerTheme(suivant);
     return;
   }
   const mouvement = cible?.closest<HTMLButtonElement>('[data-motion-toggle]');
