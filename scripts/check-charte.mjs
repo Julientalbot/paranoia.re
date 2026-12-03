@@ -125,6 +125,8 @@ for (const p of PAGES) {
   }
   // Pas de bouton de pause : la référence n'en a pas (rectificatif de Julien du 03/12). Le pied n'a qu'une icône.
   verifier(!/data-motion|Mettre les animations en pause|Pause animations|paranoia-motion/.test(h), `${p} : bouton ou mémoire de pause des animations encore présent`);
+  // Pas de lien d'évitement : absent des 13 relevés DOM de la référence (dom/*.txt).
+  verifier(!/lien-evitement|Aller au contenu|Skip to content/.test(h), `${p} : lien « Aller au contenu » encore présent`);
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
   // Visuels sous un nom versionné (cache immuable d'un an sur /favicon*, /logo*, /social/*).
   verifier(/<link rel="icon" href="\/favicon-v4\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v4\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v4 (nom versionné) attendu`);

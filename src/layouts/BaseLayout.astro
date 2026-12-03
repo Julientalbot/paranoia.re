@@ -217,7 +217,6 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
-    <a class="lien-evitement" href="#main">{lang === 'en' ? 'Skip to content' : 'Aller au contenu'}</a>
     <Header ctaHref={resolvedHeaderCtaHref} ctaLabel={resolvedHeaderCtaLabel} lang={lang} />
     <slot />
     <footer class="pied">
