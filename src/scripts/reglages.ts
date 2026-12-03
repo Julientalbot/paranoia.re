@@ -2,10 +2,10 @@
  * Réglages du pied de page (charte v4) et mesure d'audience.
  * - Thème : l'appareil décide par défaut (prefers-color-scheme) ; la bascule à une icône du pied passe du
  *   thème affiché à l'autre et retient le choix dans localStorage « ecosystem-theme », relu avant le rendu
- *   par /js/theme-v4.js (pas d'éclair).
- * - Mouvement : « Mettre les animations en pause » fige les animations ; retenu dans « paranoia-motion ».
+ *   par /js/theme-v4-2.js (pas d'éclair).
+ * Pas de bouton de pause des animations : la référence n'en a pas. Le mouvement réduit du système est
+ * respecté par le CSS et par le moteur du faisceau (canevas figés).
  */
-import { CLE_MOUVEMENT, EVENEMENT_MOUVEMENT } from '../lib/mouvement';
 
 const CLE_THEME = 'ecosystem-theme';
 const FOND = { light: '#f4f5f6', dark: '#000000' } as const;
@@ -41,22 +41,9 @@ function marquerBascule() {
   });
 }
 
-function appliquerMouvement(pause: boolean) {
-  if (pause) root.dataset.motion = 'paused'; else delete root.dataset.motion;
-  // Attribut lu par le module commun du faisceau (brancher.mjs) pour la pause globale.
-  root.toggleAttribute('data-motion-paused', pause);
-  document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(pause));
-    const libelle = b.querySelector('[data-motion-label]');
-    if (libelle) libelle.textContent = pause ? b.dataset.labelResume || '' : b.dataset.labelPause || '';
-  });
-  window.dispatchEvent(new CustomEvent(EVENEMENT_MOUVEMENT));
-}
-
 const stocke = lire(CLE_THEME);
 appliquerTheme(stocke === 'light' || stocke === 'dark' ? stocke : null);
 appareilSombre.addEventListener('change', marquerBascule);
-appliquerMouvement(lire(CLE_MOUVEMENT) === 'paused');
 
 document.addEventListener('click', (event) => {
   const cible = event.target instanceof Element ? event.target : null;
@@ -65,13 +52,6 @@ document.addEventListener('click', (event) => {
     const suivant: Theme = affiche() === 'dark' ? 'light' : 'dark';
     ecrire(CLE_THEME, suivant);
     appliquerTheme(suivant);
-    return;
-  }
-  const mouvement = cible?.closest<HTMLButtonElement>('[data-motion-toggle]');
-  if (mouvement) {
-    const pause = root.dataset.motion !== 'paused';
-    ecrire(CLE_MOUVEMENT, pause ? 'paused' : null);
-    appliquerMouvement(pause);
     return;
   }
   const suivi = cible?.closest<HTMLElement>('[data-event]');

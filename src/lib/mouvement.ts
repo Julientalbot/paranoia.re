@@ -9,8 +9,9 @@
  *  - pastille pulsante LivePulse (devenue une étiquette fixe) ; caret clignotant ;
  *  - déroulé des consoles et de l'avant / après (texte posé d'emblée, à l'état final : la référence
  *    n'anime jamais l'entrée du texte).
+ *  - bouton « Mettre les animations en pause » du pied (la référence n'en a pas) ;
+ *    reste le mouvement réduit du système, respecté comme dans la référence.
  * GARDÉ : boutons (fond 150 ms, chevron → flèche 150 ms, appui 0,98 en 75 ms), bascule 150 ms,
  * faisceau commun (figé par le moteur en mouvement réduit, hors écran et onglet caché).
  */
-export const CLE_MOUVEMENT = 'paranoia-motion';
-export const EVENEMENT_MOUVEMENT = 'paranoia:mouvement';
+export {};

@@ -5,7 +5,7 @@
 // 2. Thème : script bloquant dans <head> avant toute feuille (pas d'éclair), exécuté ici dans un bac
 //    à sable (appareil / clair / sombre retenus) ; bascule à une icône dans le pied, plus dans l'en-tête ;
 //    thème sombre par l'appareil et par l'attribut forcé.
-// 3. Mouvement : règle prefers-reduced-motion et pause qui figent tout ; bouton de pause dans le pied ;
+// 3. Mouvement : règle prefers-reduced-motion qui fige tout ; aucun bouton de pause (la référence n'en a pas) ;
 //    aucune @keyframes dans le CSS du site.
 // 4. Contenus que check:prod vérifie en ligne (mêmes extraits), ici sur le build local.
 // 5. Facultatif (PLAYWRIGHT_DIR=<node_modules contenant playwright>) : vrai navigateur — clic sur la
@@ -98,10 +98,10 @@ for (const p of PAGES) {
   verifier(Boolean(h), `page absente du build : ${p}`);
   if (!h) continue;
   const tete = h.slice(0, h.indexOf('</head>'));
-  const iScript = tete.indexOf('src="/js/theme-v4.js"');
+  const iScript = tete.indexOf('src="/js/theme-v4-2.js"');
   const iCss = tete.search(/<link[^>]+rel="stylesheet"|<style/);
   verifier(iScript > -1 && (iCss === -1 || iScript < iCss), `${p} : le script de thème doit être dans <head> avant les feuilles de style`);
-  verifier(!/<script[^>]+src="\/js\/theme-v4\.js"[^>]*(defer|async)/.test(tete), `${p} : le script de thème ne doit être ni defer ni async`);
+  verifier(!/<script[^>]+src="\/js\/theme-v4-2\.js"[^>]*(defer|async)/.test(tete), `${p} : le script de thème ne doit être ni defer ni async`);
   verifier(/name="theme-color" content="#f4f5f6" media="\(prefers-color-scheme: light\)"/.test(tete) && /name="theme-color" content="#000000" media="\(prefers-color-scheme: dark\)"/.test(tete), `${p} : theme-color clair et sombre attendus`);
   const entete = h.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
   const pied = h.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
@@ -115,7 +115,8 @@ for (const p of PAGES) {
     verifier(bascule[2] === (en ? 'Switch to dark theme' : 'Passer au thème sombre') && bascule[3] === (en ? 'Switch to light theme' : 'Passer au thème clair') && bascule[1] === bascule[2], `${p} : libellés de la bascule (${bascule[1]})`);
     verifier(/class="bascule__lune"/.test(bascule[4]) && /class="bascule__soleil"/.test(bascule[4]), `${p} : icônes lune et soleil absentes`);
   }
-  verifier(pied.includes('data-motion-toggle'), `${p} : bouton de pause des animations absent du pied`);
+  // Pas de bouton de pause : la référence n'en a pas (rectificatif de Julien du 03/12). Le pied n'a qu'une icône.
+  verifier(!/data-motion|Mettre les animations en pause|Pause animations|paranoia-motion/.test(h), `${p} : bouton ou mémoire de pause des animations encore présent`);
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
 }
 const plat = css.replace(/\s+/g, '');
@@ -129,7 +130,7 @@ verifier(/\.panneau\{[^}]*--v4-doux:var\(--v4-doux-panneau\);--v4-doux-survol:va
 verifier(/\.panneau \.bandeau>span,\.panneau span\.bandeau\{background:var\(--v4-bandeau-panneau\)\}|\.panneau\.bandeau>span,\.panneauspan\.bandeau\{background:var\(--v4-bandeau-panneau\)\}/.test(plat), 'panneau : bandeau --v4-bandeau-panneau attendu');
 verifier(/\.console__commande\{[^}]*background:var\(--v4-code\)/.test(plat), 'console : barre de commande --v4-code attendue');
 
-const themeJs = fs.readFileSync(path.join(racine, 'public/js/theme-v4.js'), 'utf8');
+const themeJs = fs.readFileSync(path.join(racine, 'public/js/theme-v4-2.js'), 'utf8');
 const executer = (stocke) => {
   const attrs = {}; const dataset = {};
   const document = { documentElement: { dataset, setAttribute: (k, v) => { attrs[k] = v; } } };
@@ -142,14 +143,15 @@ verifier(executer({ 'ecosystem-theme': 'dark' }).theme === 'dark', 'thème : « 
 verifier(executer({ 'ecosystem-theme': 'light' }).theme === 'light', 'thème : « clair » retenu non appliqué avant rendu');
 verifier(executer({ 'ecosystem-theme': 'violet' }).theme === undefined, 'thème : valeur inconnue acceptée');
 const p = executer({ 'paranoia-motion': 'paused' });
-verifier(p.motion === 'paused' && p.pause, 'mouvement : pause retenue non appliquée avant rendu');
+verifier(p.motion === undefined && !p.pause, 'mouvement : plus aucune pause retenue ne doit être appliquée (pas de bouton de pause)');
+verifier(!/data-motion|paranoia-motion/.test(themeJs), 'script de thème : reste de la pause des animations');
 
 // ---------- 3. Mouvement ----------
 verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*transition-duration:0s!important/.test(plat), 'mouvement réduit : transitions non coupées');
 // Consoles et avant / après : texte posé d'emblée (aucune entrée animée du texte, comme la référence).
 verifier(!/data-anime|console__ligne[^{]*\{[^}]*opacity:0|avant-apres__bloc[^{]*\{[^}]*opacity:0/.test(plat), 'consoles : plus aucune apparition animée des lignes attendue');
 for (const p of PAGES) if (html[p]) verifier(!/data-etapes=|data-anime/.test(html[p]), `${p} : console encore déroulée par script`);
-verifier(/:root\[data-motion=["']?paused["']?\][^{]*\{[^}]*transition-duration:0s!important/.test(plat), 'pause : transitions non coupées');
+verifier(!/data-motion/.test(plat), 'CSS : règles de pause des animations encore présentes');
 for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m[1].split(',')) {
   verifier(/var\(--v4-courbe\)/.test(part), `transition hors courbe unique : ${part.trim()}`);
   verifier(/var\(--v4-duree-(bouton|menu|apparition|appui)\)/.test(part), `transition hors durées de la référence : ${part.trim()}`);
@@ -214,8 +216,7 @@ if (process.env.PLAYWRIGHT_DIR) {
     await page.click('[data-theme-toggle]');
     verifier((await fond()) === 'rgb(244, 245, 246)', 'navigateur : un second clic ne revient pas au clair');
     await page.evaluate(() => localStorage.removeItem('ecosystem-theme'));
-    await page.click('[data-motion-toggle]');
-    verifier((await page.evaluate(() => document.documentElement.dataset.motion)) === 'paused', 'navigateur : le bouton ne met pas les animations en pause');
+    verifier((await page.locator('footer button').count()) === 1, 'navigateur : le pied ne doit garder qu’un bouton, la bascule de thème');
     await ctx.close();
     const ctx2 = await b.newContext({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await ctx2.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
@@ -229,7 +230,7 @@ if (process.env.PLAYWRIGHT_DIR) {
     })));
     verifier(etat.length > 0 && etat.every((e) => e.cachees === 0 && (!e.pourcent || e.pourcent === '100%')), `navigateur : en mouvement réduit les consoles doivent être à l’état final (${JSON.stringify(etat)})`);
     await ctx2.close();
-    navigateur = 'bascule à une icône (16 px, libellé, clic, retenue), appareil, pause et mouvement réduit vérifiés dans Chromium';
+    navigateur = 'bascule à une icône (16 px, libellé, clic, retenue), appareil, consoles posées et mouvement réduit vérifiés dans Chromium, aucun bouton de pause';
   } finally {
     await b.close();
     serveur.close();
