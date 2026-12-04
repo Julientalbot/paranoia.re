@@ -67,6 +67,9 @@ for (const m of css.matchAll(/border(?:-(?:top|bottom)-(?:left|right))?-radius\s
 }
 for (const m of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) verifier(m[1].trim() === 'none', `ombre dans le CSS : ${m[0]}`);
 verifier(/@media screen and \(scripting:\s*enabled\)\s*\{\s*\.faisceau\[data-faisceau\]\[data-faisceau\]\s*\{\s*--faisceau-image-clair:\s*none;\s*--faisceau-image-sombre:\s*none;?\s*\}/.test(css), 'faisceau : image de repli à réserver au cas sans script');
+// Tableau comparatif aux mesures de la référence (COMPOSANTS.md l. 33) : filets 10 % / 25 %, colonne retenue
+// sur fond de carte avec barre cobalt de 2 px, cellules à 60 %, conteneur qui défile.
+verifier(/\.tableau tr\s*\{\s*border-bottom:\s*1px solid var\(--v4-filet-tableau\)/.test(css) && /\.tableau tbody tr:first-child\s*\{\s*border-top:\s*1px solid var\(--v4-filet-tableau-fort\)/.test(css) && /\.tableau thead \.est-retenue::?before\s*\{[^}]*height:\s*2px;\s*background:\s*var\(--v4-cobalt\)/.test(css) && /\.tableau-defile\s*\{\s*overflow-x:\s*auto/.test(css), 'tableau comparatif : mesures de la référence attendues');
 verifier(!/@keyframes/.test(css), 'une @keyframes reste dans le CSS (aucune animation décorative attendue)');
 
 const jetons = [...tokensSrc.split(/:root\[data-theme="dark"\]/)[0].matchAll(/(--v4-[\w-]+)\s*:\s*([^;]+);/g)];

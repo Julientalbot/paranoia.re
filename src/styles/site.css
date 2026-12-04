@@ -309,17 +309,32 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
   .rangee, .rangee--2 { grid-template-columns: 1fr; gap: 4px; padding: 20px 16px; }
 }
 
-/* ---------- Tableau ---------- */
-.tableau { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--v4-police); }
-.tableau th, .tableau td {
-  padding: 12px 8px; text-align: left; vertical-align: top;
-  border-bottom: 1px solid var(--v4-filet-tableau);
-}
-.tableau tr:first-child > * { border-top: 1px solid var(--v4-filet-tableau-fort); }
-.tableau th { font-weight: 500; }
-.tableau td { color: var(--v4-encre-2); }
+/* ---------- Tableau comparatif (référence : COMPOSANTS.md l. 33, dom/article.txt l. 125-160,
+   news-grok-4-7--tableau_comparatif.png et --tableau_ligne.png) ----------
+   Conteneur qui défile en largeur, avec un débord de 16 px sous 1024 px (overflow-x-auto, --bleed 16 px).
+   En-têtes de colonne centrés, 14/20 500 (12/16 sous 640 px), padding 12 × 8 ; sous-libellé 400 à 50 %.
+   Libellé de ligne à gauche, 14/20 400 à 100 % (12/20 sous 640 px). Autres cellules à 60 %.
+   Filet bas de 1 px à 10 % ; 25 % au-dessus du premier bloc.
+   Colonne retenue : fond de carte, valeurs à 100 %, barre cobalt de 2 px en tête (cellule d'en-tête). */
+.tableau-defile { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+@media (max-width: 1023px) { .tableau-defile { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } }
+.tableau { width: 100%; border-collapse: collapse; font: 400 12px/20px var(--v4-police); color: var(--v4-encre-2); }
+.tableau tr { border-bottom: 1px solid var(--v4-filet-tableau); }
+.tableau tbody tr:first-child { border-top: 1px solid var(--v4-filet-tableau-fort); }
+.tableau thead th { padding: 12px 4px; text-align: center; vertical-align: bottom; font: 500 12px/16px var(--v4-police); color: var(--v4-encre); }
+.tableau thead th:first-child { text-align: left; padding-left: 0; }
+.tableau tbody th { padding: 12px 8px 12px 0; text-align: left; vertical-align: top; font-weight: 400; color: var(--v4-encre); }
+.tableau td { padding: 12px 4px; text-align: left; vertical-align: top; }
+.tableau .sous { display: block; font: 400 12px/16px var(--v4-police); color: var(--v4-encre-3); }
 .tableau .est-retenue { position: relative; background: var(--v4-carte); color: var(--v4-encre); }
-.tableau .est-retenue::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--v4-cobalt); }
+.tableau thead .est-retenue::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--v4-cobalt); }
+.tableau .meilleur { font-weight: 500; color: var(--v4-encre); }
+@media (min-width: 640px) {
+  .tableau { font-size: 14px; }
+  .tableau thead th { padding: 12px 8px; font-size: 14px; line-height: 20px; }
+  .tableau td { padding: 12px 8px; }
+  .tableau tbody th { min-width: 12rem; }
+}
 
 /* ---------- Liste à coches ---------- */
 .coches { display: grid; }
