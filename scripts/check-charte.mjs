@@ -173,7 +173,7 @@ verifier(!/data-anime|console__ligne[^{]*\{[^}]*opacity:0|avant-apres__bloc[^{]*
 for (const p of PAGES) if (html[p]) verifier(!/data-etapes=|data-anime/.test(html[p]), `${p} : console encore déroulée par script`);
 verifier(!/data-motion/.test(plat), 'CSS : règles de pause des animations encore présentes');
 for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m[1].split(',')) {
-  verifier(/var\(--v4-courbe\)/.test(part), `transition hors courbe unique : ${part.trim()}`);
+  verifier(/var\(--v4-courbe(-lien|-sortie|-entete)?\)/.test(part), `transition hors courbes de la référence : ${part.trim()}`);
   verifier(/var\(--v4-duree-(bouton|menu|apparition|appui)\)/.test(part), `transition hors durées de la référence : ${part.trim()}`);
 }
 

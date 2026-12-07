@@ -20,7 +20,18 @@ body {
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-a { color: inherit; text-decoration: none; }
+a {
+  color: inherit; text-decoration: none;
+  /* Liens (relevé de l'accueil de spacexsi.com, 07/12/2026) : 150 ms sur la courbe des liens ; boutons, onglets et
+     bascule gardent la leur (classes plus précises). */
+  transition: color var(--v4-duree-bouton) var(--v4-courbe-lien),
+              background-color var(--v4-duree-bouton) var(--v4-courbe-lien),
+              border-color var(--v4-duree-bouton) var(--v4-courbe-lien),
+              outline-color var(--v4-duree-bouton) var(--v4-courbe-lien),
+              text-decoration-color var(--v4-duree-bouton) var(--v4-courbe-lien),
+              fill var(--v4-duree-bouton) var(--v4-courbe-lien),
+              stroke var(--v4-duree-bouton) var(--v4-courbe-lien);
+}
 button, input, textarea, select { font: inherit; color: inherit; }
 img, svg { display: block; }
 ::selection { background: var(--v4-cobalt); color: #ffffff; }
@@ -123,14 +134,14 @@ img, svg { display: block; }
   border: 1px solid transparent; border-radius: var(--v4-rayon);
   font: var(--v4-bouton); white-space: nowrap; cursor: pointer;
   background: var(--v4-doux); color: var(--v4-encre);
-  transition: background-color var(--v4-duree-bouton) var(--v4-courbe),
+  transition: color var(--v4-duree-bouton) var(--v4-courbe),
+              background-color var(--v4-duree-bouton) var(--v4-courbe),
               border-color var(--v4-duree-bouton) var(--v4-courbe),
-              color var(--v4-duree-bouton) var(--v4-courbe),
-              transform var(--v4-duree-appui) var(--v4-courbe);
+              scale var(--v4-duree-bouton) var(--v4-courbe);
 }
 .bouton:has(.bouton__chevron) { padding-right: 5px; }
 .bouton:hover { background: var(--v4-doux-survol); }
-.bouton:active { transform: scale(0.98); }
+.bouton:active { scale: 0.98; transition-duration: var(--v4-duree-appui); }
 .bouton--plein { background: var(--v4-encre); color: var(--v4-sur-encre); }
 .bouton--plein:hover { background: var(--v4-plein-survol); }
 .bouton--contour { background: transparent; border-color: var(--v4-bordure); color: var(--v4-encre-2); }
@@ -138,8 +149,8 @@ img, svg { display: block; }
 .bouton[disabled] { cursor: progress; }
 /* Chevron « › » qui devient flèche « → » au survol. */
 .bouton__chevron { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
-.bouton__chevron .fut { opacity: 0; transition: opacity var(--v4-duree-bouton) var(--v4-courbe); }
-.bouton__chevron .pointe { transition: transform var(--v4-duree-bouton) var(--v4-courbe); }
+.bouton__chevron .fut { opacity: 0; transition: opacity var(--v4-duree-bouton) var(--v4-courbe-sortie); }
+.bouton__chevron .pointe { transition: transform var(--v4-duree-bouton) var(--v4-courbe-sortie); }
 .bouton:hover .bouton__chevron .fut, .bouton:focus-visible .bouton__chevron .fut { opacity: 1; }
 .bouton:hover .bouton__chevron .pointe, .bouton:focus-visible .bouton__chevron .pointe { transform: translateX(1px); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -148,6 +159,7 @@ img, svg { display: block; }
 .entete {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
   height: var(--v4-entete); background: var(--v4-fond);
+  transition: all var(--v4-duree-menu) var(--v4-courbe-entete);
 }
 .entete__barre {
   height: var(--v4-entete);
@@ -162,7 +174,10 @@ img, svg { display: block; }
 .marque { display: inline-flex; align-items: center; gap: 8px; font: var(--v4-vitrine); color: var(--v4-encre); }
 .marque__logo { width: 24px; height: 24px; }
 .nav { display: flex; align-items: center; gap: 0; margin-left: 24px; }
-.nav a { padding: 6px 16px; font: var(--v4-bouton); color: var(--v4-encre-2); }
+.nav a {
+  padding: 6px 16px; font: var(--v4-bouton); color: var(--v4-encre-2);
+  transition: color var(--v4-duree-bouton) var(--v4-courbe-lien), opacity var(--v4-duree-bouton) var(--v4-courbe-lien);
+}
 .nav a:hover, .nav a[aria-current="page"] { color: var(--v4-encre); }
 .entete__droite { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .entete__menu-bouton { display: none; }
@@ -175,10 +190,13 @@ img, svg { display: block; }
   .entete__menu-bouton {
     display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
     border: 0; background: var(--v4-doux); color: var(--v4-encre); cursor: pointer;
-    transition: background-color var(--v4-duree-bouton) var(--v4-courbe), transform var(--v4-duree-appui) var(--v4-courbe);
+    transition: color var(--v4-duree-bouton) var(--v4-courbe),
+              background-color var(--v4-duree-bouton) var(--v4-courbe),
+              border-color var(--v4-duree-bouton) var(--v4-courbe),
+              scale var(--v4-duree-bouton) var(--v4-courbe);
   }
   .entete__menu-bouton:hover { background: var(--v4-doux-survol); }
-  .entete__menu-bouton:active { transform: scale(0.98); }
+  .entete__menu-bouton:active { scale: 0.98; transition-duration: var(--v4-duree-appui); }
   .entete__menu-bouton svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.25; }
   .menu-mobile:not([hidden]) {
     display: block; position: fixed; top: var(--v4-entete); left: 0; right: 0; bottom: 0;
@@ -440,10 +458,13 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
   position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0;
   border: 0; border-radius: var(--v4-rayon); cursor: pointer;
   background: var(--v4-doux); color: var(--v4-encre);
-  transition: background-color var(--v4-duree-bouton) var(--v4-courbe), transform var(--v4-duree-appui) var(--v4-courbe);
+  transition: color var(--v4-duree-bouton) var(--v4-courbe),
+              background-color var(--v4-duree-bouton) var(--v4-courbe),
+              border-color var(--v4-duree-bouton) var(--v4-courbe),
+              scale var(--v4-duree-bouton) var(--v4-courbe);
 }
 .bascule:hover { background: var(--v4-doux-survol); }
-.bascule:active { transform: scale(0.98); }
+.bascule:active { scale: 0.98; transition-duration: var(--v4-duree-appui); }
 .bascule svg { width: 16px; height: 16px; }
 .bascule__soleil { display: none; }
 :root[data-theme="dark"] .bascule__lune { display: none; }

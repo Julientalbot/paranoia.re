@@ -76,7 +76,10 @@
   --v4-etiquette: 600 11px/15.7px var(--v4-police);
   --v4-nom-offre-interlettrage: 0.02em;
 
-  --v4-courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --v4-courbe: cubic-bezier(0.22, 1, 0.36, 1);       /* boutons, menus déroulants, chevrons, logos, interrupteurs */
+  --v4-courbe-lien: cubic-bezier(0.4, 0, 0.2, 1);    /* liens : couleur, soulignement, opacité — 150 ms */
+  --v4-courbe-sortie: cubic-bezier(0, 0, 0.2, 1);    /* flèches et icônes qui se déplacent dans un lien (150 ms) ou un bouton (200 ms) */
+  --v4-courbe-entete: ease;                          /* en-tête fixe, 200 ms */
   --v4-courbe-logo: cubic-bezier(0.83, 0, 0.17, 1);
   --v4-duree-bouton: 150ms;
   --v4-duree-menu: 200ms;
