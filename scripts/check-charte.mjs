@@ -185,7 +185,7 @@ const attendus = {
   'confidentialite-prompts-ia/index.html': ['Confidentialité', 'prompts'],
   'securite/index.html': ['Sécurité', 'périmètre'],
   'rapports-incidents/index.html': ['ransparence', 'Sentry'],
-  'pilote/index.html': ['Pilote privé', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
+  'pilote/index.html': ['Essai en cabinet', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   'mentions-legales/index.html': ['Mentions légales', '935 284 448', 'mailto:contact@ergonomia.re'],
 };
 for (const [pg, extraits] of Object.entries(attendus)) {

@@ -9,46 +9,46 @@ import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO } from '../lib/contact'
 
 const scopeItems = [
   {
-    label: 'Périmètre',
-    title: 'Avant l’envoi, sur le prompt.',
-    body: 'Détection, masquage et relecture des contenus sensibles avant usage d’un assistant IA. Pas de DLP entreprise, pas de promesse de conformité.',
+    label: 'Ce que vous essayez',
+    title: 'Un logiciel installé sur vos postes.',
+    body: 'Windows d’abord, Mac ensuite. Vous y collez un texte, vous relisez la version pseudonymisée, vous la collez vous-même dans l’IA de votre choix.',
   },
   {
-    label: 'Prérequis',
-    title: 'Un flux réel à tester.',
-    body: 'Une équipe qui copie déjà des données sensibles dans des prompts : contrats, RH, support, opérations. Un assistant IA déjà utilisé ou en cours d’adoption.',
+    label: 'Ce qui reste chez vous',
+    title: 'Vos documents, et la table des noms.',
+    body: 'La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel. Elle n’est pas enregistrée et disparaît quand vous le fermez.',
+  },
+  {
+    label: 'Ce qui part',
+    title: 'Le texte relu, et les rapports d’erreur.',
+    body: 'Vers l’IA : le texte pseudonymisé, que vous avez relu. Automatiquement : les rapports d’erreur du logiciel, envoyés au service Sentry, et la recherche de mises à jour si vous l’activez.',
   },
   {
     label: 'Délai',
     title: 'Premier échange sous 48 h ouvrées.',
-    body: 'Le pilote sert à vérifier si le périmètre répond au risque réel. Pas de dossier RFP, pas de grille de qualification obligatoire.',
-  },
-  {
-    label: 'Hors périmètre',
-    title: 'Ce que Paranoia ne fait pas.',
-    body: 'Pas de stockage long des prompts côté Paranoia. Pas de certification. Pas d’intégration SI complète en pilote. Pas de promesse magique de sécurité.',
+    body: 'Rien à préparer : trois lignes suffisent. L’essai est ensuite encadré par une convention écrite entre votre cabinet et ERGONOMIA.',
   },
 ];
 ---
 
 <BaseLayout
-  title="Accès au pilote privé — Paranoia"
-  description="Demander un accès pilote Paranoia : périmètre, prérequis, délai et limites du produit avant le premier échange."
+  title="Essayer PARANOIA dans votre cabinet"
+  description="Essayer PARANOIA, logiciel en développement : ce que vous installez, ce qui reste sur vos postes, ce qui part, et comment écrire à Julien Talbot."
   canonicalPath="/pilote"
 >
   <main id="main">
-    <Heros surtitre="Pilote privé" titre="Vérifier Paranoia sur un flux réel." id="pilot-title">
+    <Heros surtitre="Essai en cabinet" titre="Essayer PARANOIA sur vos postes." id="pilot-title">
       <p class="chapeau bandeau">
-        <span>Un écran pour comprendre le périmètre avant d’écrire. Trois lignes suffisent : l’assistant utilisé, les contenus copiés, la limite à garder visible.</span>
+        <span>PARANOIA est en développement. Les essais se font avec des cabinets, sur leurs postes, dans le cadre d’une convention écrite. Voici ce que vous installez, ce qui reste chez vous et ce qui part.</span>
       </p>
       <div class="actions">
-        <Bouton href="#contact" variante="plein" event="primary_cta_click">Demander un accès pilote</Bouton>
-        <Bouton href="/rapports-incidents" event="transparency_click">Voir la transparence</Bouton>
+        <Bouton href="#contact" variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">Ce qui est envoyé, ce qui ne l’est pas</Bouton>
       </div>
     </Heros>
 
     <section class="section conteneur" aria-labelledby="scope-title">
-      <TeteSection surtitre="Cadre" titre="Ce que le pilote couvre — et ce qu’il exclut." id="scope-title" picto="bouclier" />
+      <TeteSection surtitre="L’essai" titre="Ce que vous installez, ce qui reste, ce qui part." id="scope-title" picto="bouclier" />
       <div class="tuiles tuiles--4">
         {scopeItems.map((item) => (
           <article class="tuile">
@@ -61,17 +61,17 @@ const scopeItems = [
     </section>
 
     <section id="contact" class="section conteneur" aria-labelledby="pilot-cta">
-      <TeteSection surtitre="Contact" titre="Trois lignes, pas un dossier." id="pilot-cta" picto="courrier" />
+      <TeteSection surtitre="Contact" titre="Trois lignes suffisent." id="pilot-cta" picto="courrier" />
       <div class="appel">
         <div class="appel__rangee">
           <div class="appel__gauche">
-            <p class="texte">L’assistant utilisé, les contenus copiés, la limite à garder visible.</p>
-            <p class="texte">Email direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
+            <p class="texte">Votre métier, l’IA que vous utilisez ou voudriez utiliser, ce qui ne doit pas en sortir.</p>
+            <p class="texte">Mail direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
           <div class="appel__droite"><FormContact lang="fr" /></div>
         </div>
         <hr class="filet" />
-        <RangeeAppel surtitre="Sécurité" titre="Un contrôle limité, documenté." texte="Le périmètre, la relecture obligatoire et les limites du produit sont explicites." items={['périmètre', 'relecture', 'limites']} href="/securite" cta="Voir la sécurité" event="security_click" picto="bouclier" />
+        <RangeeAppel surtitre="Transparence" titre="Ce qui est envoyé, ce qui ne l’est pas." texte="Les rapports d’erreur, leur contenu, leur durée de conservation et la façon d’en demander la suppression." items={['rapports d’erreur', 'conservation', 'suppression']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
       </div>
     </section>
   </main>
