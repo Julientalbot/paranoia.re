@@ -4,35 +4,43 @@ import FormContact from '../../components/FormContact.astro';
 import Heros from '../../components/v4/Heros.astro';
 import TeteSection from '../../components/v4/TeteSection.astro';
 import Bouton from '../../components/v4/Bouton.astro';
+import Coches from '../../components/v4/Coches.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF_EN, PARANOIA_CONTACT_MAILTO } from '../../lib/contact';
 
 const scopeRows = [
-  { tag: 'scope', label: 'Inspects the prompt before send — not full enterprise DLP.' },
-  { tag: 'review', label: 'Human review required before any assistant submission.' },
-  { tag: 'storage', label: 'Prompts are not stored on Paranoia servers.' },
-  { tag: 'term', label: 'Not a psychiatric term — software product at paranoia.re.' },
+  { tag: 'steps', label: 'You paste your text into PARANOIA, read the pseudonymised version, paste it into your AI yourself, then paste the reply back: PARANOIA puts the real names back in place.' },
+  { tag: 'for', label: 'Law firms, accounting firms, HR consultancies: files full of names, salaries and documents that clients have entrusted to you.' },
+  { tag: 'status', label: 'In development. The trial version is installed software, Windows first, then Mac. Trials run with firms, on their computers, under a written agreement.' },
+  { tag: 'term', label: 'Not a psychiatric term: PARANOIA is software, developed by ERGONOMIA, Julien Talbot’s company in La Réunion.' },
+];
+
+const limits = [
+  'It does not guarantee anonymity: cross-checking can still identify a person.',
+  'It does not decide for you: you read the text before every send.',
+  'What must not leave the firm does not leave it, even pseudonymised.',
 ];
 ---
 
 <BaseLayout
-  title="Paranoia — reduce AI prompt exposure before send"
-  description="Paranoia (paranoia.re) is AI prompt privacy software — not a psychiatric term. Detect, mask, and review sensitive content before sending to an assistant."
+  title="PARANOIA: remove your clients’ names from a text before sending it to an AI"
+  description="PARANOIA (paranoia.re) is software in development, not a psychiatric term: it replaces names, addresses and numbers in a text with pseudonyms before it goes to an online AI, then puts the real values back into the reply, on your computer."
   lang="en"
   canonicalPath="/en"
 >
   <main id="main">
-    <Heros surtitre="AI prompt privacy · private pilot" titre="Reduce exposure before send." id="en-title">
+    <Heros surtitre="Software in development" titre="Remove your clients’ names from a text before sending it to an AI." id="en-title">
       <p class="chapeau bandeau">
-        <span>Paranoia detects, masks, and surfaces sensitive fields in a prompt before it reaches an AI assistant. One job: make visible what might leak out.</span>
+        <span>PARANOIA is installed on your computer. It replaces what identifies a person with pseudonyms: names, addresses, numbers. You keep using ChatGPT, Claude or Gemini, and PARANOIA puts the real values back into the reply.</span>
       </p>
       <div class="actions">
-        <Bouton href={PARANOIA_CONTACT_HREF_EN} variante="plein" event="primary_cta_click">Request pilot access</Bouton>
-        <Bouton href="/pilote" event="pilot_click">Pilot scope (FR)</Bouton>
+        <Bouton href={PARANOIA_CONTACT_HREF_EN} variante="plein" event="primary_cta_click">Write to Julien Talbot</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">What is sent, what is not (FR)</Bouton>
       </div>
+      <Coches ligne label="PARANOIA in brief" items={['Installed on your computer.', 'You read before every send.', 'Your documents stay with you.']} />
     </Heros>
 
     <section id="concrete" class="section conteneur" aria-labelledby="scope-title">
-      <TeteSection titre="Scope in four lines" id="scope-title" />
+      <TeteSection titre="PARANOIA in four lines" id="scope-title" />
       <div class="rangees">
         {scopeRows.map((row) => (
           <article class="rangee rangee--2">
@@ -41,14 +49,16 @@ const scopeRows = [
           </article>
         ))}
       </div>
+      <p class="texte intro-section">What PARANOIA does not do:</p>
+      <Coches label="What PARANOIA does not do" items={limits} />
     </section>
 
     <section id="contact" class="section conteneur" aria-labelledby="en-contact-title">
-      <TeteSection surtitre="Private pilot" titre="Three lines, not a brief." id="en-contact-title" picto="courrier" />
+      <TeteSection surtitre="Contact" titre="Talk about your case with Julien Talbot." id="en-contact-title" picto="courrier" />
       <div class="appel">
         <div class="appel__rangee">
           <div class="appel__gauche">
-            <p class="texte">The assistant in use, what might leak in a prompt, the constraint to keep visible.</p>
+            <p class="texte">Three lines are enough: your profession, the AI you use or would like to use, what must not leave the firm.</p>
             <p class="texte">Direct email: <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
           <div class="appel__droite"><FormContact lang="en" /></div>
@@ -59,12 +69,9 @@ const scopeRows = [
     <section class="section conteneur">
       <hr class="filet" />
       <p class="texte intro-section">
-        Full product pages are in French today:
-        <a href="/cas-usages">use cases</a>,
-        <a href="/confidentialite-prompts-ia">prompt privacy</a>,
-        <a href="/securite">security</a>,
-        <a href="/rapports-incidents">transparency</a>.
-        Created by <a href="https://julientalbot.com/en/">Julien Talbot</a>.
+        The other pages are in French:
+        <a href="/pilote">trying PARANOIA in your firm</a>,
+        <a href="/rapports-incidents">what is sent</a>.
         Main French page: <a href="/" hreflang="fr" data-event="fr_home_click">paranoia.re</a>.
       </p>
     </section>

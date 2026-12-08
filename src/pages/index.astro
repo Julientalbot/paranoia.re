@@ -4,38 +4,28 @@ import FormContact from '../components/FormContact.astro';
 import Heros from '../components/v4/Heros.astro';
 import TeteSection from '../components/v4/TeteSection.astro';
 import Tuile from '../components/v4/Tuile.astro';
-import Console from '../components/v4/Console.astro';
 import AvantApres from '../components/v4/AvantApres.astro';
 import Bouton from '../components/v4/Bouton.astro';
 import Coches from '../components/v4/Coches.astro';
-import Surtitre from '../components/v4/Surtitre.astro';
 import RangeeAppel from '../components/v4/RangeeAppel.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
-const heroDetectSteps = [
-  { prompt: '❯', text: 'Analyser le prompt avant envoi.', dim: true },
-  { text: 'Scanning...', dim: true },
-  { prompt: '▸', text: 'detect personne → "Maya Hoarau"', accent: true, progress: 20 },
-  { prompt: '▸', text: 'detect email → maya.hoarau@atelier-kanope.example', accent: true, progress: 40 },
-  { prompt: '▸', text: 'detect org → "Atelier Kanopé"', accent: true, progress: 60 },
-  { prompt: '▸', text: 'detect id → "K-47B"', accent: true, progress: 80 },
-  { prompt: '▸', text: 'detect rôle → "direction ops"', accent: true, progress: 100 },
-  { prompt: '✓', text: '5 champs détectés. Masquage prêt.', accent: true },
-  { text: 'rule: mask before send', dim: true },
-  { text: 'state: review required', dim: true },
-];
-
-const transparencyRows = [
-  { tag: '90j', label: 'Conservation 90 jours maximum.' },
-  { tag: 'off', label: 'Prompts non stockés côté Paranoia.' },
-  { tag: 'rm', label: 'Suppression sur demande.' },
-];
-
+// Exemple fictif, déjà publié : aucun client réel.
 const avantApres = [
   { role: 'user' as const, text: 'Peux-tu résumer le contrat Atelier Kanopé ? Contact : Maya Hoarau, direction ops, maya.hoarau@atelier-kanope.example. Dossier fournisseur K-47B. Inclure la clause 4.2.' },
   { role: 'assistant' as const, text: 'Peux-tu résumer le contrat [Organisation] ? Contact : [Prénom] [Nom], [Rôle], [Email]. Dossier fournisseur [Identifiant]. Inclure la clause 4.2.' },
-  { role: 'user' as const, text: 'Quelle est la politique de conservation des prompts ?' },
-  { role: 'assistant' as const, text: 'Quelle est la politique de conservation des [documents] ?' },
+];
+
+const etapes = [
+  'Vous collez votre texte dans PARANOIA, sur votre poste.',
+  'Vous relisez la version pseudonymisée, puis vous la collez vous-même dans votre IA.',
+  'Vous collez la réponse dans PARANOIA, qui remet les vrais noms à leur place.',
+];
+
+const limites = [
+  'Il ne garantit pas l’anonymat : un recoupement peut encore permettre de reconnaître une personne.',
+  'Il ne décide pas à votre place : vous relisez avant chaque envoi.',
+  'Ce qui ne doit pas sortir du cabinet n’en sort pas, même pseudonymisé.',
 ];
 
 const productFaq = {
@@ -43,124 +33,103 @@ const productFaq = {
   mainEntity: [
     {
       '@type': 'Question',
-      name: 'À quoi sert Paranoia ?',
+      name: 'À quoi sert PARANOIA ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Paranoia aide à détecter, masquer et relire les contenus sensibles d’un prompt avant envoi à un assistant IA.',
+        text: 'PARANOIA remplace par des pseudonymes ce qui identifie une personne dans un texte, avant son envoi à une IA en ligne, puis remet les vraies valeurs dans la réponse, sur votre poste.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Paranoia remplace-t-il une validation humaine ?',
+      name: 'Mes documents quittent-ils mon poste ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Non. La relecture humaine reste obligatoire avant l’envoi, surtout dans les contextes sensibles.',
+        text: 'Non. Vous collez vous-même dans votre IA la version pseudonymisée, après l’avoir relue. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Paranoia stocke-t-il les prompts originaux ?',
+      name: 'PARANOIA est-il disponible ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Les prompts originaux ne sont pas stockés côté Paranoia. Les rapports techniques sont documentés séparément sur la page transparence.',
+        text: 'PARANOIA est en développement. Les essais se font avec des cabinets, sur leurs postes, dans le cadre d’une convention écrite.',
       },
     },
   ],
 };
 ---
 
-<BaseLayout title="Paranoia — réduire l’exposition des prompts IA" structuredData={productFaq}>
+<BaseLayout
+  title="PARANOIA : retirer les noms de vos clients d’un texte avant de l’envoyer à une IA"
+  description="PARANOIA, logiciel en développement : il remplace par des pseudonymes les noms, adresses et numéros d’un texte avant son envoi à une IA en ligne, puis remet les vraies valeurs dans la réponse, sur votre poste."
+  structuredData={productFaq}
+>
   <main id="main">
-    <Heros surtitre="Confidentialité des prompts IA · pilote privé" titre="Réduire l’exposition avant l’envoi." id="home-title" faisceau>
+    <Heros surtitre="Logiciel en développement" titre="Retirer les noms de vos clients d’un texte avant de l’envoyer à une IA." id="home-title" faisceau>
       <p class="chapeau bandeau">
-        <span>Paranoia détecte, masque et fait relire les contenus sensibles d’un prompt avant usage d’un assistant IA. Un seul rôle : rendre visible ce qui risque de sortir.</span>
+        <span>PARANOIA s’installe sur votre poste. Il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. Vous continuez d’utiliser ChatGPT, Claude ou Gemini, et PARANOIA remet les vraies valeurs dans la réponse.</span>
       </p>
       <div class="actions">
-        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="primary_cta_click">Demander un accès pilote</Bouton>
-        <Bouton href="/rapports-incidents" event="transparency_click">Voir la transparence</Bouton>
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">Ce qui est envoyé, ce qui ne l’est pas</Bouton>
       </div>
-      <Coches ligne label="Limites du pilote Paranoia" items={['Avant l’envoi.', 'Validation humaine.', 'Prompts non stockés côté Paranoia.']} />
+      <Coches ligne label="PARANOIA en bref" items={['Installé sur votre poste.', 'Vous relisez avant chaque envoi.', 'Vos documents restent chez vous.']} />
     </Heros>
 
-    <section class="conteneur section-tuiles" aria-label="Quatre artefacts de la revue de prompt Paranoia">
+    <section id="concrete" class="section conteneur" aria-labelledby="concrete-title">
+      <TeteSection surtitre="Fonctionnement" titre="Un exemple : un contrat à résumer." id="concrete-title" picto="trace" />
       <div class="tuiles tuiles--2">
-        <Tuile nom="Détection" href="/securite" cta="Voir la sécurité" event="security_click" double titreId="tuile-detection" ariaLabel="Détection des champs sensibles">
-          <Console title="paranoia/prompt-review" progressLabel="5 champs" steps={heroDetectSteps} />
+        <Tuile nom="Ce que vous faites" titreId="tuile-etapes">
+          <p class="tuile__texte">Trois gestes, sans changer d’IA.</p>
+          <Coches label="Les trois gestes" items={etapes} />
         </Tuile>
-        <Tuile nom="Avant / après" href="/confidentialite-prompts-ia" cta="Voir la confidentialité" event="privacy_click" double titreId="tuile-avant-apres" ariaLabel="Prompt avant et après masquage">
+        <Tuile nom="Avant / après" titreId="tuile-avant-apres">
+          <p class="tuile__texte">Le premier bloc : le texte tel que vous l’avez collé. Le second, marqué d’un filet bleu : ce qui part vers l’IA. Les noms reviennent quand vous recollez la réponse.</p>
           <AvantApres messages={avantApres} />
-        </Tuile>
-        <Tuile nom="Transparence" href="/rapports-incidents" cta="Lire la transparence" event="transparency_click" titreId="tuile-transparence" ariaLabel="Transparence des données">
-          <div class="tuile__ligne"><span class="tuile__titre">Données</span><span class="etiquette">documenté</span></div>
-          <dl class="mini-rangees">
-            {transparencyRows.map((row) => (
-              <div><dt class="mono">{row.tag}</dt><dd>{row.label}</dd></div>
-            ))}
-          </dl>
-        </Tuile>
-        <Tuile nom="Exposition" href="/securite" cta="Voir la sécurité" event="security_click" panneau titreId="tuile-exposition" ariaLabel="Champs sensibles détectés dans un prompt">
-          <div>
-            <p class="tuile__texte">exposition</p>
-            <p class="titre-carte bandeau"><span>5 champs sensibles détectés</span></p>
-          </div>
-          <div class="jauge" aria-hidden="true"><div class="jauge__plein"></div></div>
-          <div class="jetons" role="list" aria-label="Types de données détectées">
-            <span class="jeton" role="listitem">personne</span>
-            <span class="jeton" role="listitem">email</span>
-            <span class="jeton" role="listitem">org</span>
-            <span class="jeton" role="listitem">rôle</span>
-            <span class="jeton" role="listitem">id</span>
-          </div>
         </Tuile>
       </div>
     </section>
 
-    <section id="concrete" class="section conteneur" aria-labelledby="concrete-title">
-      <TeteSection surtitre="Cas-type réaliste" titre="Un contrat, cinq champs, une version relue." id="concrete-title" picto="trace" />
+    <section id="pour-qui" class="section conteneur" aria-labelledby="pour-qui-title">
+      <TeteSection surtitre="Pour qui" titre="Les cabinets qui travaillent sur les dossiers de leurs clients." id="pour-qui-title" picto="oeil" />
       <div class="tuiles tuiles--2">
         <article class="tuile">
           <p class="tuile__texte">
-            Un prompt de synthèse de contrat contient un nom, un email, une organisation, un rôle et un identifiant.
-            Paranoia les détecte, les masque, et laisse l’utilisateur décider avant l’envoi.
+            Avocats, experts-comptables, conseils en ressources humaines : vos dossiers contiennent des noms, des salaires et des pièces que vos clients vous ont confiées.
+            Les grandes IA en ligne sont les plus utiles pour les traiter, et ce sont elles qui posent la question de la confidentialité.
+            PARANOIA sert ce cas : garder l’IA qui vous fait gagner du temps, sans lui donner les noms.
           </p>
-          <Console title="paranoia/prompt-review" progressLabel="5 champs" steps={heroDetectSteps} />
         </article>
-        <article class="tuile" aria-labelledby="avant-apres-title">
-          <Surtitre picto="oeil">Avant / après</Surtitre>
-          <h3 id="avant-apres-title" class="titre-carte bandeau"><span>Le prompt garde son intention, pas ses secrets.</span></h3>
-          <p class="tuile__texte">À gauche, le prompt brut. À droite, la version relue. L’intention de travail reste intacte.</p>
-          <AvantApres messages={avantApres} />
-          <div class="tuile__pied"><Bouton href="/confidentialite-prompts-ia" event="privacy_click" ariaLabel="Voir la confidentialité des prompts — avant et après masquage">Voir la confidentialité</Bouton></div>
-        </article>
+        <Tuile nom="Ce que PARANOIA ne fait pas" panneau titreId="tuile-limites">
+          <Coches label="Limites de PARANOIA" items={limites} />
+        </Tuile>
       </div>
     </section>
 
-    <section id="proof" class="section conteneur" aria-labelledby="proof-title">
-      <TeteSection surtitre="Preuve" titre="Transparence documentée, pas promesse." id="proof-title" picto="liste" />
+    <section id="etat" class="section conteneur" aria-labelledby="etat-title">
+      <TeteSection surtitre="Où en est PARANOIA" titre="En développement, en essai avec des cabinets." id="etat-title" picto="liste" />
       <p class="texte intro-section">
-        Sentry pour les crashs, Vercel Analytics pour l’usage agrégé, conservation 90 jours maximum,
-        prompts non stockés côté Paranoia, suppression sur demande. Tout est nommé sur la page transparence.
+        La version d’essai est un logiciel installé sur Windows, puis sur Mac. Les essais se font sur les postes des cabinets, dans le cadre d’une convention écrite.
+        PARANOIA est développé par ERGONOMIA, la société de Julien Talbot, à La Réunion.
       </p>
       <div class="appel">
-        <RangeeAppel surtitre="Transparence" titre="Lire le périmètre exact." texte="Rapports techniques, exclusions, durée de conservation, support et suppression." items={['collecte', 'conservation', 'suppression']} href="/rapports-incidents" cta="Lire la transparence" event="transparency_click" picto="liste" />
+        <RangeeAppel surtitre="Transparence" titre="Ce qui est envoyé, ce qui ne l’est pas." texte="Les rapports d’erreur, leur contenu, leur durée de conservation et la façon d’en demander la suppression." items={['rapports d’erreur', 'conservation', 'suppression']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
       </div>
     </section>
 
     <section id="cta" class="section conteneur" aria-labelledby="start-title">
-      <TeteSection surtitre="Pilote privé" titre="Demander un accès pilote." id="start-title" picto="courrier" />
+      <TeteSection surtitre="Contact" titre="Parler de votre cas avec Julien Talbot." id="start-title" picto="courrier" />
       <div class="appel">
         <div class="appel__rangee">
           <div class="appel__gauche">
             <p class="texte">
-              Envoyez trois lignes, pas un dossier. Le premier échange sert seulement à vérifier
-              si Paranoia répond au risque réel.
+              Trois lignes suffisent : votre métier, l’IA que vous utilisez ou voudriez utiliser, ce qui ne doit pas en sortir.
+              Le premier échange sert à voir si PARANOIA répond à votre cas.
             </p>
-            <p class="texte">Email direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
+            <p class="texte">Mail direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
           <div class="appel__droite"><FormContact lang="fr" /></div>
         </div>
-        <hr class="filet" />
-        <RangeeAppel surtitre="Cas d’usage" titre="Vérifier sur votre flux." texte="Contrats, RH, support, opérations : un exemple concret par contexte." items={['contrats', 'RH', 'support']} href="/cas-usages" cta="Voir les cas" event="cases_click" picto="trace" />
       </div>
     </section>
   </main>

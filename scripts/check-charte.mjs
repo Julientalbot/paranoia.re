@@ -179,7 +179,7 @@ for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m
 
 // ---------- 4. Contenus (mêmes extraits que scripts/check-production.mjs) ----------
 const attendus = {
-  'index.html': ['mailto:contact@ergonomia.re', 'Réduire l', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+  'index.html': ['mailto:contact@ergonomia.re', 'Retirer les noms', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
   'en/index.html': ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   'cas-usages/index.html': ['/pilote#contact', 'contrats'],
   'confidentialite-prompts-ia/index.html': ['Confidentialité', 'prompts'],
@@ -216,7 +216,8 @@ if (process.env.PLAYWRIGHT_DIR) {
     const ctx = await b.newContext({ colorScheme: 'light' });
     await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
     const page = await ctx.newPage();
-    await page.goto(base + '/', { waitUntil: 'load' });
+    // L'accueil n'a plus de console depuis la passe de fond du 08/12 : consoles et bascule vérifiées sur /cas-usages.
+    await page.goto(base + '/cas-usages', { waitUntil: 'load' });
     const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     verifier((await fond()) === 'rgb(244, 245, 246)', `navigateur : fond clair attendu, vu ${await fond()}`);
     const etatNormal = await page.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
@@ -241,7 +242,7 @@ if (process.env.PLAYWRIGHT_DIR) {
     const ctx2 = await b.newContext({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await ctx2.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
     const p2 = await ctx2.newPage();
-    await p2.goto(base + '/', { waitUntil: 'load' });
+    await p2.goto(base + '/cas-usages', { waitUntil: 'load' });
     verifier((await p2.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(0, 0, 0)', 'navigateur : l’appareil en sombre ne donne pas le thème sombre');
     verifier((await p2.getAttribute('[data-theme-toggle]', 'aria-label')) === 'Passer au thème clair', 'navigateur : appareil sombre sans choix, le libellé doit dire « Passer au thème clair »');
     const etat = await p2.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
