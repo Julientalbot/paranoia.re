@@ -26,6 +26,7 @@ réécrit sous le même nom resterait ancien chez les visiteurs et dans les cach
 | `x-card.png` / `.svg` | `x-card-v4.png` / `.svg` (1200 × 600, papier) |
 | `../favicon.*`, `../logo-mark.*`, `../logo.*` | `../favicon-v4.*`, `../logo-mark-v4.*`, `../logo-v4.*` |
 
-`partage.png` (1200 × 630, image Open Graph et X des pages) garde son nom : il n'a jamais été publié.
-Les pages citent `favicon-v4.svg` / `favicon-v4.png` et `social/partage.png`. Les couvertures et profils se
+`partage-v2.png` (1200 × 630, image Open Graph et X des pages) porte l'accroche du 09/12 ; `partage.png`, publié le 07/12
+avec l'ancienne accroche, reste en place sous son nom (même règle de cache).
+Les pages citent `favicon-v4.svg` / `favicon-v4.png` et `social/partage-v2.png`. Les couvertures et profils se
 téléversent à la main sur LinkedIn et X.

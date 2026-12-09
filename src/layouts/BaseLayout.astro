@@ -29,8 +29,9 @@ interface Props {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const DEFAULT_OG_IMAGE = '/social/partage.png';
-const DEFAULT_TWITTER_IMAGE = '/social/partage.png';
+const DEFAULT_OG_IMAGE = '/social/partage-v2.png';
+const DEFAULT_TWITTER_IMAGE = '/social/partage-v2.png';
+const OG_IMAGE_ALT = 'PARANOIA : utiliser l’IA de votre choix sans lui confier les noms de vos clients';
 
 const {
   title,
@@ -203,14 +204,14 @@ const jsonLd = {
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content={String(ogImageWidth)} />
     <meta property="og:image:height" content={String(resolvedOgImageHeight)} />
-    <meta property="og:image:alt" content="Paranoia - Réduire l'exposition avant l'envoi" />
+    <meta property="og:image:alt" content={OG_IMAGE_ALT} />
     <meta property="og:site_name" content="Paranoia" />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'fr_FR'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={twitterImageUrl} />
-    <meta name="twitter:image:alt" content="Paranoia - Réduire l'exposition avant l'envoi" />
+    <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>

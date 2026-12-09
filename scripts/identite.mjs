@@ -8,7 +8,8 @@
 // Cache : /favicon*, /logo* et /social/* sont servis avec un cache immuable d'un an (vercel.json).
 // Un fichier réécrit sous le même nom resterait ancien chez les visiteurs et dans les caches des réseaux :
 // chaque visuel v4 porte donc un nom versionné (suffixe -v4) et les anciens fichiers restent en place.
-// Seule exception : social/partage.png, créé sur cette branche et jamais publié.
+// L'image de partage des pages suit la même règle depuis sa publication du 07/12 : social/partage.png (accroche
+// « Réduire l’exposition avant l’envoi. ») reste en place, la nouvelle accroche du 09/12 est social/partage-v2.png.
 //
 // Composition (référence spacexsi.com, jetons de src/styles/tokens.css) : page papier #f4f5f6 ou noire,
 // logotype + nom en capitales (Geist 500, +2 %), sur-titre de tête (cobalt en clair, blanc 60 % en sombre),
@@ -112,9 +113,12 @@ ${corps.join('\n')}
 
 const FR = { surtitre: 'Confidentialité des prompts IA · pilote privé', lignes: ['Réduire l’exposition avant l’envoi.'], sous: 'Détecter, masquer, relire. Limites documentées.' };
 const carte = (W, H) => composer({ largeur: W, hauteur: H, theme: 'clair', u: 2, texte: { ...FR, x: 72, yMarque: 56, y: Math.round(H * 0.4) } });
+// Accroche de l'accueil depuis la passe de fond du 09/12 (positionnement donné par Julien : protéger les données,
+// garder l'IA de son choix), sur trois lignes ; la phrase du bas reprend deux coches de l'accueil.
+const PARTAGE = { surtitre: 'Logiciel en développement', lignes: ['Utiliser l’IA de votre choix', 'sans lui confier les noms', 'de vos clients.'], sous: 'Installé sur votre poste. Vous relisez avant chaque envoi.' };
 const VISUELS = [
-  // Image de partage du site (Open Graph et X) : nom inchangé, jamais publiée.
-  { fichier: 'social/partage', w: 1200, h: 630, svg: () => carte(1200, 630), source: false },
+  // Image de partage du site (Open Graph et X), citée par BaseLayout. Coin bas gauche laissé libre (X y pose le domaine).
+  { fichier: 'social/partage-v2', w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, texte: { ...PARTAGE, x: 72, yMarque: 56, y: 176 } }), source: false },
   { fichier: 'social/linkedin-share-v4', w: 1200, h: 627, svg: () => carte(1200, 627) },
   { fichier: 'social/x-card-v4', w: 1200, h: 600, svg: () => carte(1200, 600) },
   // Couverture LinkedIn (4200 × 700) : zone du logo de la page, en bas à gauche, laissée libre.
