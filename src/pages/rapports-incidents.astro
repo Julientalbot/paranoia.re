@@ -5,32 +5,39 @@ import TeteSection from '../components/v4/TeteSection.astro';
 import Bouton from '../components/v4/Bouton.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
-
-const reportItems = [
+// Faits de la version d'essai : annexe des conventions PARANOIA du 04/12 (Esprit RH) et du 08/12 (cabinet Gras),
+// réponses de Matthieu Talbot. La durée de conservation des rapports d'erreur chez Sentry n'est pas fixée : elle
+// s'écrit comme telle, sans chiffre.
+const rangees = [
   {
-    label: 'Rapports techniques',
-    title: 'Crashs et erreurs.',
-    body: "Message d'erreur, trace technique, version, navigateur, OS, langue, horodatage et identifiant d'événement.",
+    label: 'Sur votre poste',
+    title: 'Vos documents et la table des noms.',
+    body: 'Vos documents restent sur votre poste : vous copiez vous-même dans PARANOIA le texte à traiter. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel. Elle n’est jamais enregistrée sur le disque et disparaît quand vous le fermez.',
   },
   {
-    label: 'Protection',
-    title: 'Champs sensibles masqués.',
-    body: 'Sentry est configuré pour supprimer ou masquer emails, noms, identifiants, tokens, clés et secrets si présents.',
+    label: 'Vers l’IA',
+    title: 'Le texte pseudonymisé, relu par vous.',
+    body: 'Vous relisez la version pseudonymisée, vous la corrigez si besoin, puis vous la collez vous-même dans l’IA de votre choix. PARANOIA ne se connecte pas à votre IA. Ce que l’IA fait du texte relève de votre contrat avec son fournisseur.',
   },
   {
-    label: 'Sessions',
-    title: 'Stabilité par version.',
-    body: "Des événements de session peuvent mesurer la stabilité sans prompts, textes, pages consultées ni URL.",
+    label: 'Vers ERGONOMIA',
+    title: 'Les rapports d’erreur, automatiquement.',
+    body: 'Quand le logiciel rencontre une erreur, il envoie un rapport au service Sentry, qu’utilise ERGONOMIA : un instantané de l’état du logiciel au moment de l’incident et, si vous le souhaitez, votre commentaire. Rien d’autre ne part de lui-même : ni document, ni table des noms, ni mesure d’usage.',
   },
   {
-    label: 'Manuel',
-    title: 'Contexte choisi par l’utilisateur.',
-    body: "Un signalement volontaire peut ajouter du contexte. Il ne faut pas y inclure données client, prompts sensibles ou secrets.",
+    label: 'Mises à jour',
+    title: 'Seulement si vous les activez.',
+    body: 'Si vous activez la mise à jour automatique, le logiciel se connecte à paranoia.re pour récupérer ses nouvelles versions.',
+  },
+  {
+    label: 'Pendant un essai',
+    title: 'Ce que vous choisissez d’envoyer.',
+    body: 'Pour signaler une erreur de pseudonymisation, un menu de revue prépare une archive pseudonymisée, que vous relisez avant de l’envoyer par mail. Ce que l’essai permet à ERGONOMIA de voir ou de recevoir est écrit dans la convention signée avec votre cabinet.',
   },
   {
     label: 'Conservation',
-    title: '90 jours maximum.',
-    body: "Les rapports techniques sont conservés 90 jours maximum, puis supprimés. Suppression anticipée sur simple demande.",
+    title: 'Pas encore fixée pour les rapports d’erreur.',
+    body: 'Combien de temps Sentry garde un rapport d’erreur n’est pas encore fixé. Pendant un essai, la convention prévoit qu’ERGONOMIA efface tout ce qu’elle a reçu au plus tard quinze jours après la fin de l’essai, et vous le confirme par écrit.',
   },
 ];
 
@@ -39,26 +46,26 @@ const transparencyFaq = {
   mainEntity: [
     {
       '@type': 'Question',
-      name: 'Quels rapports techniques Paranoia peut-il envoyer ?',
+      name: 'Mes documents partent-ils vers l’IA ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Paranoia peut envoyer des rapports techniques liés aux erreurs, à la version, au navigateur, au système et à la stabilité du pilote.',
+        text: 'Non. Seul le texte pseudonymisé, que vous relisez puis collez vous-même dans l’IA de votre choix, y part. PARANOIA ne se connecte pas à votre IA.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Les rapports techniques contiennent-ils les prompts ?',
+      name: 'Qu’est-ce que PARANOIA envoie de lui-même ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Les rapports automatiques concernent le fonctionnement technique, pas le contenu des prompts.',
+        text: 'Ses rapports d’erreur, envoyés au service Sentry : un instantané de l’état du logiciel au moment de l’incident et, si vous le souhaitez, votre commentaire. Ni document, ni table des noms, ni mesure d’usage. Il se connecte aussi à paranoia.re pour ses mises à jour, si vous les activez.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Combien de temps les rapports sont-ils conservés ?',
+      name: 'Combien de temps les rapports d’erreur sont-ils conservés ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Les rapports techniques sont conservés 90 jours maximum, avec suppression anticipée possible sur demande.',
+        text: 'Cette durée n’est pas encore fixée. Pendant un essai, la convention prévoit qu’ERGONOMIA efface tout ce qu’elle a reçu au plus tard quinze jours après la fin de l’essai.',
       },
     },
   ],
@@ -66,38 +73,27 @@ const transparencyFaq = {
 ---
 
 <BaseLayout
-  title="Transparence prompts IA — Paranoia"
-  description="Ce que Paranoia envoie, ce qu'il n'envoie pas, combien de temps les rapports techniques sont conservés et comment contacter le support."
+  title="Ce que PARANOIA envoie, et ce qu’il n’envoie pas"
+  description="Ce qui reste sur votre poste, ce qui part vers l’IA de votre choix, ce que le logiciel PARANOIA envoie de lui-même, et combien de temps c’est gardé."
   canonicalPath="/rapports-incidents"
   structuredData={transparencyFaq}
 >
   <main id="main">
     <Heros surtitre="Transparence" titre="Ce qui est envoyé. Ce qui ne l’est pas." id="incidents-title">
       <p class="chapeau bandeau">
-        <span>Paranoia peut utiliser Sentry pour diagnostiquer les bugs et la stabilité du pilote. Les rapports automatiques concernent le fonctionnement technique, pas le contenu des prompts. Vercel Analytics et Speed Insights mesurent l’usage agrégé du site, sans collecter le texte des prompts.</span>
+        <span>Sur votre poste restent vos documents et la table qui relie chaque pseudonyme à la vraie valeur. Vers l’IA part le texte pseudonymisé, que vous relisez puis collez vous-même. Vers ERGONOMIA partent automatiquement les rapports d’erreur du logiciel, par le service Sentry, et rien d’autre.</span>
       </p>
       <div class="actions">
-        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Contacter le support</Bouton>
-        <Bouton href="/#concrete" event="product_click">Retour au produit</Bouton>
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Écrire à Julien Talbot</Bouton>
+        <Bouton href="/#concrete" event="product_click">Voir le fonctionnement</Bouton>
       </div>
     </Heros>
 
     <section class="section conteneur" aria-labelledby="reports-title">
-      <TeteSection surtitre="Rapports techniques" titre="Le périmètre reste étroit." id="reports-title" picto="liste" />
-      <p class="texte intro-section">Le suivi sert à corriger le produit pilote, pas à inspecter les prompts des utilisateurs.</p>
-      <div class="actions intro-actions">
-        <Bouton href={PARANOIA_CONTACT_HREF} event="support_mail_click">Contacter le support</Bouton>
-      </div>
-      <a class="panneau carte resume-rapports" href="#report-details" aria-label="Voir le détail des rapports techniques">
-        <span class="tuile__ligne"><span class="tuile__titre">Rapports techniques</span><span class="etiquette">périmètre étroit</span></span>
-        <span class="mini-rangees mini-rangees--larges">
-          {reportItems.map((item) => (
-            <span class="mini-rangee"><span class="mini-rangee__cle">{item.label}</span><strong>{item.title}</strong></span>
-          ))}
-        </span>
-      </a>
+      <TeteSection surtitre="Le logiciel" titre="Où va chaque donnée." id="reports-title" picto="liste" />
+      <p class="texte intro-section">PARANOIA est en développement. Cette page décrit la version d’essai, installée sur Windows, puis sur Mac.</p>
       <div id="report-details" class="rangees">
-        {reportItems.map((item) => (
+        {rangees.map((item) => (
           <article class="rangee">
             <span class="rangee__cle">{item.label}</span>
             <strong class="rangee__titre">{item.title}</strong>
@@ -107,14 +103,21 @@ const transparencyFaq = {
       </div>
     </section>
 
-    <section class="section conteneur" aria-labelledby="incidents-cta">
-      <TeteSection surtitre="Support" titre="Demander une suppression ou signaler un problème." id="incidents-cta" picto="courrier" />
+    <section class="section conteneur" aria-labelledby="site-title">
+      <TeteSection surtitre="Le site" titre="Ce que paranoia.re mesure." id="site-title" picto="oeil" />
       <p class="texte intro-section">
-        Écrivez à <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a> pour une question, un signalement de bug
-        ou une demande de suppression anticipée d’un rapport technique.
+        Le site paranoia.re mesure ses visites de façon agrégée avec Vercel Analytics et Speed Insights.
+        Le formulaire de contact envoie votre message par mail à ERGONOMIA.
+      </p>
+    </section>
+
+    <section class="section conteneur" aria-labelledby="incidents-cta">
+      <TeteSection surtitre="Contact" titre="Une question sur ce qui part de votre poste ?" id="incidents-cta" picto="courrier" />
+      <p class="texte intro-section">
+        Écrivez à <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>, ou passez par le formulaire de la page d’essai.
       </p>
       <div class="actions intro-actions">
-        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Contacter le support</Bouton>
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Écrire à Julien Talbot</Bouton>
       </div>
     </section>
   </main>
