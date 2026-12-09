@@ -329,6 +329,9 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 .tableau .est-retenue { position: relative; background: var(--v4-carte); color: var(--v4-encre); }
 .tableau thead .est-retenue::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--v4-cobalt); }
 .tableau .meilleur { font-weight: 500; color: var(--v4-encre); }
+/* Exemples (accueil) : deux colonnes de texte de même largeur, la retenue à droite. */
+.tableau--cas { margin-top: 24px; }
+.tableau--cas td { width: 42%; }
 @media (min-width: 640px) {
   .tableau { font-size: 14px; }
   .tableau thead th { padding: 12px 8px; font-size: 14px; line-height: 20px; }
