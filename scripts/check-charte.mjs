@@ -96,7 +96,7 @@ if (fs.existsSync(source)) {
 }
 
 // Visuels v4 présents (générés par scripts/identite.mjs), sans le cyan de l'ancienne charte.
-for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v2.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
+for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v3.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
   const chemin = path.join(dist, f);
   verifier(fs.existsSync(chemin), `visuel v4 absent du build : ${f}`);
   if (f.endsWith('.svg') && fs.existsSync(chemin)) verifier(!/9fe8ff|0891b2/i.test(fs.readFileSync(chemin, 'utf8')), `${f} : cyan de l’ancienne charte`);
@@ -152,8 +152,8 @@ for (const p of PAGES) {
   verifier(!/lien-evitement|Aller au contenu|Skip to content/.test(h), `${p} : lien « Aller au contenu » encore présent`);
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
   // Visuels sous un nom versionné (cache immuable d'un an sur /favicon*, /logo*, /social/*).
-  // Image de partage : nom versionné (cache immuable), accroche du 09/12 (scripts/identite.mjs).
-  verifier(/property="og:image" content="https:\/\/paranoia\.re\/social\/partage-v2\.png"/.test(tete) && /name="twitter:image" content="https:\/\/paranoia\.re\/social\/partage-v2\.png"/.test(tete), `${p} : image de partage partage-v2.png attendue`);
+  // Image de partage : nom versionné (cache immuable), accroche éprouvée du 09/12 après-midi (scripts/identite.mjs).
+  verifier(/property="og:image" content="https:\/\/paranoia\.re\/social\/partage-v3\.png"/.test(tete) && /name="twitter:image" content="https:\/\/paranoia\.re\/social\/partage-v3\.png"/.test(tete), `${p} : image de partage partage-v3.png attendue`);
   verifier(/<link rel="icon" href="\/favicon-v4\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v4\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v4 (nom versionné) attendu`);
 }
 const plat = css.replace(/\s+/g, '');
