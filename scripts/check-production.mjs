@@ -52,7 +52,7 @@ const runCheck = async (name, fn) => {
 const pageChecks = [
   {
     path: '/',
-    mustInclude: ['mailto:contact@ergonomia.re', 'sans lui confier les noms', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+    mustInclude: ['mailto:contact@ergonomia.re', 'sans les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
   },
   {
     path: '/en',
