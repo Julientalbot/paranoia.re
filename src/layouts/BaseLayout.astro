@@ -34,7 +34,7 @@ const DEFAULT_TWITTER_IMAGE = '/social/partage.png';
 
 const {
   title,
-  description = "Paranoia (paranoia.re) réduit l'exposition de données sensibles dans les prompts IA avant envoi à un assistant — pas un terme psychiatrique.",
+  description = "PARANOIA (paranoia.re), logiciel en développement, pas un terme psychiatrique : il protège les données de vos dossiers pour que vous gardiez l’IA de votre choix.",
   lang = 'fr',
   canonicalPath = Astro.url.pathname,
   image,
@@ -50,7 +50,7 @@ const {
 
 const isEnglish = lang === 'en';
 const resolvedHeaderCtaHref = headerCtaHref ?? (isEnglish ? '/en#contact' : '/pilote#contact');
-const resolvedHeaderCtaLabel = headerCtaLabel ?? (isEnglish ? 'Request pilot access' : 'Demander un accès pilote');
+const resolvedHeaderCtaLabel = headerCtaLabel ?? (isEnglish ? 'Write to Julien Talbot' : 'Écrire à Julien Talbot');
 const canonicalUrl = new URL(canonicalPath, 'https://paranoia.re').toString();
 const resolvedOgImage = ogImage ?? image ?? DEFAULT_OG_IMAGE;
 const resolvedTwitterImage = twitterImage ?? image ?? DEFAULT_TWITTER_IMAGE;
@@ -70,7 +70,7 @@ const languageAlternates = normalizedPath === '/' || normalizedPath === '/en'
 const breadcrumbLabels: Record<string, string> = {
   '/': 'Paranoia',
   '/en': 'Paranoia English overview',
-  '/pilote': 'Accès pilote',
+  '/pilote': 'Essai en cabinet',
   '/rapports-incidents': 'Ce qui est envoyé',
   '/mentions-legales': 'Mentions légales',
 };
@@ -108,25 +108,25 @@ const jsonLd = {
       '@id': 'https://paranoia.re/#software',
       name: 'Paranoia',
       applicationCategory: 'SecurityApplication',
-      operatingSystem: 'Web',
+      operatingSystem: 'Windows',
       url: 'https://paranoia.re',
       description:
-        "Paranoia (paranoia.re) est un produit de confidentialité des prompts IA. Réduit l'exposition de données sensibles avant envoi — pas un terme psychiatrique.",
+        "PARANOIA (paranoia.re), logiciel en développement, pas un terme psychiatrique : installé sur le poste, il remplace par des pseudonymes ce qui identifie une personne dans un texte avant son envoi à l’IA choisie par l’utilisateur, puis remet les vraies valeurs dans la réponse.",
       inLanguage: ['fr-FR', 'en-US'],
       isAccessibleForFree: false,
       featureList: [
-        'Détection de champs sensibles dans un prompt avant envoi',
-        'Masquage contrôlable de noms, emails, organisations et identifiants',
-        'Relecture humaine obligatoire avant usage dans un assistant IA',
-        'Documentation publique du périmètre et des rapports techniques',
+        'Pseudonymes à la place des noms, adresses et numéros d’un texte, avant son envoi à une IA en ligne',
+        'Vraies valeurs remises dans la réponse, sur le poste',
+        'Relecture par l’utilisateur avant chaque envoi',
+        'Avec l’IA de votre choix : l’utilisateur colle lui-même le texte relu',
       ],
       audience: {
         '@type': 'BusinessAudience',
-        audienceType: 'Équipes manipulant des prompts IA en contexte sensible',
+        audienceType: 'Cabinets qui travaillent sur les dossiers de leurs clients : avocats, experts-comptables, conseils en ressources humaines',
       },
       offers: {
         '@type': 'Offer',
-        name: 'Accès pilote privé',
+        name: 'Essai en cabinet, sous convention écrite',
         url: 'https://paranoia.re/pilote',
         availability: 'https://schema.org/LimitedAvailability',
       },
@@ -223,13 +223,13 @@ const jsonLd = {
         <div class="pied__haut">
           <div class="pied__marque">
             <p class="marque"><Logo class="marque__logo" /><span class="nom-offre">Paranoia</span></p>
-            <p class="pied__phrase">{isEnglish ? 'Pilot product to inspect, mask, and review sensitive AI prompts before sending.' : 'Produit pilote pour inspecter, masquer et relire les prompts IA sensibles avant envoi.'}</p>
+            <p class="pied__phrase">{isEnglish ? 'Software in development that protects the data in your files so you can keep the AI of your choice.' : 'Logiciel en développement qui protège les données de vos dossiers pour que vous gardiez l’IA de votre choix.'}</p>
           </div>
           <div class="pied__liens">
           <nav class="pied__col" aria-labelledby="pied-produit">
             <h2 id="pied-produit">{isEnglish ? 'Product' : 'Produit'}</h2>
             <a href={isEnglish ? '/en#concrete' : '/#concrete'}>{isEnglish ? 'How it works' : 'Fonctionnement'}</a>
-            <a href="/pilote">{isEnglish ? 'Pilot access' : 'Accès pilote'}</a>
+            <a href="/pilote">{isEnglish ? 'Trial in your firm (FR)' : 'Essai en cabinet'}</a>
           </nav>
           <nav class="pied__col" aria-labelledby="pied-transparence">
             <h2 id="pied-transparence">{isEnglish ? 'Transparency' : 'Transparence'}</h2>
@@ -238,7 +238,7 @@ const jsonLd = {
           </nav>
           <nav class="pied__col" aria-labelledby="pied-contact">
             <h2 id="pied-contact">Contact</h2>
-            <a href={resolvedHeaderCtaHref}>{isEnglish ? 'Pilot request form' : 'Formulaire d’accès pilote'}</a>
+            <a href={resolvedHeaderCtaHref}>{isEnglish ? 'Write to Julien Talbot' : 'Écrire à Julien Talbot'}</a>
             <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>
             <a href={PARANOIA_PHONE.href}>{isEnglish ? PARANOIA_PHONE.en : PARANOIA_PHONE.fr}</a>
           </nav>

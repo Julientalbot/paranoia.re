@@ -11,38 +11,38 @@ const pagePath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const copy = isFr
   ? {
-      email: 'Email',
-      submit: 'Demander un accès pilote',
+      email: 'Votre adresse mail',
+      submit: 'Envoyer',
       sending: 'Envoi…',
-      success: 'Votre demande a été envoyée à Julien Talbot.',
+      success: 'Votre message a été envoyé à Julien Talbot.',
       error: 'Envoi impossible pour le moment.',
-      fallback: 'ou par email :',
+      fallback: 'ou par mail :',
     }
   : {
-      email: 'Email',
-      submit: 'Request pilot access',
+      email: 'Your email',
+      submit: 'Send',
       sending: 'Sending…',
-      success: 'Your request was sent to Julien Talbot.',
+      success: 'Your message was sent to Julien Talbot.',
       error: 'Could not send right now.',
       fallback: 'or by email:',
     };
 
 const fields = isFr
   ? {
-      champ1: { label: 'Assistant / flux (ChatGPT, Claude, Grok…)', type: 'text' as const },
+      champ1: { label: 'L’IA que vous utilisez ou voudriez utiliser (ChatGPT, Claude, Gemini…)', type: 'text' as const },
       champ2: {
-        label: 'Ce qui risque de partir dans le prompt (contrats, RH, support…)',
+        label: 'Les documents concernés (contrats, paie, dossiers RH…)',
         type: 'textarea' as const,
       },
-      champ3: { label: 'Contrainte (politique, client, secteur)', type: 'text' as const },
+      champ3: { label: 'Votre métier (avocat, expert-comptable, cabinet RH…)', type: 'text' as const },
     }
   : {
-      champ1: { label: 'Assistant / flow (ChatGPT, Claude, Grok…)', type: 'text' as const },
+      champ1: { label: 'The AI you use or would like to use (ChatGPT, Claude, Gemini…)', type: 'text' as const },
       champ2: {
-        label: 'What might leak in the prompt (contracts, HR, support…)',
+        label: 'The documents involved (contracts, payroll, HR files…)',
         type: 'textarea' as const,
       },
-      champ3: { label: 'Constraint (policy, client, sector)', type: 'text' as const },
+      champ3: { label: 'Your profession (lawyer, accountant, HR firm…)', type: 'text' as const },
     };
 
 const formId = `form-contact-pilote-${lang}`;

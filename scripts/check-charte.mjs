@@ -192,7 +192,7 @@ for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m
 // ---------- 4. Contenus (mêmes extraits que scripts/check-production.mjs) ----------
 const attendus = {
   'index.html': ['mailto:contact@ergonomia.re', 'Retirer les noms', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
-  'en/index.html': ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
+  'en/index.html': ['psychiatric term', 'Write to Julien Talbot', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   'rapports-incidents/index.html': ['ransparence', 'Sentry'],
   'pilote/index.html': ['Essai en cabinet', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   'mentions-legales/index.html': ['Mentions légales', '935 284 448', 'mailto:contact@ergonomia.re'],

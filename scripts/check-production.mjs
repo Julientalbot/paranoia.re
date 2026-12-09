@@ -56,7 +56,7 @@ const pageChecks = [
   },
   {
     path: '/en',
-    mustInclude: ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
+    mustInclude: ['psychiatric term', 'Write to Julien Talbot', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   },
   {
     path: '/rapports-incidents',
@@ -64,7 +64,7 @@ const pageChecks = [
   },
   {
     path: '/pilote',
-    mustInclude: ['Pilote privé', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
+    mustInclude: ['Essai en cabinet', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   },
 ];
 

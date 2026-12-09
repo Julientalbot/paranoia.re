@@ -1,11 +1,11 @@
 ---
 // En-tête v4 : fixe, 64 px, fond plein de la page, filet bas d'1 px limité au conteneur, immobile.
-// Logotype à gauche, liens 14/20 500 à 60 %, à droite le bouton plein d'accès pilote.
-// Sous 1024 px : logotype, bouton pilote (court sous 480 px) et bouton menu.
+// Logotype à gauche, liens 14/20 500 à 60 %, à droite le bouton plein « Écrire à Julien Talbot ».
+// Sous 1024 px : logotype, bouton (court sous 480 px) et bouton menu.
 import Logo from './v4/Logo.astro';
 import Bouton from './v4/Bouton.astro';
 interface Props { ctaHref?: string; ctaLabel?: string; lang?: 'fr' | 'en'; }
-const { ctaHref = '/pilote#contact', ctaLabel = 'Demander un accès pilote', lang = 'fr' } = Astro.props;
+const { ctaHref = '/pilote#contact', ctaLabel = 'Écrire à Julien Talbot', lang = 'fr' } = Astro.props;
 const isEnglish = lang === 'en';
 const navLinks = isEnglish
   ? [
@@ -18,7 +18,7 @@ const navLinks = isEnglish
       { href: '/pilote', label: 'Essai' },
       { href: '/rapports-incidents', label: 'Ce qui est envoyé' },
     ];
-const shortCtaLabel = isEnglish ? 'Pilot' : 'Pilote';
+const shortCtaLabel = isEnglish ? 'Write' : 'Écrire';
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="entete">

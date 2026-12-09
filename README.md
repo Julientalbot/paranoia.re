@@ -29,7 +29,7 @@ Canal primaire : formulaire sur `/pilote#contact` (et `/en#contact`) → `POST /
 
 Secours : `mailto:contact@ergonomia.re` (les webviews X/LinkedIn bloquent souvent le mailto).
 
-Trois lignes : assistant / flux, ce qui risque de partir dans le prompt, la contrainte.
+Trois lignes : l'IA utilisée, les documents concernés, le métier (champs `champ1` à `champ3`, inchangés).
 
 ## Monitoring production
 

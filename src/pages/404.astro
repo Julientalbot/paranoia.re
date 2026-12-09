@@ -7,15 +7,15 @@ import { PARANOIA_CONTACT_HREF } from '../lib/contact';
 
 <BaseLayout
   title="Page introuvable — Paranoia"
-  description="Cette page n'existe pas ou plus. Reprendre par le produit ou par la page de transparence."
+  description="Cette page n'existe pas ou plus. Reprenez par l’accueil ou écrivez à Julien Talbot."
   noIndex={true}
 >
   <main id="main">
     <Heros surtitre="404" titre="Cette page n'existe pas ou plus." id="notfound-title">
-      <p class="chapeau bandeau"><span>Le lien a peut-être changé. Reprenez par le produit ou par la page de transparence.</span></p>
+      <p class="chapeau bandeau"><span>Le lien a peut-être changé. Reprenez par l’accueil ou écrivez à Julien Talbot.</span></p>
       <div class="actions">
-        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein">Demander un accès pilote</Bouton>
-        <Bouton href="/rapports-incidents">Voir la transparence</Bouton>
+        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein">Écrire à Julien Talbot</Bouton>
+        <Bouton href="/">Retour à l’accueil</Bouton>
       </div>
     </Heros>
   </main>
