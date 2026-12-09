@@ -1,8 +1,8 @@
 # PARANOIA, paranoia.re
 
-> PARANOIA (paranoia.re) est un logiciel en développement, pas un terme psychiatrique. Il protège les données des dossiers d'un cabinet pour que l'utilisateur garde l'IA de son choix.
+> PARANOIA (paranoia.re) est un logiciel en développement, pas un terme psychiatrique. Il permet à un cabinet de travailler avec les IA les plus puissantes sans leur donner les noms de ses clients.
 
-PARANOIA s'installe sur le poste. Avant qu'un texte parte vers une IA en ligne (ChatGPT, Claude, Gemini…), il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. L'utilisateur relit la version pseudonymisée et la colle lui-même dans son IA, puis PARANOIA remet les vraies valeurs dans la réponse.
+PARANOIA s'installe sur le poste. Avant qu'un texte parte vers une IA en ligne (ChatGPT, Claude, Gemini…), il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. Le reste du texte part tel quel. L'utilisateur relit la version pseudonymisée et la colle lui-même dans son IA, puis PARANOIA remet les vraies valeurs dans la réponse.
 
 ## Pages
 
@@ -23,11 +23,13 @@ Les cabinets qui travaillent sur les dossiers de leurs clients : avocats, expert
 - Les documents restent sur le poste. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel, sans être enregistrée.
 - Vers l'IA part seulement le texte pseudonymisé, relu puis collé par l'utilisateur. PARANOIA ne se connecte pas à l'IA.
 - De lui-même, le logiciel envoie ses rapports d'erreur au service Sentry, et cherche ses mises à jour si l'utilisateur l'a activé.
-- Les essais se font avec des cabinets, sur leurs postes, dans le cadre d'une convention écrite.
+- Des essais se préparent avec des cabinets, sur leurs postes, dans le cadre d'une convention écrite.
 
 ## Limites
 
+- PARANOIA ne retire que ce qui identifie une personne : les faits, les montants et la stratégie d'un dossier partent tels quels.
 - La pseudonymisation ne garantit pas l'anonymat : un recoupement peut encore permettre de reconnaître une personne.
+- Un texte pseudonymisé reste une donnée personnelle pour le cabinet : PARANOIA ne règle pas à lui seul ses obligations.
 - Ce qui ne doit pas sortir du cabinet n'en sort pas, même pseudonymisé.
 - La durée de conservation des rapports d'erreur n'est pas encore fixée.
 - Aucune certification, aucune promesse de conformité.

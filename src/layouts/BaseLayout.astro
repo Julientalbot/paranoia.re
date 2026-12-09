@@ -35,7 +35,7 @@ const OG_IMAGE_ALT = 'PARANOIA : utiliser l’IA de votre choix sans lui confier
 
 const {
   title,
-  description = "PARANOIA (paranoia.re), logiciel en développement, pas un terme psychiatrique : il protège les données de vos dossiers pour que vous gardiez l’IA de votre choix.",
+  description = "PARANOIA (paranoia.re), logiciel en développement, pas un terme psychiatrique : il remplace les noms de vos clients par des pseudonymes avant qu’un texte parte vers une IA, pour que vous gardiez les IA les plus puissantes sans leur donner ces noms.",
   lang = 'fr',
   canonicalPath = Astro.url.pathname,
   image,
@@ -119,7 +119,7 @@ const jsonLd = {
         'Pseudonymes à la place des noms, adresses et numéros d’un texte, avant son envoi à une IA en ligne',
         'Vraies valeurs remises dans la réponse, sur le poste',
         'Relecture par l’utilisateur avant chaque envoi',
-        'Avec l’IA de votre choix : l’utilisateur colle lui-même le texte relu',
+        'Sans changer d’IA : l’utilisateur colle lui-même le texte relu, PARANOIA ne se connecte pas à l’IA',
       ],
       audience: {
         '@type': 'BusinessAudience',
@@ -224,7 +224,7 @@ const jsonLd = {
         <div class="pied__haut">
           <div class="pied__marque">
             <p class="marque"><Logo class="marque__logo" /><span class="nom-offre">Paranoia</span></p>
-            <p class="pied__phrase">{isEnglish ? 'Software in development that protects the data in your files so you can keep the AI of your choice.' : 'Logiciel en développement qui protège les données de vos dossiers pour que vous gardiez l’IA de votre choix.'}</p>
+            <p class="pied__phrase">{isEnglish ? 'Software in development that replaces your clients’ names before a text goes to an online AI.' : 'Logiciel en développement qui remplace les noms de vos clients avant qu’un texte parte vers une IA en ligne.'}</p>
           </div>
           <div class="pied__liens">
           <nav class="pied__col" aria-labelledby="pied-produit">
