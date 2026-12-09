@@ -329,6 +329,10 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 .tableau .est-retenue { position: relative; background: var(--v4-carte); color: var(--v4-encre); }
 .tableau thead .est-retenue::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--v4-cobalt); }
 .tableau .meilleur { font-weight: 500; color: var(--v4-encre); }
+/* Transparence : tableau des flux sous l'introduction. */
+.tableau-defile--rapports { margin-top: 32px; margin-bottom: 32px; }
+.tableau--rapports { min-width: 640px; } /* quatre colonnes : sous 640 px, le tableau défile en largeur, comme celui de la référence */
+.tableau--rapports td:nth-child(2) { width: 30%; }
 /* Exemples (accueil) : deux colonnes de texte de même largeur, la retenue à droite. */
 .tableau--cas { margin-top: 24px; }
 .tableau--cas td { width: 42%; }
@@ -517,9 +521,4 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .intro-section + .tuiles, .intro-section + .carte, .intro-actions + .tuiles, .intro-actions + .panneau { margin-top: 24px; }
 .carte--carte-exposition { display: grid; gap: 16px; }
 .limite { display: flex; flex-wrap: wrap; gap: 8px; font: var(--v4-vitrine); }
-.resume-rapports { display: grid; gap: 16px; margin-bottom: var(--v4-rainure); }
-.mini-rangees--larges { display: grid; }
-.mini-rangee { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; padding: 8px 0; border-top: 1px solid var(--v4-filet); font: var(--v4-vitrine); }
-.mini-rangee__cle { color: var(--v4-encre-2); }
-@media (max-width: 767px) { .mini-rangee { grid-template-columns: 1fr; gap: 0; } }
 .carte + .console { margin-top: var(--v4-rainure); }

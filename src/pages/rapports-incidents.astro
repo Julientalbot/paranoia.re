@@ -41,6 +41,15 @@ const rangees = [
   },
 ];
 
+// Figure n° 6 (charte-v4-figures-propositions c763f62), adaptée : résumé des flux de la version d'essai,
+// cellules tirées des rangées ci-dessus ; « — » où rien ne s'applique.
+const flux = [
+  { nom: 'Vers l’IA', envoye: 'Le texte pseudonymisé, relu par vous', pas: 'Vos documents et la table des noms', conservation: 'Selon votre contrat avec le fournisseur de l’IA' },
+  { nom: 'Vers ERGONOMIA, automatiquement', envoye: 'Les rapports d’erreur, par le service Sentry', pas: 'Ni document, ni table des noms, ni mesure d’usage', conservation: 'Pas encore fixée' },
+  { nom: 'Mises à jour', envoye: 'Seulement si vous les activez', pas: '—', conservation: '—' },
+  { nom: 'Pendant un essai, par mail', envoye: 'L’archive du menu de revue, relue par vous', pas: '—', conservation: 'Effacée au plus tard quinze jours après la fin de l’essai' },
+];
+
 const transparencyFaq = {
   '@type': 'FAQPage',
   mainEntity: [
@@ -92,6 +101,18 @@ const transparencyFaq = {
     <section class="section conteneur" aria-labelledby="reports-title">
       <TeteSection surtitre="Le logiciel" titre="Où va chaque donnée." id="reports-title" picto="liste" />
       <p class="texte intro-section">PARANOIA est en développement. Cette page décrit la version d’essai, installée sur Windows, puis sur Mac.</p>
+      <div class="tableau-defile tableau-defile--rapports" tabindex="0" role="region" aria-labelledby="reports-title">
+        <table class="tableau tableau--rapports">
+          <thead>
+            <tr><th scope="col"></th><th scope="col">Ce qui est envoyé</th><th scope="col" class="est-retenue">Ce qui ne l’est pas</th><th scope="col">Conservation</th></tr>
+          </thead>
+          <tbody>
+            {flux.map((f) => (
+              <tr><th scope="row">{f.nom}</th><td>{f.envoye}</td><td class="est-retenue">{f.pas}</td><td>{f.conservation}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div id="report-details" class="rangees">
         {rangees.map((item) => (
           <article class="rangee">
