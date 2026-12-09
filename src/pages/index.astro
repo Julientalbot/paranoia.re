@@ -36,7 +36,7 @@ const productFaq = {
       name: 'À quoi sert PARANOIA ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'PARANOIA remplace par des pseudonymes ce qui identifie une personne dans un texte, avant son envoi à une IA en ligne, puis remet les vraies valeurs dans la réponse, sur votre poste.',
+        text: 'PARANOIA protège les données de vos dossiers quand vous utilisez l’IA de votre choix : il remplace par des pseudonymes ce qui identifie une personne dans un texte, avant son envoi à une IA en ligne, puis remet les vraies valeurs dans la réponse, sur votre poste.',
       },
     },
     {
@@ -60,20 +60,20 @@ const productFaq = {
 ---
 
 <BaseLayout
-  title="PARANOIA : retirer les noms de vos clients d’un texte avant de l’envoyer à une IA"
-  description="PARANOIA, logiciel en développement : il remplace par des pseudonymes les noms, adresses et numéros d’un texte avant son envoi à une IA en ligne, puis remet les vraies valeurs dans la réponse, sur votre poste."
+  title="PARANOIA : utiliser l’IA de votre choix sans lui confier les noms de vos clients"
+  description="PARANOIA, logiciel en développement installé sur votre poste : il remplace par des pseudonymes les noms, adresses et numéros d’un texte avant son envoi à l’IA de votre choix, puis remet les vraies valeurs dans la réponse."
   structuredData={productFaq}
 >
   <main id="main">
-    <Heros surtitre="Logiciel en développement" titre="Retirer les noms de vos clients d’un texte avant de l’envoyer à une IA." id="home-title" faisceau>
+    <Heros surtitre="Logiciel en développement" titre="Utiliser l’IA de votre choix sans lui confier les noms de vos clients." id="home-title" faisceau>
       <p class="chapeau bandeau">
-        <span>PARANOIA s’installe sur votre poste. Il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. Vous continuez d’utiliser ChatGPT, Claude ou Gemini, et PARANOIA remet les vraies valeurs dans la réponse.</span>
+        <span>PARANOIA s’installe sur votre poste. Avant qu’un texte parte vers une IA en ligne, il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. Vous continuez avec l’IA de votre choix, ChatGPT, Claude ou Gemini, et PARANOIA remet les vraies valeurs dans sa réponse.</span>
       </p>
       <div class="actions">
         <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
         <Bouton href="/rapports-incidents" event="transparency_click">Ce qui est envoyé, ce qui ne l’est pas</Bouton>
       </div>
-      <Coches ligne label="PARANOIA en bref" items={['Installé sur votre poste.', 'Vous relisez avant chaque envoi.', 'Vos documents restent chez vous.']} />
+      <Coches ligne label="PARANOIA en bref" items={['Avec l’IA de votre choix.', 'Vous relisez avant chaque envoi.', 'Vos documents restent chez vous.']} />
     </Heros>
 
     <section id="concrete" class="section conteneur" aria-labelledby="concrete-title">
