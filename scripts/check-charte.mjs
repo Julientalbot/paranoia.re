@@ -108,7 +108,19 @@ for (const f of ['favicon-v4.svg', 'logo-mark-v4.svg', 'favicon.svg', 'logo-mark
 for (const [p, h] of Object.entries(html)) if (/class="marque__logo"/.test(h)) verifier(/class="marque__logo"[^>]*>[\s\S]*?<circle cx="96" cy="89" r="11" fill="var\(--v4-fond\)"/.test(h), `${p} : point du logotype absent ou d’une autre couleur que le P`);
 
 // ---------- 2. Thème ----------
-const PAGES = ['index.html', 'en/index.html', 'pilote/index.html', 'cas-usages/index.html', 'securite/index.html', 'confidentialite-prompts-ia/index.html', 'rapports-incidents/index.html', 'mentions-legales/index.html', '404.html'];
+const PAGES = ['index.html', 'en/index.html', 'pilote/index.html', 'rapports-incidents/index.html', 'mentions-legales/index.html', '404.html'];
+// Pages fusionnées le 09/12 (passe de fond, décision D3) : plus construites, redirigées en 308 par vercel.json,
+// plus liées par aucune page (en-tête, pied, corps).
+const FUSIONNEES = { '/cas-usages': '/', '/securite': '/rapports-incidents', '/confidentialite-prompts-ia': '/rapports-incidents' };
+const vercel = JSON.parse(fs.readFileSync(path.join(racine, 'vercel.json'), 'utf8'));
+for (const [ancienne, cible] of Object.entries(FUSIONNEES)) {
+  verifier(!html[ancienne.slice(1) + '/index.html'], `page fusionnée encore construite : ${ancienne}`);
+  for (const source of [ancienne, ancienne + '/']) {
+    const r = (vercel.redirects || []).find((x) => x.source === source);
+    verifier(r && r.destination === cible && r.permanent === true, `vercel.json : ${source} doit rediriger en 308 vers ${cible}`);
+  }
+  for (const [p, h] of Object.entries(html)) verifier(!new RegExp(`href="${ancienne}[/"#?]`).test(h), `${p} : lien vers la page fusionnée ${ancienne}`);
+}
 for (const p of PAGES) {
   const h = html[p];
   verifier(Boolean(h), `page absente du build : ${p}`);
@@ -181,9 +193,6 @@ for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m
 const attendus = {
   'index.html': ['mailto:contact@ergonomia.re', 'Retirer les noms', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
   'en/index.html': ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
-  'cas-usages/index.html': ['/pilote#contact', 'contrats'],
-  'confidentialite-prompts-ia/index.html': ['Confidentialité', 'prompts'],
-  'securite/index.html': ['Sécurité', 'périmètre'],
   'rapports-incidents/index.html': ['ransparence', 'Sentry'],
   'pilote/index.html': ['Essai en cabinet', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   'mentions-legales/index.html': ['Mentions légales', '935 284 448', 'mailto:contact@ergonomia.re'],
@@ -216,15 +225,15 @@ if (process.env.PLAYWRIGHT_DIR) {
     const ctx = await b.newContext({ colorScheme: 'light' });
     await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
     const page = await ctx.newPage();
-    // L'accueil n'a plus de console depuis la passe de fond du 08/12 : consoles et bascule vérifiées sur /cas-usages.
-    await page.goto(base + '/cas-usages', { waitUntil: 'load' });
+    // Plus aucune page n'a de console depuis la fusion du 09/12 : bascule et texte posé d'emblée (avant / après)
+    // vérifiés sur l'accueil.
+    await page.goto(base + '/', { waitUntil: 'load' });
     const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     verifier((await fond()) === 'rgb(244, 245, 246)', `navigateur : fond clair attendu, vu ${await fond()}`);
-    const etatNormal = await page.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
-      pourcent: c.querySelector('[data-console-pourcent]')?.textContent,
-      cachees: [...c.querySelectorAll('[data-console-ligne]')].filter((l) => getComputedStyle(l).opacity !== '1').length,
-    })));
-    verifier(etatNormal.length > 0 && etatNormal.every((e) => e.cachees === 0 && (!e.pourcent || e.pourcent === '100%')), `navigateur : sans mouvement réduit aussi, les consoles doivent être posées d’emblée à l’état final (${JSON.stringify(etatNormal)})`);
+    const pose = () => document.querySelectorAll('[data-console], [data-avant-apres]').length > 0
+      && [...document.querySelectorAll('[data-console-ligne], [data-avant-apres-bloc]')].every((l) => getComputedStyle(l).opacity === '1')
+      && [...document.querySelectorAll('[data-console-pourcent]')].every((x) => x.textContent === '100%');
+    verifier(await page.evaluate(pose), 'navigateur : sans mouvement réduit aussi, consoles et avant / après doivent être posés d’emblée à l’état final');
     const libelle = () => page.getAttribute('[data-theme-toggle]', 'aria-label');
     const boite = await page.locator('[data-theme-toggle]').boundingBox();
     verifier(boite && Math.round(boite.width) === 16 && Math.round(boite.height) === 16, `navigateur : bascule de 16 × 16 px attendue (${boite?.width} × ${boite?.height})`);
@@ -242,16 +251,12 @@ if (process.env.PLAYWRIGHT_DIR) {
     const ctx2 = await b.newContext({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await ctx2.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
     const p2 = await ctx2.newPage();
-    await p2.goto(base + '/cas-usages', { waitUntil: 'load' });
+    await p2.goto(base + '/', { waitUntil: 'load' });
     verifier((await p2.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(0, 0, 0)', 'navigateur : l’appareil en sombre ne donne pas le thème sombre');
     verifier((await p2.getAttribute('[data-theme-toggle]', 'aria-label')) === 'Passer au thème clair', 'navigateur : appareil sombre sans choix, le libellé doit dire « Passer au thème clair »');
-    const etat = await p2.evaluate(() => [...document.querySelectorAll('[data-console]')].map((c) => ({
-      pourcent: c.querySelector('[data-console-pourcent]')?.textContent,
-      cachees: [...c.querySelectorAll('[data-console-ligne]')].filter((l) => getComputedStyle(l).opacity !== '1').length,
-    })));
-    verifier(etat.length > 0 && etat.every((e) => e.cachees === 0 && (!e.pourcent || e.pourcent === '100%')), `navigateur : en mouvement réduit les consoles doivent être à l’état final (${JSON.stringify(etat)})`);
+    verifier(await p2.evaluate(pose), 'navigateur : en mouvement réduit, consoles et avant / après doivent être à l’état final');
     await ctx2.close();
-    navigateur = 'bascule à une icône (16 px, libellé, clic, retenue), appareil, consoles posées et mouvement réduit vérifiés dans Chromium, aucun bouton de pause';
+    navigateur = 'bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause';
   } finally {
     await b.close();
     serveur.close();

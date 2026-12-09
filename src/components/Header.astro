@@ -9,16 +9,14 @@ const { ctaHref = '/pilote#contact', ctaLabel = 'Demander un accès pilote', lan
 const isEnglish = lang === 'en';
 const navLinks = isEnglish
   ? [
-      { href: '/en#concrete', label: 'Product' },
-      { href: '/cas-usages', label: 'Use cases' },
-      { href: '/securite', label: 'Security' },
-      { href: '/rapports-incidents', label: 'Transparency' },
+      { href: '/en#concrete', label: 'How it works' },
+      { href: '/pilote', label: 'Trial (FR)' },
+      { href: '/rapports-incidents', label: 'What is sent (FR)' },
     ]
   : [
-      { href: '/#concrete', label: 'Produit' },
-      { href: '/cas-usages', label: 'Cas d’usage' },
-      { href: '/securite', label: 'Sécurité' },
-      { href: '/rapports-incidents', label: 'Transparence' },
+      { href: '/#concrete', label: 'Fonctionnement' },
+      { href: '/pilote', label: 'Essai' },
+      { href: '/rapports-incidents', label: 'Ce qui est envoyé' },
     ];
 const shortCtaLabel = isEnglish ? 'Pilot' : 'Pilote';
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';

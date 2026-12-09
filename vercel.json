@@ -2,7 +2,13 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "redirects": [
-    { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true }
+    { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true },
+    { "source": "/cas-usages", "destination": "/", "permanent": true },
+    { "source": "/cas-usages/", "destination": "/", "permanent": true },
+    { "source": "/securite", "destination": "/rapports-incidents", "permanent": true },
+    { "source": "/securite/", "destination": "/rapports-incidents", "permanent": true },
+    { "source": "/confidentialite-prompts-ia", "destination": "/rapports-incidents", "permanent": true },
+    { "source": "/confidentialite-prompts-ia/", "destination": "/rapports-incidents", "permanent": true }
   ],
   "headers": [
     {

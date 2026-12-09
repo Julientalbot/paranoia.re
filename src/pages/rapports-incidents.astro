@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Heros from '../components/v4/Heros.astro';
 import TeteSection from '../components/v4/TeteSection.astro';
 import Bouton from '../components/v4/Bouton.astro';
-import RangeeAppel from '../components/v4/RangeeAppel.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
 
@@ -116,10 +115,6 @@ const transparencyFaq = {
       </p>
       <div class="actions intro-actions">
         <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Contacter le support</Bouton>
-        <Bouton href="/securite" event="security_click">Voir la sécurité</Bouton>
-      </div>
-      <div class="appel">
-        <RangeeAppel surtitre="Sécurité" titre="Un contrôle limité, documenté." texte="Le périmètre, la relecture obligatoire et les limites du produit sont explicites." items={['périmètre', 'relecture', 'limites']} href="/securite" cta="Voir la sécurité" event="security_click" picto="bouclier" />
       </div>
     </section>
   </main>

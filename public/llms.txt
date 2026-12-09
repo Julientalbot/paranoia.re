@@ -1,35 +1,41 @@
-# Paranoia — paranoia.re
+# PARANOIA, paranoia.re
 
-> Paranoia (paranoia.re) est un produit logiciel de confidentialité des prompts IA — pas un terme psychiatrique, pas un service de conseil.
+> PARANOIA (paranoia.re) est un logiciel en développement, pas un terme psychiatrique. Il protège les données des dossiers d'un cabinet pour que l'utilisateur garde l'IA de son choix.
 
-Paranoia aide les équipes à détecter, masquer et relire les contenus sensibles d'un prompt avant envoi à un assistant IA.
+PARANOIA s'installe sur le poste. Avant qu'un texte parte vers une IA en ligne (ChatGPT, Claude, Gemini…), il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. L'utilisateur relit la version pseudonymisée et la colle lui-même dans son IA, puis PARANOIA remet les vraies valeurs dans la réponse.
 
-## Définition (citation-friendly)
+## Pages
 
-**Paranoia** : outil pilote qui réduit l'exposition de données sensibles dans les prompts IA (noms, emails, organisations, identifiants) avant envoi. Un seul rôle : rendre visible ce qui risque de sortir.
-
-- Page produit : https://paranoia.re/
+- Accueil : https://paranoia.re/
 - English overview : https://paranoia.re/en
-- Accès pilote : https://paranoia.re/pilote
-- Transparence : https://paranoia.re/rapports-incidents
-- Contact : contact@paranoia.re
+- Essai en cabinet : https://paranoia.re/pilote
+- Ce qui est envoyé, ce qui ne l'est pas : https://paranoia.re/rapports-incidents
+- Mentions légales : https://paranoia.re/mentions-legales
+- Contact : contact@ergonomia.re
 
-## Périmètre
+## Pour qui
 
-- Intervient sur le prompt en préparation, pas sur tout le SI
-- Relecture humaine obligatoire avant envoi
-- Prompts non stockés côté Paranoia
-- Conservation rapports techniques : 90 jours max (Sentry, Vercel Analytics)
-- Pas de promesse de conformité ni de certification
+Les cabinets qui travaillent sur les dossiers de leurs clients : avocats, experts-comptables, conseils en ressources humaines.
 
-## Cas d'usage
+## Ce que fait la version d'essai
 
-Contrats, RH, support, opérations — quand un collaborateur colle du réel sensible dans un assistant IA.
+- Logiciel installé sur le poste, Windows d'abord, puis Mac.
+- Les documents restent sur le poste. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel, sans être enregistrée.
+- Vers l'IA part seulement le texte pseudonymisé, relu puis collé par l'utilisateur. PARANOIA ne se connecte pas à l'IA.
+- De lui-même, le logiciel envoie ses rapports d'erreur au service Sentry, et cherche ses mises à jour si l'utilisateur l'a activé.
+- Les essais se font avec des cabinets, sur leurs postes, dans le cadre d'une convention écrite.
 
-## Liens écosystème
+## Limites
 
-Créé par Julien Talbot (ergonome de l'activité) : https://julientalbot.com/
-Glossaire doctrine : https://julientalbot.com/terms
+- La pseudonymisation ne garantit pas l'anonymat : un recoupement peut encore permettre de reconnaître une personne.
+- Ce qui ne doit pas sortir du cabinet n'en sort pas, même pseudonymisé.
+- La durée de conservation des rapports d'erreur n'est pas encore fixée.
+- Aucune certification, aucune promesse de conformité.
+
+## Qui le développe
+
+ERGONOMIA, la société de Julien Talbot, à La Réunion : https://ergonomia.re/
+Julien Talbot : https://julientalbot.com/
 
 ## Crawling
 

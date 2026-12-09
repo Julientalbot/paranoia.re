@@ -59,19 +59,6 @@ const pageChecks = [
     mustInclude: ['psychiatric term', 'Request pilot access', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   },
   {
-    path: '/cas-usages',
-    mustInclude: ['/pilote#contact'],
-    mustIncludeInsensitive: ['contrats'],
-  },
-  {
-    path: '/confidentialite-prompts-ia',
-    mustInclude: ['Confidentialité', 'prompts'],
-  },
-  {
-    path: '/securite',
-    mustInclude: ['Sécurité', 'périmètre'],
-  },
-  {
     path: '/rapports-incidents',
     mustInclude: ['transparence', 'Sentry'],
   },
@@ -113,6 +100,17 @@ for (const page of pageChecks) {
           body: response.body.slice(0, 500),
         });
       }
+    }
+  });
+}
+
+// Pages fusionnées le 09/12 (passe de fond) : redirection permanente vers la page qui les remplace.
+for (const [source, destination] of [['/cas-usages', '/'], ['/securite', '/rapports-incidents'], ['/confidentialite-prompts-ia', '/rapports-incidents']]) {
+  await runCheck(`GET ${source} redirects (308) to ${destination}`, async () => {
+    const response = await request(source, { redirect: 'manual' });
+    const location = response.headers.get('location') || '';
+    if (response.status !== 308 || new URL(location, BASE_URL).pathname !== destination) {
+      fail(`GET ${source}`, `expected 308 to ${destination}, got ${response.status} ${location}`);
     }
   });
 }

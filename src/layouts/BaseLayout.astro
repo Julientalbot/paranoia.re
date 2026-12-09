@@ -71,10 +71,7 @@ const breadcrumbLabels: Record<string, string> = {
   '/': 'Paranoia',
   '/en': 'Paranoia English overview',
   '/pilote': 'Accès pilote',
-  '/cas-usages': 'Cas d’usage',
-  '/confidentialite-prompts-ia': 'Confidentialité prompts IA',
-  '/securite': 'Sécurité',
-  '/rapports-incidents': 'Transparence',
+  '/rapports-incidents': 'Ce qui est envoyé',
   '/mentions-legales': 'Mentions légales',
 };
 
@@ -233,9 +230,6 @@ const jsonLd = {
             <h2 id="pied-produit">{isEnglish ? 'Product' : 'Produit'}</h2>
             <a href={isEnglish ? '/en#concrete' : '/#concrete'}>{isEnglish ? 'How it works' : 'Fonctionnement'}</a>
             <a href="/pilote">{isEnglish ? 'Pilot access' : 'Accès pilote'}</a>
-            <a href="/cas-usages">{isEnglish ? 'Use cases' : 'Cas d’usage'}</a>
-            <a href="/confidentialite-prompts-ia">{isEnglish ? 'Prompt privacy' : 'Confidentialité prompts'}</a>
-            <a href="/securite">{isEnglish ? 'Security' : 'Sécurité'}</a>
           </nav>
           <nav class="pied__col" aria-labelledby="pied-transparence">
             <h2 id="pied-transparence">{isEnglish ? 'Transparency' : 'Transparence'}</h2>
