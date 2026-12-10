@@ -32,7 +32,7 @@ Les cabinets qui travaillent sur les dossiers de leurs clients : avocats, expert
 - Un texte pseudonymisé reste une donnée personnelle pour le cabinet : PARANOIA ne règle pas à lui seul ses obligations.
 - Ce qui ne doit pas sortir du cabinet n'en sort pas, même pseudonymisé.
 - La durée de conservation des rapports d'erreur n'est pas encore fixée.
-- Aucune certification, aucune promesse de conformité.
+- PARANOIA n'a aucune certification.
 
 ## Qui le développe
 

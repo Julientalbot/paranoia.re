@@ -210,6 +210,14 @@ for (const [pg, extraits] of Object.entries(attendus)) {
   verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
 }
 verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
+// Mots interdits sur paranoia.re (POSITIONNEMENT-PARANOIA.md, CADRE.md) : aucune promesse de « tiers de confiance »,
+// de sécurité, de légalité ni de conformité ; pas d'« en essai » (aucune version installée : essais en préparation) ;
+// aucun numéro de version de modèle d'IA. « Mentions légales » (nom de page obligatoire) reste permis.
+const MOTS_INTERDITS = /tiers de confiance|sécuris|\blégal(e|ement)?\b|conform|en essai\b|\b(GPT|Claude|Gemini|Fable|Mistral|Llama|Grok)[- ]?\d/i;
+for (const [f, t] of [...Object.entries(html), ['llms.txt', fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8')]]) {
+  const m = t.match(MOTS_INTERDITS);
+  verifier(!m, `${f} : mot interdit « ${m?.[0]} »`);
+}
 // Menu de l'en-tête (CADRE.md § 8, point 7) : seules les pages d'un autre lecteur (test a), ici /rapports-incidents.
 for (const p of PAGES) {
   const entete = (html[p] || '').match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
