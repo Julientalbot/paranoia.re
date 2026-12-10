@@ -13,8 +13,8 @@ export interface OptionsCanevas {
   opacite?: number
   /** lignes par famille (40 par défaut) */
   lignes?: number
-  /** épaisseur du trait en px CSS (1 par défaut) */
-  epaisseur?: number
+  /** épaisseur du trait en px CSS (défaut : un pixel physique, 1 px en 1×, 0,5 px en 2×) */
+  epaisseur?: number | null
   /** multiplicateur de vitesse (1 = 21 px/s le long des lignes) */
   vitesse?: number
   /** images par seconde au plus (60 par défaut) */

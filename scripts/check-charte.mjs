@@ -6,15 +6,17 @@
 //    à sable (appareil / clair / sombre retenus) ; bascule à une icône dans le pied, plus dans l'en-tête ;
 //    thème sombre par l'appareil et par l'attribut forcé.
 // 3. Mouvement : règle prefers-reduced-motion qui fige tout ; aucun bouton de pause (la référence n'en a pas) ;
-//    aucune @keyframes dans le CSS du site.
+//    aucune @keyframes dans le CSS du site ; moteur du faisceau identique à la source commune (empreintes).
 // 4. Contenus que check:prod vérifie en ligne (mêmes extraits), ici sur le build local.
 // 5. Facultatif (PLAYWRIGHT_DIR=<node_modules contenant playwright>) : vrai navigateur — clic sur la
-//    bascule, retenue après rechargement, consoles figées à 100 % en mouvement réduit.
+//    bascule, retenue après rechargement, consoles figées à 100 % en mouvement réduit ; faisceau : trait d'un pixel
+//    physique en 2×, figé en mouvement réduit, arrêté hors écran.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import http from 'node:http';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -93,6 +95,26 @@ if (fs.existsSync(source)) {
   for (const [n, v] of Object.entries(ss)) if (ls[n] !== v) { ecarts++; echecs.push(`dérive de jeton (sombre) ${n} : source « ${v} », site « ${ls[n]} »`); }
   controles++;
   derive = `${Object.keys(sc).length + Object.keys(ss).length} jetons comparés à la source commune, ${ecarts} écart`;
+}
+
+// Faisceau : copie du moteur commun (écart n° 1 de l'alignement du 10/12/2026). Les empreintes de
+// src/faisceau/PROVENANCE.md sont celles des fichiers du dépôt ; si la source commune est sur la machine, mêmes
+// empreintes qu'elle. Le moteur trace un pixel physique (0,5 px CSS en 2×) : la copie du 02/12 traçait 1 px CSS.
+const sha256 = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const provenance = fs.readFileSync(path.join(racine, 'src/faisceau/PROVENANCE.md'), 'utf8');
+const empreintes = [...provenance.matchAll(/^([0-9a-f]{64}) {2}(\S+)$/gm)].map(([, h, f]) => [f, h]);
+verifier(empreintes.length === 4, `faisceau : 4 empreintes attendues dans PROVENANCE.md (${empreintes.length})`);
+for (const [f, h] of empreintes) verifier(sha256(path.join(racine, 'src/faisceau', f)) === h, `faisceau : src/faisceau/${f} ne correspond plus à son empreinte de PROVENANCE.md`);
+const moteur = fs.readFileSync(path.join(racine, 'src/faisceau/faisceau.mjs'), 'utf8');
+verifier(/const ep = epaisseur \?\? REGLAGES\.epaisseur \/ echelle/.test(moteur) && /c\.lineWidth = ep\b/.test(moteur), 'faisceau : le moteur doit tracer un pixel physique (epaisseur / echelle), copie antérieure à la source');
+const sourceFaisceau = process.env.FAISCEAU_SOURCE || path.join(os.homedir(), 'Documents/code/ecosystem/_assets/charte-v4-2026-12-02/fondations/faisceau');
+let faisceauSource = 'source commune du faisceau absente : empreintes du dépôt seules';
+if (fs.existsSync(path.join(sourceFaisceau, 'faisceau.mjs'))) {
+  try {
+    let pareil = true;
+    for (const [f, h] of empreintes) { const ok = sha256(path.join(sourceFaisceau, f)) === h; pareil &&= ok; verifier(ok, `faisceau : src/faisceau/${f} diffère de la source commune (${sourceFaisceau})`); }
+    faisceauSource = pareil ? 'faisceau identique à la source commune' : 'faisceau différent de la source commune';
+  } catch (e) { faisceauSource = `source commune du faisceau illisible (${e.code || e.message}) : empreintes du dépôt seules`; }
 }
 
 // Visuels v4 présents (générés par scripts/identite.mjs), sans le cyan de l'ancienne charte.
@@ -245,6 +267,8 @@ for (const p of PAGES) {
 }
 
 // ---------- 5. Navigateur (facultatif) ----------
+// Pages à faisceau de tête (gabarit de la référence qui en porte un).
+const PAGES_FAISCEAU_TETE = ['/'];
 let navigateur = 'non lancé (définir PLAYWRIGHT_DIR pour l’activer)';
 if (process.env.PLAYWRIGHT_DIR) {
   const { chromium } = createRequire(path.join(process.env.PLAYWRIGHT_DIR, 'x.js'))('playwright');
@@ -294,12 +318,53 @@ if (process.env.PLAYWRIGHT_DIR) {
     verifier((await p2.getAttribute('[data-theme-toggle]', 'aria-label')) === 'Passer au thème clair', 'navigateur : appareil sombre sans choix, le libellé doit dire « Passer au thème clair »');
     verifier(await p2.evaluate(pose), 'navigateur : en mouvement réduit, consoles et avant / après doivent être à l’état final');
     await ctx2.close();
-    navigateur = 'bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause';
+    // Faisceau (écart n° 1) : trait d'un pixel physique. Part des pixels allumés du canevas de tête de l'accueil,
+    // image fixe (mouvement réduit), 2× contre 1× : 0,50 avec la source commune (4,01 % / 7,97 %), 0,73 avec la copie
+    // du 02/12 (5,79 % / 7,97 %, trait de 2 px physiques).
+    const empreinte = (sel) => `(() => { const c = document.querySelector(${JSON.stringify(sel)}); if (!c || !c.width) return null;
+      const p = document.createElement('canvas'); p.width = 120; p.height = 40; const x = p.getContext('2d'); x.drawImage(c, 0, 0, 120, 40);
+      const d = x.getImageData(0, 0, 120, 40).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i+1]*3 + d[i+2]*7 + d[i+3]) >>> 0; return String(h); })()`;
+    const TETE = 'main [data-faisceau]:not([data-faisceau-variante="pied"]) canvas';
+    const PIED = '[data-faisceau-variante="pied"] canvas';
+    const allumes = async (dpr) => {
+      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: dpr, colorScheme: 'dark', reducedMotion: 'reduce' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      await pg.goto(base + '/', { waitUntil: 'load' }); await pg.waitForTimeout(1200);
+      const v = await pg.evaluate((sel) => { const cv = document.querySelector(sel); if (!cv || !cv.width) return null;
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let on = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) on++; return on / (d.length / 4); }, TETE);
+      await c.close();
+      return v;
+    };
+    const [a1, a2] = [await allumes(1), await allumes(2)];
+    verifier(a1 > 0 && a2 > 0 && a2 / a1 < 0.6, `navigateur : faisceau trop épais en 2× (pixels allumés 2× / 1× = ${a1 && a2 ? (a2 / a1).toFixed(2) : '?'}, attendu ≈ 0,50)`);
+    // Faisceaux : figés en mouvement réduit, vivants sinon, arrêtés hors écran (le pied continue).
+    const faisceaux = async (chemin, reduit) => {
+      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark', reducedMotion: reduit ? 'reduce' : 'no-preference' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      await pg.goto(base + chemin, { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+      const t1 = await pg.evaluate(empreinte(TETE)); await pg.waitForTimeout(1000); const t2 = await pg.evaluate(empreinte(TETE));
+      await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(700);
+      const h1 = await pg.evaluate(empreinte(TETE)); await pg.waitForTimeout(1000); const h2 = await pg.evaluate(empreinte(TETE));
+      const p1 = await pg.evaluate(empreinte(PIED)); await pg.waitForTimeout(1000); const p2 = await pg.evaluate(empreinte(PIED));
+      await c.close();
+      return { tete: t1 !== null, teteBouge: t1 !== t2, horsEcranFige: h1 === h2, piedBouge: p1 !== null && p1 !== p2 };
+    };
+    for (const chemin of PAGES_FAISCEAU_TETE) {
+      const n = await faisceaux(chemin, false);
+      verifier(n.tete && n.teteBouge, `navigateur : ${chemin} : faisceau de tête absent ou immobile en mouvement normal`);
+      verifier(n.horsEcranFige, `navigateur : ${chemin} : le faisceau de tête doit s'arrêter hors écran`);
+      verifier(n.piedBouge, `navigateur : ${chemin} : faisceau du pied immobile en mouvement normal`);
+      const r = await faisceaux(chemin, true);
+      verifier(r.tete && !r.teteBouge && !r.piedBouge, `navigateur : ${chemin} : faisceaux à figer en mouvement réduit`);
+    }
+    navigateur = `bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause ; faisceau : trait 2× / 1× = ${(a2 / a1).toFixed(2)}, figé en mouvement réduit, arrêté hors écran (${PAGES_FAISCEAU_TETE.join(', ')})`;
   } finally {
     await b.close();
     serveur.close();
   }
 }
 
-console.log(`check-charte : ${controles} contrôles, ${echecs.length} échec(s) ; ${derive} ; navigateur : ${navigateur}.`);
+console.log(`check-charte : ${controles} contrôles, ${echecs.length} échec(s) ; ${derive} ; ${faisceauSource} ; navigateur : ${navigateur}.`);
 if (echecs.length) { for (const e of echecs) console.error('  ✗ ' + e); process.exit(1); }

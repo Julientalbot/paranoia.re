@@ -42,7 +42,10 @@ export const REGLAGES = Object.freeze({
   // paraît plus pâle (rgb(184,205,248) typique) parce que le trait d'1 px ne couvre pas tout
   // le pixel. Le rouge le plus soutenu, rgb(248,157,158), est le rouge signal à 40 %.
   fond: { clair: '#f4f5f6', sombre: '#000000' },
-  epaisseur: 1, // px CSS
+  // Trait d'un pixel physique : 1 px CSS en 1×, 0,5 px CSS en 2×. C'est le trait le plus fin
+  // possible et le moins coûteux (tracé « hairline » : 10 fois moins cher qu'un trait de 2 px
+  // physiques en rendu logiciel, mesuré, voir RAPPORT.md). Dans le SVG : 1 unité.
+  epaisseur: 1,
   vitesse: 21, // px CSS par seconde le long des lignes (« speed 21 » de la référence)
   demarrage: { facteur: 10, duree: 6000 },
   revelation: 1200,
@@ -383,8 +386,9 @@ export function faisceauSVG(options = {}) {
  *     calque, posé à pal.alpha. Image exacte, pré-composée (export d'images, vidéo).
  *   - ni l'un ni l'autre : globalAlpha direct (les croisements s'additionnent un peu).
  */
-export function dessinerImage(ctx, geo, pal, phase = 0, revele = 1, epaisseur = REGLAGES.epaisseur, rendu = {}) {
+export function dessinerImage(ctx, geo, pal, phase = 0, revele = 1, epaisseur = null, rendu = {}) {
   const { calques = null, echelle = 1, opaque = false } = rendu
+  const ep = epaisseur ?? REGLAGES.epaisseur / echelle // un pixel physique par défaut
   const W = geo.largeur
   const H = geo.hauteur
   const tampon = (c) => {
@@ -401,7 +405,7 @@ export function dessinerImage(ctx, geo, pal, phase = 0, revele = 1, epaisseur = 
       c.rect(0, 0, W * revele, H)
       c.clip()
     }
-    c.lineWidth = epaisseur
+    c.lineWidth = ep
     c.lineCap = 'butt'
     if (nom === 'rouge') {
       c.strokeStyle = pal.rouge
@@ -476,7 +480,7 @@ export function monterFaisceau(canvas, options = {}) {
     graine: 1,
     opacite: 1,
     lignes: REGLAGES.lignes,
-    epaisseur: REGLAGES.epaisseur,
+    epaisseur: null, // null : un pixel physique
     vitesse: 1,
     cadence: 60,
     demarrage: true,
