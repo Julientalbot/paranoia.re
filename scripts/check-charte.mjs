@@ -265,6 +265,9 @@ for (const [pg, extraits] of Object.entries(attendus)) {
   verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
 }
 verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
+// Surtitre de la page légale (écart n° 7), comme le gabarit /legal/privacy-policy de la référence (« Privacy ») ; pas
+// encore dans check-production.mjs : la sonde en ligne échouerait avant la publication.
+verifier(/<section class="heros conteneur heros--legal"[^>]*>\s*<p class="surtitre-tete">Éditeur et hébergeur<\/p>\s*<h1\b/.test(html['mentions-legales/index.html'] || ''), 'mentions-legales/index.html : surtitre « Éditeur et hébergeur » attendu au-dessus du titre');
 // Mots interdits sur paranoia.re (POSITIONNEMENT-PARANOIA.md, CADRE.md) : aucune promesse de « tiers de confiance »,
 // de sécurité, de légalité ni de conformité ; pas d'« en essai » (aucune version installée : essais en préparation) ;
 // aucun numéro de version de modèle d'IA. « Mentions légales » (nom de page obligatoire) reste permis.

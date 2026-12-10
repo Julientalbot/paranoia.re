@@ -3,8 +3,8 @@
 // faisceau = motif du faisceau de tête, celui du gabarit de la référence que suit la page (hub-2/CADRE.md § 8 ;
 // motifs par gabarit comme julientalbot.com : /enterprise et /safety → rangees) ; absent = pas de faisceau de tête
 // (/contact-sales, textes légaux).
-// Variante « legal » (texte juridique, gabarit /legal/privacy-policy) : pas de filet sous le titre
-// (dom/privacy-policy.txt l. 75-80 : le h1 est suivi directement du texte).
+// Variante « legal » (texte juridique, gabarit /legal/privacy-policy) : surtitre au-dessus du titre (dom/privacy-policy.txt
+// l. 69, « Privacy »), pas de filet sous le titre (l. 75-80 : le h1 est suivi directement du texte).
 import Faisceau from './Faisceau.astro';
 interface Props { surtitre?: string; titre: string; id: string; faisceau?: string; legal?: boolean; }
 const { surtitre, titre, id, faisceau, legal = false } = Astro.props;
