@@ -85,6 +85,9 @@
   --v4-duree-menu: 200ms;
   --v4-duree-apparition: 400ms;
   --v4-duree-appui: 75ms;
+  /* Ouverture du menu du téléphone : 250 ms (mouvement.json, menu-mobile-ouverture). Valeur absente de la source
+     commune jetons-v4.css (signalée dans paranoia-5/RAPPORT.md) ; julientalbot.com l'écrit en dur. */
+  --v4-duree-menu-mobile: 250ms;
 }
 
 /* Sombre : forcé par la bascule du pied… */

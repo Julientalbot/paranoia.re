@@ -201,6 +201,14 @@ img, svg { display: block; }
   .menu-mobile:not([hidden]) {
     display: block; position: fixed; top: var(--v4-entete); left: 0; right: 0; bottom: 0;
     background: var(--v4-fond); overflow-y: auto; z-index: 49;
+    /* Ouverture de la référence (mouvement.json, menu-mobile-ouverture) : fondu et descente de 8 px, 250 ms, courbe
+       (0, 0, 0.2, 1). L'état de départ vient de @starting-style (aucune @keyframes) ; coupé en mouvement réduit. */
+    opacity: 1; translate: 0 0;
+    transition: opacity var(--v4-duree-menu-mobile) var(--v4-courbe-sortie),
+                translate var(--v4-duree-menu-mobile) var(--v4-courbe-sortie);
+  }
+  @starting-style {
+    .menu-mobile:not([hidden]) { opacity: 0; translate: 0 -8px; }
   }
   .menu-mobile a.menu-mobile__lien {
     display: block; padding: 12px 0; font: var(--v4-vitrine); color: var(--v4-encre);

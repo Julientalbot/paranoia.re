@@ -12,6 +12,7 @@
  *  - bouton « Mettre les animations en pause » du pied (la référence n'en a pas) ;
  *    reste le mouvement réduit du système, respecté comme dans la référence.
  * GARDÉ : boutons (fond 150 ms, chevron → flèche 150 ms, appui 0,98 en 75 ms), bascule 150 ms,
+ * ouverture du menu du téléphone (fondu et descente de 8 px, 250 ms, courbe (0, 0, 0.2, 1), ajoutée le 10/12/2026),
  * faisceau commun (figé par le moteur en mouvement réduit, hors écran et onglet caché).
  */
 export {};

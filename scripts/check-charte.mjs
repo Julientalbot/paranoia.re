@@ -234,8 +234,13 @@ for (const p of PAGES) if (html[p]) verifier(!/data-etapes=|data-anime/.test(htm
 verifier(!/data-motion/.test(plat), 'CSS : règles de pause des animations encore présentes');
 for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m[1].split(',')) {
   verifier(/var\(--v4-courbe(-lien|-sortie|-entete)?\)/.test(part), `transition hors courbes de la référence : ${part.trim()}`);
-  verifier(/var\(--v4-duree-(bouton|menu|apparition|appui)\)/.test(part), `transition hors durées de la référence : ${part.trim()}`);
+  verifier(/var\(--v4-duree-(bouton|menu|menu-mobile|apparition|appui)\)/.test(part), `transition hors durées de la référence : ${part.trim()}`);
 }
+// Menu du téléphone (écart n° 3) : il s'ouvre comme celui de la référence, fondu et descente de 8 px, 250 ms, courbe
+// (0, 0, 0.2, 1) ; départ posé par @starting-style, sans @keyframes ; mouvement réduit : coupé par la règle générale.
+verifier(/--v4-duree-menu-mobile:(250ms|0?\.25s)[;}]/.test(plat), 'menu du téléphone : jeton --v4-duree-menu-mobile à 250 ms attendu');
+verifier(/\.menu-mobile:not\(\[hidden\]\)\{[^}]*opacity:1;translate:0 0;transition:opacity var\(--v4-duree-menu-mobile\) var\(--v4-courbe-sortie\),translate var\(--v4-duree-menu-mobile\) var\(--v4-courbe-sortie\)/.test(css.replace(/\s*([{};:,])\s*/g, '$1').replace(/\s+/g, ' ')), 'menu du téléphone : transition d’opacité et de translation sur --v4-duree-menu-mobile et --v4-courbe-sortie attendue');
+verifier(/@starting-style\{\.menu-mobile:not\(\[hidden\]\)\{opacity:0;translate:0 -8px\}\}/.test(css.replace(/\s*([{};:,])\s*/g, '$1').replace(/;}/g, '}').replace(/\s+/g, ' ')), 'menu du téléphone : état de départ @starting-style (opacité 0, −8 px) attendu');
 
 // ---------- 4. Contenus (mêmes extraits que scripts/check-production.mjs) ----------
 const attendus = {
@@ -380,7 +385,24 @@ if (process.env.PLAYWRIGHT_DIR) {
       const r = await faisceaux(chemin, true);
       verifier(r.tete && !r.teteBouge && !r.piedBouge, `navigateur : ${chemin} : faisceaux à figer en mouvement réduit`);
     }
-    navigateur = `bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause ; faisceau : trait 2× / 1× = ${(a2 / a1).toFixed(2)}, figé en mouvement réduit, arrêté hors écran (${PAGES_FAISCEAU_TETE.join(', ')})`;
+    // Menu du téléphone (écart n° 3), 390 px : à l'ouverture, transitions d'opacité et de translation de 250 ms,
+    // courbe (0, 0, 0.2, 1) ; en mouvement réduit, aucune, le menu est posé d'emblée.
+    const menu = async (reduit) => {
+      const c = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: reduit ? 'reduce' : 'no-preference' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      await pg.goto(base + '/', { waitUntil: 'load' });
+      await pg.click('[data-nav-toggle]');
+      const v = await pg.evaluate(() => { const m = document.getElementById('menu-mobile');
+        return { ouvert: !m.hidden, anims: m.getAnimations().map((a) => `${a.transitionProperty || a.animationName} ${a.effect.getTiming().duration} ${a.effect.getTiming().easing}`).sort(), opacite: getComputedStyle(m).opacity }; });
+      await c.close();
+      return v;
+    };
+    const mN = await menu(false);
+    verifier(mN.ouvert && JSON.stringify(mN.anims) === JSON.stringify(['opacity 250 cubic-bezier(0, 0, 0.2, 1)', 'translate 250 cubic-bezier(0, 0, 0.2, 1)']), `navigateur : menu du téléphone : ouverture attendue en 250 ms (0, 0, 0.2, 1), vu ${mN.anims.join(' ; ') || 'aucune animation'}`);
+    const mR = await menu(true);
+    verifier(mR.ouvert && mR.anims.length === 0 && mR.opacite === '1', `navigateur : menu du téléphone : en mouvement réduit, posé d'emblée attendu (${mR.anims.join(' ; ')}, opacité ${mR.opacite})`);
+    navigateur = `bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause ; faisceau : trait 2× / 1× = ${(a2 / a1).toFixed(2)}, figé en mouvement réduit, arrêté hors écran (${PAGES_FAISCEAU_TETE.join(', ')}) ; menu du téléphone : ${mN.anims.length} transitions de 250 ms, aucune en mouvement réduit`;
   } finally {
     await b.close();
     serveur.close();
