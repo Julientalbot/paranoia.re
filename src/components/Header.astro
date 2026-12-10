@@ -7,17 +7,12 @@ import Bouton from './v4/Bouton.astro';
 interface Props { ctaHref?: string; ctaLabel?: string; lang?: 'fr' | 'en'; }
 const { ctaHref = '/pilote#contact', ctaLabel = 'Écrire à Julien Talbot', lang = 'fr' } = Astro.props;
 const isEnglish = lang === 'en';
+// Menu (hub-2/CADRE.md § 4 et § 8, point 7) : seules les pages d'un autre lecteur, test (a). /rapports-incidents
+// répond à celui qui doit savoir ce qui part du poste. Le fonctionnement est un bloc de l'accueil, /pilote une étape
+// (test d) : ils restent au pied, dans les pages et derrière le bouton de l'en-tête.
 const navLinks = isEnglish
-  ? [
-      { href: '/en#concrete', label: 'How it works' },
-      { href: '/pilote', label: 'Trial (FR)' },
-      { href: '/rapports-incidents', label: 'What is sent (FR)' },
-    ]
-  : [
-      { href: '/#concrete', label: 'Fonctionnement' },
-      { href: '/pilote', label: 'Essai' },
-      { href: '/rapports-incidents', label: 'Ce qui est envoyé' },
-    ];
+  ? [{ href: '/rapports-incidents', label: 'What is sent (FR)' }]
+  : [{ href: '/rapports-incidents', label: 'Ce qui est envoyé' }];
 const shortCtaLabel = isEnglish ? 'Write' : 'Écrire';
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---

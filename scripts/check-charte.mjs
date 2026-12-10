@@ -210,6 +210,15 @@ for (const [pg, extraits] of Object.entries(attendus)) {
   verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
 }
 verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
+// Menu de l'en-tête (CADRE.md § 8, point 7) : seules les pages d'un autre lecteur (test a), ici /rapports-incidents.
+for (const p of PAGES) {
+  const entete = (html[p] || '').match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
+  for (const classe of ['nav', 'menu-mobile']) {
+    const nav = entete.match(new RegExp(`<nav class="${classe === 'nav' ? 'nav' : 'conteneur'}"[^>]*>([\\s\\S]*?)</nav>`))?.[1] || '';
+    const liens = [...nav.matchAll(/<a\b(?![^>]*class="bouton)[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    verifier(JSON.stringify(liens) === JSON.stringify(['/rapports-incidents']), `${p} : menu (${classe}) attendu réduit à /rapports-incidents, vu ${liens.join(', ') || 'rien'}`);
+  }
+}
 // Ligne « Les quatre maisons » (hub-2/CADRE.md § 6) au pied de chaque page : Julien Talbot, ERGONOMIA, TALARIA,
 // PARANOIA, dans cet ordre, ces libellés, racines seulement, PARANOIA sans lien ; la signature d'ERGONOMIA reste.
 for (const p of PAGES) {
