@@ -236,6 +236,13 @@ for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) for (const part of m
   verifier(/var\(--v4-courbe(-lien|-sortie|-entete)?\)/.test(part), `transition hors courbes de la référence : ${part.trim()}`);
   verifier(/var\(--v4-duree-(bouton|menu|menu-mobile|apparition|appui)\)/.test(part), `transition hors durées de la référence : ${part.trim()}`);
 }
+// Flèche des boutons (écart n° 4) : la pointe avance de 3 px, la hampe passe de l'échelle 0 à 1 et du fondu à
+// l'opacité pleine, 150 ms, courbe (0, 0, 0.2, 1), comme la référence (chevron-devient-fleche) ; repos inchangé.
+const cssPlat = css.replace(/\s*([{};:,>])\s*/g, '$1').replace(/\s+/g, ' ');
+verifier(/\.bouton:hover \.bouton__chevron \.pointe,\.bouton:focus-visible \.bouton__chevron \.pointe\{transform:translate(X)?\(3px\)\}/.test(cssPlat), 'flèche des boutons : la pointe doit avancer de 3 px au survol et au focus');
+verifier(/\.bouton__chevron \.fut\{opacity:0;transform:scaleX\(0\);transform-box:fill-box;transform-origin:left( center)?;transition:opacity var\(--v4-duree-bouton\) var\(--v4-courbe-sortie\),transform var\(--v4-duree-bouton\) var\(--v4-courbe-sortie\)\}/.test(cssPlat), 'flèche des boutons : hampe à l’échelle 0 au repos, transition d’opacité et d’échelle 150 ms (0, 0, 0.2, 1)');
+verifier(/\.bouton__chevron \.pointe\{transition:transform var\(--v4-duree-bouton\) var\(--v4-courbe-sortie\)\}/.test(cssPlat), 'flèche des boutons : pointe en 150 ms (0, 0, 0.2, 1)');
+for (const p of PAGES) for (const m of (html[p] || '').matchAll(/<svg class="bouton__chevron"[^>]*>([\s\S]*?)<\/svg>/g)) verifier(/<path class="fut" d="M6 8h6\.5"\s*\/?>(<\/path>)?\s*<path class="pointe" d="M7 4\.5 10\.5 8 7 11\.5"/.test(m[1]), `${p} : dessin du chevron inattendu (${m[1].slice(0, 90)})`);
 // Menu du téléphone (écart n° 3) : il s'ouvre comme celui de la référence, fondu et descente de 8 px, 250 ms, courbe
 // (0, 0, 0.2, 1) ; départ posé par @starting-style, sans @keyframes ; mouvement réduit : coupé par la règle générale.
 verifier(/--v4-duree-menu-mobile:(250ms|0?\.25s)[;}]/.test(plat), 'menu du téléphone : jeton --v4-duree-menu-mobile à 250 ms attendu');
@@ -398,11 +405,32 @@ if (process.env.PLAYWRIGHT_DIR) {
       await c.close();
       return v;
     };
+    // Flèche des boutons (écart n° 4), au survol du premier bouton à chevron de l'accueil, après 450 ms.
+    const fleche = async (reduit) => {
+      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', reducedMotion: reduit ? 'reduce' : 'no-preference' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      await pg.goto(base + '/', { waitUntil: 'load' });
+      const bt = pg.locator('main a.bouton:has(.bouton__chevron)').first();
+      const lire = () => bt.evaluate((e) => { const f = getComputedStyle(e.querySelector('.fut')), q = getComputedStyle(e.querySelector('.pointe'));
+        return { pointe: q.transform, hampe: f.transform, opacite: f.opacity, duree: q.transitionDuration, courbe: q.transitionTimingFunction }; });
+      const repos = await lire();
+      await bt.hover(); await pg.waitForTimeout(450);
+      const survol = await lire();
+      await c.close();
+      return { repos, survol };
+    };
+    for (const reduit of [false, true]) {
+      const f = await fleche(reduit);
+      verifier(f.repos.pointe === 'none' && f.repos.opacite === '0' && f.repos.hampe === 'matrix(0, 0, 0, 1, 0, 0)', `navigateur : flèche au repos inattendue ${JSON.stringify(f.repos)}`);
+      verifier(f.survol.pointe === 'matrix(1, 0, 0, 1, 3, 0)' && f.survol.hampe === 'matrix(1, 0, 0, 1, 0, 0)' && f.survol.opacite === '1', `navigateur : flèche au survol${reduit ? ' (mouvement réduit)' : ''} : pointe +3 px et hampe pleine attendues, vu ${JSON.stringify(f.survol)}`);
+      verifier(reduit ? f.survol.duree === '0s' : f.survol.duree === '0.15s' && f.survol.courbe === 'cubic-bezier(0, 0, 0.2, 1)', `navigateur : flèche : durée et courbe inattendues (${f.survol.duree} ${f.survol.courbe})`);
+    }
     const mN = await menu(false);
     verifier(mN.ouvert && JSON.stringify(mN.anims) === JSON.stringify(['opacity 250 cubic-bezier(0, 0, 0.2, 1)', 'translate 250 cubic-bezier(0, 0, 0.2, 1)']), `navigateur : menu du téléphone : ouverture attendue en 250 ms (0, 0, 0.2, 1), vu ${mN.anims.join(' ; ') || 'aucune animation'}`);
     const mR = await menu(true);
     verifier(mR.ouvert && mR.anims.length === 0 && mR.opacite === '1', `navigateur : menu du téléphone : en mouvement réduit, posé d'emblée attendu (${mR.anims.join(' ; ')}, opacité ${mR.opacite})`);
-    navigateur = `bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause ; faisceau : trait 2× / 1× = ${(a2 / a1).toFixed(2)}, figé en mouvement réduit, arrêté hors écran (${PAGES_FAISCEAU_TETE.join(', ')}) ; menu du téléphone : ${mN.anims.length} transitions de 250 ms, aucune en mouvement réduit`;
+    navigateur = `bascule à une icône (16 px, libellé, clic, retenue), appareil, avant / après posé et mouvement réduit vérifiés dans Chromium, aucun bouton de pause ; faisceau : trait 2× / 1× = ${(a2 / a1).toFixed(2)}, figé en mouvement réduit, arrêté hors écran (${PAGES_FAISCEAU_TETE.join(', ')}) ; menu du téléphone : ${mN.anims.length} transitions de 250 ms, aucune en mouvement réduit ; flèche des boutons : pointe +3 px en 150 ms (0, 0, 0.2, 1), posée en mouvement réduit`;
   } finally {
     await b.close();
     serveur.close();

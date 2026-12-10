@@ -147,12 +147,17 @@ img, svg { display: block; }
 .bouton--contour { background: transparent; border-color: var(--v4-bordure); color: var(--v4-encre-2); }
 .bouton--contour:hover { background: transparent; border-color: var(--v4-doux-survol); color: var(--v4-encre); }
 .bouton[disabled] { cursor: progress; }
-/* Chevron « › » qui devient flèche « → » au survol. */
+/* Chevron « › » qui devient flèche « → » au survol, comme la référence (mouvement.json, chevron-devient-fleche) :
+   la hampe apparaît (échelle 0 → 1 depuis la gauche, et fondu), la pointe avance de 3 px ; 150 ms, courbe
+   (0, 0, 0.2, 1). Au repos, la hampe est invisible : le chevron ne change pas. Mouvement réduit : état final posé. */
 .bouton__chevron { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
-.bouton__chevron .fut { opacity: 0; transition: opacity var(--v4-duree-bouton) var(--v4-courbe-sortie); }
+.bouton__chevron .fut {
+  opacity: 0; transform: scaleX(0); transform-box: fill-box; transform-origin: left center;
+  transition: opacity var(--v4-duree-bouton) var(--v4-courbe-sortie), transform var(--v4-duree-bouton) var(--v4-courbe-sortie);
+}
 .bouton__chevron .pointe { transition: transform var(--v4-duree-bouton) var(--v4-courbe-sortie); }
-.bouton:hover .bouton__chevron .fut, .bouton:focus-visible .bouton__chevron .fut { opacity: 1; }
-.bouton:hover .bouton__chevron .pointe, .bouton:focus-visible .bouton__chevron .pointe { transform: translateX(1px); }
+.bouton:hover .bouton__chevron .fut, .bouton:focus-visible .bouton__chevron .fut { opacity: 1; transform: scaleX(1); }
+.bouton:hover .bouton__chevron .pointe, .bouton:focus-visible .bouton__chevron .pointe { transform: translateX(3px); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- En-tête fixe 64 px ---------- */
