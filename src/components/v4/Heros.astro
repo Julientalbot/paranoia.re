@@ -9,7 +9,7 @@ import Faisceau from './Faisceau.astro';
 interface Props { surtitre?: string; titre: string; id: string; faisceau?: string; legal?: boolean; }
 const { surtitre, titre, id, faisceau, legal = false } = Astro.props;
 ---
-<section class:list={['heros conteneur', legal && 'heros--legal']} aria-labelledby={id}>
+<section class:list={['heros conteneur', legal && 'heros--legal']} data-section="tete" aria-labelledby={id}>
   {surtitre && <p class="surtitre-tete">{surtitre}</p>}
   <h1 id={id} class="titre">{titre}</h1>
   {!legal && <hr class="filet" />}

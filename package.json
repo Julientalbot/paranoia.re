@@ -12,8 +12,10 @@
     "preview": "astro preview",
     "astro": "astro",
     "check:prod": "node scripts/check-production.mjs",
-    "check": "astro check && astro build && node scripts/check-charte.mjs",
+    "check": "astro check && astro build && node scripts/check-charte.mjs && node scripts/check-structure.mjs && node scripts/check-mutations.mjs",
     "check:charte": "node scripts/check-charte.mjs",
+    "check:structure": "node scripts/check-structure.mjs",
+    "check:mutations": "node scripts/check-mutations.mjs",
     "identite": "node scripts/identite.mjs"
   },
   "dependencies": {

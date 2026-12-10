@@ -1,0 +1,214 @@
+{
+ "source": "_design-system/reference/spacexsi-2026-12-02/dom (relevé du 02/12/2026)",
+ "extrait": "scripts/structure/squelette-reference.mjs",
+ "pages": {
+  "enterprise": {
+   "url": "/enterprise",
+   "fichier": "dom/enterprise.txt",
+   "md5": "e6c6f9fc77cb90ba298c78ce84ed5c1f",
+   "blocs": [
+    {
+     "cle": "tete",
+     "balise": "header",
+     "id": null,
+     "aria": null,
+     "surtitre": "SpaceXSI for Enterprise",
+     "titre": "h1: Put Grok to work across your company.",
+     "formulaire": false
+    },
+    {
+     "cle": "customers",
+     "balise": "section",
+     "id": null,
+     "aria": "Customers",
+     "surtitre": null,
+     "titre": null,
+     "formulaire": false
+    },
+    {
+     "cle": "business",
+     "balise": "section",
+     "id": "business",
+     "aria": null,
+     "surtitre": "Grok for business",
+     "titre": "h2: Every Grok product for your teams.",
+     "formulaire": false
+    },
+    {
+     "cle": "quotes",
+     "balise": "section",
+     "id": null,
+     "aria": "Customer quotes",
+     "surtitre": null,
+     "titre": null,
+     "formulaire": false
+    },
+    {
+     "cle": "security",
+     "balise": "section",
+     "id": "security",
+     "aria": null,
+     "surtitre": "Security",
+     "titre": "h2: Pass security review without the headache.",
+     "formulaire": false
+    },
+    {
+     "cle": "deployment",
+     "balise": "section",
+     "id": "deployment",
+     "aria": null,
+     "surtitre": "Deployment",
+     "titre": "h2: Cloud by default. Dedicated on enterprise.",
+     "formulaire": false
+    },
+    {
+     "cle": "plans",
+     "balise": "section",
+     "id": null,
+     "aria": null,
+     "surtitre": "Plans, seats and every product, on grok.com:",
+     "titre": "h2: Choose how to get started.",
+     "formulaire": false
+    }
+   ],
+   "tete": [
+    "surtitre",
+    "titre",
+    "filet",
+    "faisceau",
+    "filet",
+    "chapeau",
+    "actions"
+   ],
+   "fin": {
+    "dernierBloc": "plans",
+    "faisceauPied": true
+   }
+  },
+  "safety": {
+   "url": "/safety",
+   "fichier": "dom/safety.txt",
+   "md5": "6156a05787472f98acad1031c313bd82",
+   "blocs": [
+    {
+     "cle": "tete",
+     "balise": "header",
+     "id": null,
+     "aria": null,
+     "surtitre": "Trust & safety",
+     "titre": "h1: Safety at SpaceX Super Intelligence .",
+     "formulaire": false
+    },
+    {
+     "cle": "commitments",
+     "balise": "section",
+     "id": "commitments",
+     "aria": null,
+     "surtitre": "From train to release",
+     "titre": "h2: Safety, end to end.",
+     "formulaire": false
+    },
+    {
+     "cle": "model-cards",
+     "balise": "section",
+     "id": "model-cards",
+     "aria": null,
+     "surtitre": "Documentation",
+     "titre": "h2: Model cards.",
+     "formulaire": false
+    },
+    {
+     "cle": "lifecycle",
+     "balise": "section",
+     "id": "lifecycle",
+     "aria": null,
+     "surtitre": "Lifecycle",
+     "titre": "h2: ",
+     "formulaire": false
+    },
+    {
+     "cle": "report",
+     "balise": "section",
+     "id": "report",
+     "aria": null,
+     "surtitre": "Reporting",
+     "titre": "h2: Report a concern.",
+     "formulaire": false
+    }
+   ],
+   "tete": [
+    "surtitre",
+    "titre",
+    "filet",
+    "faisceau",
+    "filet",
+    "chapeau",
+    "actions"
+   ],
+   "fin": {
+    "dernierBloc": "report",
+    "faisceauPied": true
+   }
+  },
+  "contact-sales": {
+   "url": "/contact-sales",
+   "fichier": "dom/contact-sales.txt",
+   "md5": "74f06be2fb660a7a222c575df9ae6c7d",
+   "blocs": [
+    {
+     "cle": "tete",
+     "balise": "header",
+     "id": null,
+     "aria": null,
+     "surtitre": "Contact sales",
+     "titre": "h1: We’re here to help.",
+     "formulaire": false
+    },
+    {
+     "cle": "formulaire",
+     "balise": "div",
+     "id": null,
+     "aria": null,
+     "surtitre": null,
+     "titre": null,
+     "formulaire": true
+    }
+   ],
+   "tete": [
+    "surtitre",
+    "titre",
+    "filet",
+    "chapeau",
+    "filet"
+   ],
+   "fin": {
+    "dernierBloc": "formulaire",
+    "faisceauPied": true
+   }
+  },
+  "privacy-policy": {
+   "url": "/legal/privacy-policy",
+   "fichier": "dom/privacy-policy.txt",
+   "md5": "6c596b74154b6bc3bc0bab0fcf27f145",
+   "blocs": [
+    {
+     "cle": "tete-et-texte",
+     "balise": "div",
+     "id": null,
+     "aria": null,
+     "surtitre": "Privacy",
+     "titre": "h1: SpaceX Super Intelligence Privacy Policy",
+     "formulaire": false
+    }
+   ],
+   "tete": [
+    "surtitre",
+    "titre"
+   ],
+   "fin": {
+    "dernierBloc": "tete-et-texte",
+    "faisceauPied": true
+   }
+  }
+ }
+}

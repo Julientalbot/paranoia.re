@@ -23,6 +23,14 @@ npm run check:prod
 - `src/styles` : tokens écosystème dupliqués et CSS produit
 - `public` : logos et assets servis tels quels
 
+`npm run check` enchaîne `astro check`, la construction, puis trois contrôles du site construit :
+`check-charte` (couleurs, thème, mouvement, contenus ; navigateur avec `PLAYWRIGHT_DIR=<node_modules avec playwright>`),
+`check-structure` (chaque page déclarée dans `scripts/structure/pages.mjs` avec le gabarit de spacexsi.com qu'elle suit,
+ses blocs `data-section` dans l'ordre, sa tête et sa fin, comparés au squelette versionné
+`scripts/structure/reference-spacexsi.json`) et `check-mutations` (essai par mutation : chaque contrôle doit échouer
+quand on ajoute, retire ou déplace un bloc, ou qu'on défait un réglage de mouvement). Un bloc ajouté à une page se
+déclare dans `scripts/structure/pages.mjs`, avec le bloc de la référence qu'il reprend ou la raison de son insertion.
+
 ## Contact
 
 Canal primaire : formulaire sur `/pilote#contact` (et `/en#contact`) → `POST /api/contact` → Resend.

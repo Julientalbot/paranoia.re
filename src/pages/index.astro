@@ -103,7 +103,7 @@ const productFaq = {
       <Coches ligne label="PARANOIA en bref" items={['Sans changer d’IA.', 'Vous relisez avant chaque envoi.', 'Vos documents restent sur votre poste.']} />
     </Heros>
 
-    <section id="pour-qui" class="section conteneur" aria-labelledby="pour-qui-title">
+    <section id="pour-qui" data-section="pour-qui" class="section conteneur" aria-labelledby="pour-qui-title">
       <TeteSection surtitre="Pour qui" titre="Les cabinets qui travaillent sur les dossiers de leurs clients." id="pour-qui-title" picto="oeil" />
       <div class="tuiles tuiles--2">
         <Tuile nom="Pour votre cabinet" titreId="tuile-cabinet">
@@ -122,7 +122,7 @@ const productFaq = {
       </div>
     </section>
 
-    <section id="concrete" class="section conteneur" aria-labelledby="concrete-title">
+    <section id="concrete" data-section="concrete" class="section conteneur" aria-labelledby="concrete-title">
       <TeteSection surtitre="Fonctionnement" titre="Un exemple : un contrat à résumer." id="concrete-title" picto="trace" />
       <div class="tuiles tuiles--2">
         <Tuile nom="Ce que vous faites" titreId="tuile-etapes">
@@ -153,12 +153,12 @@ const productFaq = {
       </div>
     </section>
 
-    <section id="limites" class="section conteneur" aria-labelledby="limites-title">
+    <section id="limites" data-section="limites" class="section conteneur" aria-labelledby="limites-title">
       <TeteSection surtitre="Limites" titre="Ce que PARANOIA ne fait pas." id="limites-title" picto="bouclier" />
       <Coches label="Limites de PARANOIA" items={limites} />
     </section>
 
-    <section id="etat" class="section conteneur" aria-labelledby="etat-title">
+    <section id="etat" data-section="etat" class="section conteneur" aria-labelledby="etat-title">
       <TeteSection surtitre="Où en est PARANOIA" titre="En développement, essais en préparation avec des cabinets." id="etat-title" picto="liste" />
       <p class="texte intro-section">
         La version d’essai est un logiciel installé sur Windows, puis sur Mac. Les essais se préparent avec des cabinets, sur leurs postes, sous convention écrite.
@@ -169,7 +169,7 @@ const productFaq = {
       </div>
     </section>
 
-    <section id="cta" class="section conteneur" aria-labelledby="start-title">
+    <section id="cta" data-section="cta" class="section conteneur" aria-labelledby="start-title">
       <TeteSection surtitre="Contact" titre="Parler de votre cas avec Julien Talbot." id="start-title" picto="courrier" />
       <div class="appel">
         <div class="appel__rangee">

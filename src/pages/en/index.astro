@@ -40,7 +40,7 @@ const limits = [
       <Coches ligne label="PARANOIA in brief" items={['No need to change AI.', 'You read before every send.', 'Your documents stay on your computer.']} />
     </Heros>
 
-    <section id="concrete" class="section conteneur" aria-labelledby="scope-title">
+    <section id="concrete" data-section="cinq-lignes" class="section conteneur" aria-labelledby="scope-title">
       <TeteSection titre="PARANOIA in five lines" id="scope-title" />
       <div class="rangees">
         {scopeRows.map((row) => (
@@ -54,7 +54,7 @@ const limits = [
       <Coches label="What PARANOIA does not do" items={limits} />
     </section>
 
-    <section id="contact" class="section conteneur" aria-labelledby="en-contact-title">
+    <section id="contact" data-section="contact" class="section conteneur" aria-labelledby="en-contact-title">
       <TeteSection surtitre="Contact" titre="Talk about your case with Julien Talbot." id="en-contact-title" picto="courrier" />
       <div class="appel">
         <div class="appel__rangee">
@@ -67,7 +67,7 @@ const limits = [
       </div>
     </section>
 
-    <section class="section conteneur">
+    <section data-section="renvoi-fr" class="section conteneur">
       <hr class="filet" />
       <p class="texte intro-section">
         The other pages are in French:
