@@ -206,6 +206,27 @@ verifier(p.motion === undefined && !p.pause, 'mouvement : plus aucune pause rete
 verifier(!/data-motion|paranoia-motion/.test(themeJs), 'script de thème : reste de la pause des animations');
 
 // ---------- 3. Mouvement ----------
+// Faisceau de tête (écart n° 2) : un par page dont le gabarit de la référence en porte un, avec le motif de ce
+// gabarit (hub-2/CADRE.md § 8 ; motifs par gabarit de julientalbot.com : /enterprise → rangees ; /safety, absent de
+// mouvement.json, porte sur sa capture un faisceau de fils qui convergent en bande vers la droite, le dessin de
+// rangees). /contact-sales et les textes légaux n'en ont pas ; la 404 n'a pas de gabarit de référence.
+const FAISCEAU_TETE = {
+  'index.html': 'rangees', // /enterprise
+  'en/index.html': 'rangees', // /enterprise (forme courte)
+  'rapports-incidents/index.html': 'rangees', // /safety
+  'pilote/index.html': null, // /contact-sales : pas de faisceau de tête
+  'mentions-legales/index.html': null, // /legal/privacy-policy
+  '404.html': null,
+};
+for (const p of PAGES) {
+  const h = html[p] || '';
+  const main = h.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';
+  const tete = [...main.matchAll(/<div class="faisceau"[^>]*data-faisceau="([^"]*)"([^>]*)>/g)].filter((m) => !/data-faisceau-variante=/.test(m[2])).map((m) => m[1]);
+  const attendu = FAISCEAU_TETE[p];
+  verifier(p in FAISCEAU_TETE, `${p} : page sans déclaration de faisceau de tête`);
+  verifier(JSON.stringify(tete) === JSON.stringify(attendu ? [attendu] : []), `${p} : faisceau de tête attendu ${attendu || 'aucun'}, vu ${tete.join(', ') || 'aucun'}`);
+  verifier(/<footer\b[\s\S]*?data-faisceau="[^"]*"[^>]*data-faisceau-variante="pied"/.test(h), `${p} : faisceau du pied absent`);
+}
 verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*transition-duration:0s!important/.test(plat), 'mouvement réduit : transitions non coupées');
 // Consoles et avant / après : texte posé d'emblée (aucune entrée animée du texte, comme la référence).
 verifier(!/data-anime|console__ligne[^{]*\{[^}]*opacity:0|avant-apres__bloc[^{]*\{[^}]*opacity:0/.test(plat), 'consoles : plus aucune apparition animée des lignes attendue');
@@ -267,8 +288,8 @@ for (const p of PAGES) {
 }
 
 // ---------- 5. Navigateur (facultatif) ----------
-// Pages à faisceau de tête (gabarit de la référence qui en porte un).
-const PAGES_FAISCEAU_TETE = ['/'];
+// Pages à faisceau de tête (gabarit de la référence qui en porte un, table FAISCEAU_TETE).
+const PAGES_FAISCEAU_TETE = Object.entries(FAISCEAU_TETE).filter(([, m]) => m).map(([p]) => '/' + p.replace(/index\.html$/, '').replace(/\/$/, ''));
 let navigateur = 'non lancé (définir PLAYWRIGHT_DIR pour l’activer)';
 if (process.env.PLAYWRIGHT_DIR) {
   const { chromium } = createRequire(path.join(process.env.PLAYWRIGHT_DIR, 'x.js'))('playwright');
@@ -319,8 +340,8 @@ if (process.env.PLAYWRIGHT_DIR) {
     verifier(await p2.evaluate(pose), 'navigateur : en mouvement réduit, consoles et avant / après doivent être à l’état final');
     await ctx2.close();
     // Faisceau (écart n° 1) : trait d'un pixel physique. Part des pixels allumés du canevas de tête de l'accueil,
-    // image fixe (mouvement réduit), 2× contre 1× : 0,50 avec la source commune (4,01 % / 7,97 %), 0,73 avec la copie
-    // du 02/12 (5,79 % / 7,97 %, trait de 2 px physiques).
+    // image fixe (mouvement réduit), 2× contre 1× : 0,49 à 0,50 avec la source commune (trajectoire 4,01 % / 7,97 %),
+    // 0,73 avec la copie du 02/12 (5,79 % / 7,97 %, trait de 2 px physiques).
     const empreinte = (sel) => `(() => { const c = document.querySelector(${JSON.stringify(sel)}); if (!c || !c.width) return null;
       const p = document.createElement('canvas'); p.width = 120; p.height = 40; const x = p.getContext('2d'); x.drawImage(c, 0, 0, 120, 40);
       const d = x.getImageData(0, 0, 120, 40).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i+1]*3 + d[i+2]*7 + d[i+3]) >>> 0; return String(h); })()`;

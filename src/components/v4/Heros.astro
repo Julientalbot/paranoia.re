@@ -1,15 +1,18 @@
 ---
 // Héros v4 : sur-titre de tête (cobalt en clair), titre 32/40, filet à tiret, [faisceau], chapeau sur bandeau, actions.
+// faisceau = motif du faisceau de tête, celui du gabarit de la référence que suit la page (hub-2/CADRE.md § 8 ;
+// motifs par gabarit comme julientalbot.com : /enterprise et /safety → rangees) ; absent = pas de faisceau de tête
+// (/contact-sales, textes légaux).
 // Variante « legal » (texte juridique, gabarit /legal/privacy-policy) : pas de filet sous le titre
 // (dom/privacy-policy.txt l. 75-80 : le h1 est suivi directement du texte).
 import Faisceau from './Faisceau.astro';
-interface Props { surtitre?: string; titre: string; id: string; faisceau?: boolean; legal?: boolean; }
-const { surtitre, titre, id, faisceau = false, legal = false } = Astro.props;
+interface Props { surtitre?: string; titre: string; id: string; faisceau?: string; legal?: boolean; }
+const { surtitre, titre, id, faisceau, legal = false } = Astro.props;
 ---
 <section class:list={['heros conteneur', legal && 'heros--legal']} aria-labelledby={id}>
   {surtitre && <p class="surtitre-tete">{surtitre}</p>}
   <h1 id={id} class="titre">{titre}</h1>
   {!legal && <hr class="filet" />}
-  {faisceau && <Faisceau />}
+  {faisceau && <Faisceau motif={faisceau} />}
   <div class="heros__chapeau"><slot /></div>
 </section>
