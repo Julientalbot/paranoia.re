@@ -461,6 +461,15 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .pied__col h2 { font: var(--v4-vitrine); color: var(--v4-encre); }
 .pied__col a { display: block; font: var(--v4-vitrine); color: var(--v4-encre-2); white-space: nowrap; }
 .pied__col a:hover { color: var(--v4-encre); }
+/* « Les quatre maisons » (hub-2/CADRE.md § 6) : titre et liens comme les colonnes, noms en ligne qui passent à la
+   ligne si la colonne est étroite ; la maison où l'on est, sans lien, à l'encre pleine. */
+.pied__maisons { margin-top: 16px; }
+.pied__maisons h2 { font: var(--v4-vitrine); color: var(--v4-encre); }
+.pied__maisons-liste { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.pied__maisons-liste a, .pied__maison-courante { font: var(--v4-vitrine); white-space: nowrap; }
+.pied__maisons-liste a { color: var(--v4-encre-2); }
+.pied__maisons-liste a:hover { color: var(--v4-encre); }
+.pied__maison-courante { color: var(--v4-encre); }
 .filet--second { margin-top: 56px; }
 .pied__bas { display: flex; flex-direction: column; gap: 16px; padding-top: 15px; }
 .pied__editeur { color: var(--v4-encre); }

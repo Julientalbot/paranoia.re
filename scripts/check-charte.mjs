@@ -210,6 +210,22 @@ for (const [pg, extraits] of Object.entries(attendus)) {
   verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
 }
 verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
+// Ligne « Les quatre maisons » (hub-2/CADRE.md § 6) au pied de chaque page : Julien Talbot, ERGONOMIA, TALARIA,
+// PARANOIA, dans cet ordre, ces libellés, racines seulement, PARANOIA sans lien ; la signature d'ERGONOMIA reste.
+for (const p of PAGES) {
+  const h = html[p] || '';
+  const en = /<html lang="en"/.test(h);
+  const pied = h.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
+  const maisons = pied.match(/<nav class="pied__maisons"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+  verifier(maisons.includes(`>${en ? 'The four houses' : 'Les quatre maisons'}</h2>`), `${p} : titre « ${en ? 'The four houses' : 'Les quatre maisons'} » absent du pied`);
+  const noms = [...maisons.matchAll(/<(a|span)\b([^>]*)>([^<]+)<\/\1>/g)].map(([, balise, attrs, nom]) => ({ balise, href: attrs.match(/href="([^"]+)"/)?.[1], nom: nom.trim() }));
+  const attendu = en
+    ? [['Julien Talbot', 'https://julientalbot.com/en'], ['ERGONOMIA', 'https://ergonomia.re/en'], ['TALARIA', 'https://talaria.re/en'], ['PARANOIA', undefined]]
+    : [['Julien Talbot', 'https://julientalbot.com/'], ['ERGONOMIA', 'https://ergonomia.re/'], ['TALARIA', 'https://talaria.re/'], ['PARANOIA', undefined]];
+  verifier(JSON.stringify(noms.map((n) => [n.nom, n.href])) === JSON.stringify(attendu), `${p} : ligne des quatre maisons inattendue (${noms.map((n) => n.nom + (n.href ? ' → ' + n.href : '')).join(' · ')})`);
+  verifier(noms[3]?.balise === 'span', `${p} : PARANOIA doit rester sans lien dans la ligne des quatre maisons`);
+  verifier(new RegExp(`class="pied__editeur">\\s*${en ? 'A product by ' : 'Un produit d’'}<a href="https://ergonomia\\.re/${en ? 'en' : ''}">ERGONOMIA</a>\\s*</p>`).test(pied), `${p} : signature « ${en ? 'A product by' : 'Un produit d’'} ERGONOMIA » attendue seule sur la ligne basse`);
+}
 
 // ---------- 5. Navigateur (facultatif) ----------
 let navigateur = 'non lancé (définir PLAYWRIGHT_DIR pour l’activer)';
