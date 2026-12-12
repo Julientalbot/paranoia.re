@@ -7,41 +7,44 @@ import Bouton from '../../components/v4/Bouton.astro';
 import Coches from '../../components/v4/Coches.astro';
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF_EN, PARANOIA_CONTACT_MAILTO } from '../../lib/contact';
 
+import Tuile from '../../components/v4/Tuile.astro';
+import AvantApres from '../../components/v4/AvantApres.astro';
+
 const scopeRows = [
-  { tag: 'for', label: 'Law firms, accounting firms, HR consultancies: files full of names, salaries and documents that clients have entrusted to you. On these files, you either do without AI or remove the names by hand before every send. PARANOIA does this replacement for you, on your computer, and you keep the most powerful AI for the work itself.' },
-  { tag: 'clients', label: 'Your clients trust you with their files because you keep them confidential. If one of them asks how you work with AI, you can tell them exactly what stays on your computer, what leaves, and where it goes.' },
-  { tag: 'steps', label: 'You paste your text into PARANOIA, read the pseudonymised version, paste it into your AI yourself, then paste the reply back: PARANOIA puts the real names back in place. PARANOIA does not connect to your AI.' },
-  { tag: 'status', label: 'In development. The trial version is installed software, Windows first, then Mac. Trials are being prepared with firms, on their computers, under a written agreement.' },
-  { tag: 'term', label: 'Not a psychiatric term: PARANOIA is software, developed by ERGONOMIA, Julien Talbot’s company in La Réunion.' },
+  { tag: 'files', label: 'A client’s name can appear several times in a lease. Check for any names PARANOIA missed, including in the appendices.' },
+  { tag: 'review', label: 'Paste the text into PARANOIA. Read the revised version and remove any identifying details before deciding whether to paste it into your AI tool. PARANOIA does not connect to that tool.' },
+  { tag: 'reply', label: 'Paste the reply back into PARANOIA. PARANOIA restores the original names. The list matching names to pseudonyms stays on your computer.' },
+  { tag: 'trials', label: 'Trials are planned on firms’ computers under written agreements, first on Windows, then on Mac.' },
+  { tag: 'about', label: 'Here, PARANOIA refers to software in development at ERGONOMIA, Julien Talbot’s company in La Réunion, not to a psychiatric term.' },
 ];
 
 const limits = [
-  'It only removes what identifies a person. The facts, the amounts and the strategy of a case go as they are: what must not leave the firm does not leave it, even pseudonymised.',
-  'It does not guarantee anonymity: a person can still be recognised from the context, and a name can slip through. That is why you read before every send.',
-  'It does not settle your obligations on its own: a pseudonymised text is still personal data for your firm, and what the AI does with the text depends on your contract with its provider.',
+  'Facts, amounts and case strategy may still appear in the text. Leave out anything that must stay within the firm.',
+  'PARANOIA cannot guarantee anonymity. It can miss a name, and the context alone may identify a client.',
+  'For your firm, the revised text is still personal data. You remain responsible for meeting your obligations. Check your agreement with the AI provider to see how it handles the text.',
 ];
 ---
 
 <BaseLayout
-  title="PARANOIA: the most powerful AI models, without your clients’ names"
-  description="PARANOIA (paranoia.re) is software in development, not a psychiatric term: installed on your computer, it replaces names, addresses and numbers in a text with pseudonyms before it goes to ChatGPT, Claude, Gemini or another AI, then puts the real values back into the reply."
+  title="PARANOIA: Remove your clients’ names before sending text to an AI tool"
+  description="PARANOIA is software in development. It replaces names on your computer. Review the text before sending it to an AI tool: the context may still identify your client."
   lang="en"
   canonicalPath="/en"
 >
   <main id="main">
-    <Heros surtitre="Software in development" titre="The most powerful AI models, without your clients’ names." id="en-title" faisceau="rangees">
+    <Heros surtitre="Software in development" titre="Remove your clients’ names from a text before sending it to an AI." id="en-title" faisceau="rangees">
       <p class="chapeau bandeau">
-        <span>Your clients’ files are confidential, and removing the names by hand takes forever. Installed on your computer, PARANOIA replaces what identifies a person with pseudonyms before a text goes to ChatGPT, Claude, Gemini or another online AI, then puts the real values back into the reply. The rest of the text goes as you wrote it.</span>
+        <span>You want ChatGPT, Claude or Gemini to summarise a contract without sharing your client’s name. PARANOIA replaces the names it finds with pseudonyms on your computer. Review the text before sending it. A single detail could give away your client’s identity.</span>
       </p>
       <div class="actions">
         <Bouton href={PARANOIA_CONTACT_HREF_EN} variante="plein" event="primary_cta_click">Write to Julien Talbot</Bouton>
         <Bouton href="/rapports-incidents" event="transparency_click">What is sent, what is not (FR)</Bouton>
       </div>
-      <Coches ligne label="PARANOIA in brief" items={['No need to change AI.', 'You read before every send.', 'Your documents stay on your computer.']} />
+      <Coches ligne label="PARANOIA in brief" items={['Keep your AI tool.', 'Review the text first.', 'PARANOIA restores names in the reply.']} />
     </Heros>
 
-    <section id="concrete" data-section="cinq-lignes" class="section conteneur" aria-labelledby="scope-title">
-      <TeteSection titre="PARANOIA in five lines" id="scope-title" />
+    <section data-section="cinq-lignes" class="section conteneur" aria-labelledby="scope-title">
+      <TeteSection titre="For law firms, accounting firms and HR consultancies." id="scope-title" />
       <div class="rangees">
         {scopeRows.map((row) => (
           <article class="rangee rangee--2">
@@ -50,8 +53,18 @@ const limits = [
           </article>
         ))}
       </div>
-      <p class="texte intro-section">What PARANOIA does not do:</p>
-      <Coches label="What PARANOIA does not do" items={limits} />
+    </section>
+
+    <section id="concrete" data-section="exemple" class="section conteneur" aria-labelledby="example-title">
+      <TeteSection surtitre="Example" titre="Summarising a lease." id="example-title" picto="trace" />
+      <div class="tuiles tuiles--2">
+        <Tuile nom="Before / after" titreId="before-after">
+          <AvantApres lang="en" />
+        </Tuile>
+        <Tuile nom="What PARANOIA does not do" titreId="limits">
+          <Coches label="What PARANOIA does not do" items={limits} />
+        </Tuile>
+      </div>
     </section>
 
     <section id="contact" data-section="contact" class="section conteneur" aria-labelledby="en-contact-title">
@@ -59,7 +72,7 @@ const limits = [
       <div class="appel">
         <div class="appel__rangee">
           <div class="appel__gauche">
-            <p class="texte">Three lines are enough: your profession, the AI you use or would like to use, what must not leave the firm.</p>
+            <p class="texte">Three lines are enough: your profession, the AI you use or would like to use, and what must stay within the firm. Please do not send any client files.</p>
             <p class="texte">Direct email: <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
           <div class="appel__droite"><FormContact lang="en" /></div>
@@ -71,7 +84,7 @@ const limits = [
       <hr class="filet" />
       <p class="texte intro-section">
         The other pages are in French:
-        <a href="/pilote">trying PARANOIA in your firm</a>,
+        <a href="/pilote">planned trials at your firm</a>,
         <a href="/rapports-incidents">what is sent</a>.
         Main French page: <a href="/" hreflang="fr" data-event="fr_home_click">paranoia.re</a>.
       </p>

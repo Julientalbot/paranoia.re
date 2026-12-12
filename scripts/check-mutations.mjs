@@ -28,8 +28,8 @@ const MUTATIONS = [
   { nom: 'bloc retiré (accueil, « limites »)', controle: 'structure', fichiers: { 'dist/index.html': sans(section('limites')) }, attendu: /blocs 5 .*ajouté, retiré ou déplacé/ },
   { nom: 'blocs déplacés (accueil, « limites » ↔ « etat »)', controle: 'structure', fichiers: { 'dist/index.html': echanger('limites', 'etat') }, attendu: /etat · limites.*ajouté, retiré ou déplacé/ },
   { nom: 'déplacement déclaré dans la table aussi (accueil) : ordre de /enterprise', controle: 'structure', fichiers: { 'dist/index.html': echanger('limites', 'etat'), 'scripts/structure/pages.mjs': (t) => { const a = t.match(/ {6}\{ section: 'limites'[^\n]*\n/)[0], b = t.match(/ {6}\{ section: 'etat'[^\n]*\n/)[0]; return t.replace(a + b, b + a); } }, attendu: /ne suivent pas l'ordre de \/enterprise/ },
-  { nom: 'cinquième bloc sur /en', controle: 'structure', fichiers: { 'dist/en/index.html': remplacer('<section data-section="renvoi-fr"', NOUVEAU + '<section data-section="renvoi-fr"') }, attendu: /en\/index\.html : blocs 5/ },
-  { nom: 'exception « /en en quatre blocs » effacée de la table', controle: 'structure', fichiers: { 'scripts/structure/pages.mjs': (t) => t.replace(/ {4}exception: 'quatre blocs au lieu de cinq à sept[^\n]*\n/, '') }, attendu: /en\/index\.html : 4 blocs, cinq à sept attendus/ },
+  { nom: 'sixième bloc sur /en', controle: 'structure', fichiers: { 'dist/en/index.html': remplacer('<section data-section="renvoi-fr"', NOUVEAU + '<section data-section="renvoi-fr"') }, attendu: /en\/index\.html : blocs 6/ },
+  { nom: '/en réduit à quatre blocs sans dérogation', controle: 'structure', fichiers: { 'scripts/structure/pages.mjs': (t) => t.replace(/ {4}  \{ section: 'exemple'[^\n]*\n/, '') }, attendu: /en\/index\.html : 4 blocs, cinq à sept attendus/ },
   { nom: 'bloc retiré (/rapports-incidents, « site »)', controle: 'structure', fichiers: { 'dist/rapports-incidents/index.html': sans(section('site')) }, attendu: /rapports-incidents\/index\.html : blocs 3/ },
   { nom: 'blocs déplacés (/pilote, « essai » ↔ « contact »)', controle: 'structure', fichiers: { 'dist/pilote/index.html': echanger('essai', 'contact') }, attendu: /pilote\/index\.html : blocs 3 \[tete · contact · essai\]/ },
   { nom: 'page construite non déclarée', controle: 'structure', fichiers: { 'dist/nouvelle/index.html': () => fs.readFileSync(path.join(copie, 'dist/index.html'), 'utf8') }, attendu: /nouvelle\/index\.html : page construite sans déclaration/ },
@@ -49,6 +49,9 @@ const MUTATIONS = [
   { nom: 'flèche : pointe +1 px', controle: 'charte', fichiers: { [cssConstruit]: remplacer('transform:translate(3px)', 'transform:translate(1px)') }, attendu: /la pointe doit avancer de 3 px/ },
   { nom: 'flèche : hampe sans échelle', controle: 'charte', fichiers: { [cssConstruit]: remplacer('transform:scaleX(0);', '') }, attendu: /hampe à l’échelle 0 au repos/ },
   { nom: 'surtitre de /mentions-legales retiré (contrôle de contenu)', controle: 'charte', fichiers: { 'dist/mentions-legales/index.html': sans(/<p class="surtitre-tete">[^<]*<\/p>/) }, attendu: /surtitre « Éditeur et hébergeur » attendu/ },
+  { nom: 'langue du pied anglais faussée', controle: 'charte', fichiers: { 'dist/en/index.html': remplacer('<html lang="en"', '<html lang="fr"') }, attendu: /langue inattendue pour les quatre maisons/ },
+  { nom: 'destination anglaise remplacée par la racine', controle: 'charte', fichiers: { 'dist/en/index.html': remplacer('href="https://talaria.re/en">TALARIA', 'href="https://talaria.re/">TALARIA') }, attendu: /ligne des quatre maisons inattendue/ },
+  { nom: 'indice retiré du texte après remplacement', controle: 'charte', fichiers: { 'dist/index.html': remplacer('[Cliente], qui tient le seul garage de la commune', '[Cliente]') }, attendu: /nom remplacé mais indice conservé/ },
 ];
 
 const SCRIPTS = { structure: 'scripts/check-structure.mjs', charte: 'scripts/check-charte.mjs' };

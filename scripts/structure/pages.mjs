@@ -39,18 +39,17 @@ export const PAGES = {
   'en/index.html': {
     chemin: '/en',
     gabarit: 'enterprise',
-    exception: 'quatre blocs au lieu de cinq à sept : forme courte de la page anglaise, choisie aux passes 2 et 3 et gardée à la passe 4 (paranoia-4/CONTROLE.md, /en, point 5) ; mêmes faits que la page française, limites comprises ; l’allonger reviendrait à traduire toute la page française',
     blocs: [
       { section: 'tete', ref: 'tete' },
-      { section: 'cinq-lignes', ref: 'business', note: 'PARANOIA en cinq lignes, limites comprises' },
+      { section: 'cinq-lignes', ref: 'business', note: 'pour les cabinets, fonctionnement et état du logiciel' },
+      { section: 'exemple', ref: 'security', note: 'dossier fictif et limites, comme sur l’accueil français' },
       { section: 'contact', ref: 'plans' },
       { section: 'renvoi-fr', ref: null, raison: 'renvoi aux pages françaises (pas de miroir anglais de /pilote ni de /rapports-incidents)' },
     ],
     omis: {
       customers: 'aucun client (comme l’accueil français)',
       quotes: 'rien à citer (comme l’accueil français)',
-      security: 'forme courte : les limites sont dans « PARANOIA in five lines »',
-      deployment: 'forme courte : l’installation et l’état sont dans « PARANOIA in five lines »',
+      deployment: 'forme courte : l’installation et l’état sont dans les cinq lignes pour les cabinets',
     },
     tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'chapeau', 'actions:2', 'coches'],
     ecartsTete: { filet: SECOND_FILET, coches: 'trois coches « in brief », comme l’accueil français' },

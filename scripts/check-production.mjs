@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { verifierPage, MOTS_INTERDITS } from './contenu-public.mjs';
 
 const BASE_URL = (process.env.PARANOIA_HEALTH_BASE_URL || 'https://paranoia.re').replace(/\/$/, '');
 const TIMEOUT_MS = Number(process.env.PARANOIA_HEALTH_TIMEOUT_MS || 10_000);
@@ -52,7 +53,7 @@ const runCheck = async (name, fn) => {
 const pageChecks = [
   {
     path: '/',
-    mustInclude: ['mailto:contact@ergonomia.re', 'sans les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+    mustInclude: ['mailto:contact@ergonomia.re', 'Retirer les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
   },
   {
     path: '/en',
@@ -64,7 +65,7 @@ const pageChecks = [
   },
   {
     path: '/pilote',
-    mustInclude: ['Essai en cabinet', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
+    mustInclude: ['Des essais sont prévus sur les postes des cabinets', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   },
 ];
 
@@ -82,6 +83,10 @@ for (const page of pageChecks) {
       fail(`GET ${page.path}`, 'expected HTML body', { body: response.body });
     }
 
+    const fichier = page.path === '/' ? 'index.html' : `${page.path.slice(1)}/index.html`;
+    verifierPage(fichier, response.body, (ok, message) => {
+      if (!ok) fail(`GET ${page.path}`, message);
+    });
     const footer = response.body.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
     for (const link of ['mailto:contact@ergonomia.re', 'tel:+262693655544', 'https://ergonomia.re/', 'https://talaria.re/', page.path === '/en' ? '/en#contact' : '/pilote#contact']) {
       if (!footer.includes(link)) fail(`GET ${page.path}`, `missing footer link: ${link}`);
@@ -103,6 +108,13 @@ for (const page of pageChecks) {
     }
   });
 }
+
+await runCheck('GET /llms.txt describes planned trials', async () => {
+  const { status, body } = await request('/llms.txt');
+  if (status !== 200 || typeof body !== 'string' || MOTS_INTERDITS.test(body) || !body.includes('Des essais sont prévus')) {
+    fail('GET /llms.txt', 'description or trial status incorrect');
+  }
+});
 
 // Pages fusionnées le 09/12 (passe de fond) : redirection permanente vers la page qui les remplace.
 for (const [source, destination] of [['/cas-usages', '/'], ['/securite', '/rapports-incidents'], ['/confidentialite-prompts-ia', '/rapports-incidents']]) {

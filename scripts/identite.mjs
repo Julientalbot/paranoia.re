@@ -114,12 +114,13 @@ ${corps.join('\n')}
 
 const FR = { surtitre: 'Confidentialité des prompts IA · pilote privé', lignes: ['Réduire l’exposition avant l’envoi.'], sous: 'Détecter, masquer, relire. Limites documentées.' };
 const carte = (W, H) => composer({ largeur: W, hauteur: H, theme: 'clair', u: 2, texte: { ...FR, x: 72, yMarque: 56, y: Math.round(H * 0.4) } });
-// Accroche de l'accueil depuis la passe de fond du 09/12 (positionnement donné par Julien : protéger les données,
-// garder l'IA de son choix), sur trois lignes ; la phrase du bas reprend deux coches de l'accueil.
-const PARTAGE = { surtitre: 'Logiciel en développement', lignes: ['Les IA les plus puissantes,', 'sans les noms de vos clients.'], sous: 'Installé sur votre poste. Vous relisez avant chaque envoi.' };
+// Accueils du 13/12. Les versions antérieures restent disponibles pour les liens en cache.
+const PARTAGE = [
+  { fichier: 'social/partage-v4', surtitre: 'Logiciel en développement', lignes: ['Retirer les noms de vos clients', 'd’un texte avant de l’envoyer', 'à une IA.'], sous: 'Avant l’envoi, vérifiez si le contexte peut identifier votre client.' },
+  { fichier: 'social/partage-en-v4', surtitre: 'Software in development', lignes: ['Remove your clients’ names', 'from a text before sending it', 'to an AI.'], sous: 'Before sending, check whether the context could identify your client.' },
+];
 const VISUELS = [
-  // Image de partage du site (Open Graph et X), citée par BaseLayout. Coin bas gauche laissé libre (X y pose le domaine).
-  { fichier: 'social/partage-v3', w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, texte: { ...PARTAGE, x: 72, yMarque: 56, y: 176 } }), source: false },
+  ...PARTAGE.map(({ fichier, ...texte }) => ({ fichier, w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, texte: { ...texte, x: 72, yMarque: 56, y: 156 } }), source: false })),
   { fichier: 'social/linkedin-share-v4', w: 1200, h: 627, svg: () => carte(1200, 627) },
   { fichier: 'social/x-card-v4', w: 1200, h: 600, svg: () => carte(1200, 600) },
   // Couverture LinkedIn (4200 × 700) : zone du logo de la page, en bas à gauche, laissée libre.

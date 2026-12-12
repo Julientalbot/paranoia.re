@@ -11,6 +11,7 @@
 // 5. Facultatif (PLAYWRIGHT_DIR=<node_modules contenant playwright>) : vrai navigateur — clic sur la
 //    bascule, retenue après rechargement, consoles figées à 100 % en mouvement réduit ; faisceau : trait d'un pixel
 //    physique en 2×, figé en mouvement réduit, arrêté hors écran.
+import { MOTS_INTERDITS, verifierPage } from './contenu-public.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -118,7 +119,7 @@ if (fs.existsSync(path.join(sourceFaisceau, 'faisceau.mjs'))) {
 }
 
 // Visuels v4 présents (générés par scripts/identite.mjs), sans le cyan de l'ancienne charte.
-for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v3.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
+for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v3.png', 'social/partage-v4.png', 'social/partage-en-v4.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
   const chemin = path.join(dist, f);
   verifier(fs.existsSync(chemin), `visuel v4 absent du build : ${f}`);
   if (f.endsWith('.svg') && fs.existsSync(chemin)) verifier(!/9fe8ff|0891b2/i.test(fs.readFileSync(chemin, 'utf8')), `${f} : cyan de l’ancienne charte`);
@@ -174,8 +175,9 @@ for (const p of PAGES) {
   verifier(!/lien-evitement|Aller au contenu|Skip to content/.test(h), `${p} : lien « Aller au contenu » encore présent`);
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
   // Visuels sous un nom versionné (cache immuable d'un an sur /favicon*, /logo*, /social/*).
-  // Image de partage : nom versionné (cache immuable), accroche éprouvée du 09/12 après-midi (scripts/identite.mjs).
-  verifier(/property="og:image" content="https:\/\/paranoia\.re\/social\/partage-v3\.png"/.test(tete) && /name="twitter:image" content="https:\/\/paranoia\.re\/social\/partage-v3\.png"/.test(tete), `${p} : image de partage partage-v3.png attendue`);
+  // Image de partage versionnée dans la langue de la page.
+  const partage = `https://paranoia.re/social/partage${p === 'en/index.html' ? '-en' : ''}-v4.png`;
+  verifier(tete.includes(`property="og:image" content="${partage}"`) && tete.includes(`name="twitter:image" content="${partage}"`), `${p} : image de partage attendue ${partage}`);
   verifier(/<link rel="icon" href="\/favicon-v4\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v4\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v4 (nom versionné) attendu`);
 }
 const plat = css.replace(/\s+/g, '');
@@ -251,10 +253,10 @@ verifier(/@starting-style\{\.menu-mobile:not\(\[hidden\]\)\{opacity:0;translate:
 
 // ---------- 4. Contenus (mêmes extraits que scripts/check-production.mjs) ----------
 const attendus = {
-  'index.html': ['mailto:contact@ergonomia.re', 'sans les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+  'index.html': ['mailto:contact@ergonomia.re', 'Retirer les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
   'en/index.html': ['psychiatric term', 'Write to Julien Talbot', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   'rapports-incidents/index.html': ['ransparence', 'Sentry'],
-  'pilote/index.html': ['Essai en cabinet', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
+  'pilote/index.html': ['Des essais sont prévus sur les postes des cabinets', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
   'mentions-legales/index.html': ['Mentions légales', '935 284 448', 'mailto:contact@ergonomia.re'],
 };
 for (const [pg, extraits] of Object.entries(attendus)) {
@@ -265,17 +267,22 @@ for (const [pg, extraits] of Object.entries(attendus)) {
   verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
 }
 verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
-// Surtitre de la page légale (écart n° 7), comme le gabarit /legal/privacy-policy de la référence (« Privacy ») ; pas
-// encore dans check-production.mjs : la sonde en ligne échouerait avant la publication.
-verifier(/<section class="heros conteneur heros--legal"[^>]*>\s*<p class="surtitre-tete">Éditeur et hébergeur<\/p>\s*<h1\b/.test(html['mentions-legales/index.html'] || ''), 'mentions-legales/index.html : surtitre « Éditeur et hébergeur » attendu au-dessus du titre');
-// Mots interdits sur paranoia.re (POSITIONNEMENT-PARANOIA.md, CADRE.md) : aucune promesse de « tiers de confiance »,
-// de sécurité, de légalité ni de conformité ; pas d'« en essai » (aucune version installée : essais en préparation) ;
-// aucun numéro de version de modèle d'IA. « Mentions légales » (nom de page obligatoire) reste permis.
-const MOTS_INTERDITS = /tiers de confiance|sécuris|\blégal(e|ement)?\b|conform|en essai\b|\b(GPT|Claude|Gemini|Fable|Mistral|Llama|Grok)[- ]?\d/i;
-for (const [f, t] of [...Object.entries(html), ['llms.txt', fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8')]]) {
-  const m = t.match(MOTS_INTERDITS);
-  verifier(!m, `${f} : mot interdit « ${m?.[0]} »`);
+// Accueils : l’indice reste visible dans les deux textes, avant toute décision d’envoi.
+for (const [page, titre, indice, consignes] of [
+  ['index.html', 'Retirer les noms de vos clients d’un texte avant de l’envoyer à une IA.', 'le seul garage de la commune', ['dossier fictif', 'résultat d’essai', 'Retirez', 'ne l’envoyez pas', 'essais sont prévus']],
+  ['en/index.html', 'Remove your clients’ names from a text before sending it to an AI.', 'the only garage in town', ['fictional', 'trial result', 'Remove the phrase', 'do not send it', 'Trials are planned']],
+]) {
+  const h = html[page] || '';
+  verifier(h.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1] === titre, `${page} : titre public attendu`);
+  const blocs = [...h.matchAll(/<p[^>]*data-avant-apres-bloc[^>]*>(.*?)<\/p>/g)].map(m => m[1]);
+  verifier(blocs.length === 2 && blocs.every(b => b.includes(indice)) && blocs[0].includes('Maya Hoarau') && !blocs[1].includes('Hoarau') && blocs[1].includes('['), `${page} : nom remplacé mais indice conservé dans les deux textes attendu`);
+  const main = h.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';
+  for (const mot of consignes) verifier(main.includes(mot), `${page} : consigne ou statut absent : ${mot}`);
 }
+verifier(html['pilote/index.html'].includes('essais sont prévus'), 'pilote : essais prévus attendus');
+const interdit = fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8').match(MOTS_INTERDITS);
+verifier(!interdit, `llms.txt : mot interdit « ${interdit?.[0]} »`);
+for (const p of PAGES) verifierPage(p, html[p] || '', verifier);
 // Menu de l'en-tête (CADRE.md § 8, point 7) : seules les pages d'un autre lecteur (test a), ici /rapports-incidents.
 for (const p of PAGES) {
   const entete = (html[p] || '').match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
@@ -285,23 +292,6 @@ for (const p of PAGES) {
     verifier(JSON.stringify(liens) === JSON.stringify(['/rapports-incidents']), `${p} : menu (${classe}) attendu réduit à /rapports-incidents, vu ${liens.join(', ') || 'rien'}`);
   }
 }
-// Ligne « Les quatre maisons » (hub-2/CADRE.md § 6) au pied de chaque page : Julien Talbot, ERGONOMIA, TALARIA,
-// PARANOIA, dans cet ordre, ces libellés, racines seulement, PARANOIA sans lien ; la signature d'ERGONOMIA reste.
-for (const p of PAGES) {
-  const h = html[p] || '';
-  const en = /<html lang="en"/.test(h);
-  const pied = h.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
-  const maisons = pied.match(/<nav class="pied__maisons"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
-  verifier(maisons.includes(`>${en ? 'The four houses' : 'Les quatre maisons'}</h2>`), `${p} : titre « ${en ? 'The four houses' : 'Les quatre maisons'} » absent du pied`);
-  const noms = [...maisons.matchAll(/<(a|span)\b([^>]*)>([^<]+)<\/\1>/g)].map(([, balise, attrs, nom]) => ({ balise, href: attrs.match(/href="([^"]+)"/)?.[1], nom: nom.trim() }));
-  const attendu = en
-    ? [['Julien Talbot', 'https://julientalbot.com/en'], ['ERGONOMIA', 'https://ergonomia.re/en'], ['TALARIA', 'https://talaria.re/en'], ['PARANOIA', undefined]]
-    : [['Julien Talbot', 'https://julientalbot.com/'], ['ERGONOMIA', 'https://ergonomia.re/'], ['TALARIA', 'https://talaria.re/'], ['PARANOIA', undefined]];
-  verifier(JSON.stringify(noms.map((n) => [n.nom, n.href])) === JSON.stringify(attendu), `${p} : ligne des quatre maisons inattendue (${noms.map((n) => n.nom + (n.href ? ' → ' + n.href : '')).join(' · ')})`);
-  verifier(noms[3]?.balise === 'span', `${p} : PARANOIA doit rester sans lien dans la ligne des quatre maisons`);
-  verifier(new RegExp(`class="pied__editeur">\\s*${en ? 'A product by ' : 'Un produit d’'}<a href="https://ergonomia\\.re/${en ? 'en' : ''}">ERGONOMIA</a>\\s*</p>`).test(pied), `${p} : signature « ${en ? 'A product by' : 'Un produit d’'} ERGONOMIA » attendue seule sur la ligne basse`);
-}
-
 // ---------- 5. Navigateur (facultatif) ----------
 // Pages à faisceau de tête (gabarit de la référence qui en porte un, table FAISCEAU_TETE).
 const PAGES_FAISCEAU_TETE = Object.entries(FAISCEAU_TETE).filter(([, m]) => m).map(([p]) => '/' + p.replace(/index\.html$/, '').replace(/\/$/, ''));

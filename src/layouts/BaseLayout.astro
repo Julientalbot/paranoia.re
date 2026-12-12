@@ -29,13 +29,9 @@ interface Props {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const DEFAULT_OG_IMAGE = '/social/partage-v3.png';
-const DEFAULT_TWITTER_IMAGE = '/social/partage-v3.png';
-const OG_IMAGE_ALT = 'PARANOIA : les IA les plus puissantes, sans les noms de vos clients';
-
 const {
   title,
-  description = "PARANOIA (paranoia.re), logiciel en développement, pas un terme psychiatrique : il remplace les noms de vos clients par des pseudonymes avant qu’un texte parte vers une IA, pour que vous gardiez les IA les plus puissantes sans leur donner ces noms.",
+  description = 'PARANOIA est un logiciel en développement. Il remplace les noms repérés sur votre poste avant que vous relisiez le texte et décidiez de l’envoyer à une IA.',
   lang = 'fr',
   canonicalPath = Astro.url.pathname,
   image,
@@ -50,11 +46,15 @@ const {
 } = Astro.props;
 
 const isEnglish = lang === 'en';
+const imagePartage = isEnglish ? '/social/partage-en-v4.png' : '/social/partage-v4.png';
+const OG_IMAGE_ALT = isEnglish
+  ? 'PARANOIA: Remove your clients’ names from a text before sending it to an AI.'
+  : 'PARANOIA : Retirer les noms de vos clients d’un texte avant de l’envoyer à une IA.';
 const resolvedHeaderCtaHref = headerCtaHref ?? (isEnglish ? '/en#contact' : '/pilote#contact');
 const resolvedHeaderCtaLabel = headerCtaLabel ?? (isEnglish ? 'Write to Julien Talbot' : 'Écrire à Julien Talbot');
 const canonicalUrl = new URL(canonicalPath, 'https://paranoia.re').toString();
-const resolvedOgImage = ogImage ?? image ?? DEFAULT_OG_IMAGE;
-const resolvedTwitterImage = twitterImage ?? image ?? DEFAULT_TWITTER_IMAGE;
+const resolvedOgImage = ogImage ?? image ?? imagePartage;
+const resolvedTwitterImage = twitterImage ?? image ?? imagePartage;
 const resolvedOgImageHeight = ogImageHeight ?? 630;
 const ogImageUrl = new URL(resolvedOgImage, 'https://paranoia.re').toString();
 const twitterImageUrl = new URL(resolvedTwitterImage, 'https://paranoia.re').toString();
@@ -71,7 +71,7 @@ const languageAlternates = normalizedPath === '/' || normalizedPath === '/en'
 const breadcrumbLabels: Record<string, string> = {
   '/': 'Paranoia',
   '/en': 'Paranoia English overview',
-  '/pilote': 'Essai en cabinet',
+  '/pilote': 'Essais prévus en cabinet',
   '/rapports-incidents': 'Ce qui est envoyé',
   '/mentions-legales': 'Mentions légales',
 };
@@ -111,11 +111,17 @@ const jsonLd = {
       applicationCategory: 'SecurityApplication',
       operatingSystem: 'Windows',
       url: 'https://paranoia.re',
-      description:
-        "PARANOIA (paranoia.re), logiciel en développement, pas un terme psychiatrique : installé sur le poste, il remplace par des pseudonymes ce qui identifie une personne dans un texte avant son envoi à l’IA choisie par l’utilisateur, puis remet les vraies valeurs dans la réponse.",
+      description: isEnglish
+        ? 'PARANOIA is software in development. It replaces names on your computer. Review the text before sending it to an AI tool. Trials are planned on firms’ computers under written agreements.'
+        : 'PARANOIA est un logiciel en développement. Il remplace les noms sur votre poste. Vous relisez le texte avant de le transmettre à l’IA. Des essais sont prévus sur les postes des cabinets, sous convention écrite.',
       inLanguage: ['fr-FR', 'en-US'],
       isAccessibleForFree: false,
-      featureList: [
+      featureList: isEnglish ? [
+        'Names, addresses and numbers detected on your computer are replaced with pseudonyms',
+        'You review the text and decide whether to paste it into your AI tool',
+        'PARANOIA does not connect to your AI tool',
+        'Original names are restored when you paste the reply back into PARANOIA',
+      ] : [
         'Pseudonymes à la place des noms, adresses et numéros d’un texte, avant son envoi à une IA en ligne',
         'Vraies valeurs remises dans la réponse, sur le poste',
         'Relecture par l’utilisateur avant chaque envoi',
@@ -123,13 +129,7 @@ const jsonLd = {
       ],
       audience: {
         '@type': 'BusinessAudience',
-        audienceType: 'Cabinets qui travaillent sur les dossiers de leurs clients : avocats, experts-comptables, conseils en ressources humaines',
-      },
-      offers: {
-        '@type': 'Offer',
-        name: 'Essai en cabinet, sous convention écrite',
-        url: 'https://paranoia.re/pilote',
-        availability: 'https://schema.org/LimitedAvailability',
+        audienceType: isEnglish ? 'Law firms, accounting firms and HR consultancies' : 'Cabinets qui travaillent sur les dossiers de leurs clients : avocats, experts-comptables, conseils en ressources humaines',
       },
       creator: { '@id': 'https://julientalbot.com/#julien-talbot' },
       publisher: { '@id': 'https://paranoia.re/#org' },
@@ -241,7 +241,7 @@ const jsonLd = {
           <nav class="pied__col" aria-labelledby="pied-produit">
             <h2 id="pied-produit">{isEnglish ? 'Product' : 'Produit'}</h2>
             <a href={isEnglish ? '/en#concrete' : '/#concrete'}>{isEnglish ? 'How it works' : 'Fonctionnement'}</a>
-            <a href="/pilote">{isEnglish ? 'Trial in your firm (FR)' : 'Essai en cabinet'}</a>
+            <a href="/pilote">{isEnglish ? 'Planned trials (FR)' : 'Essais prévus en cabinet'}</a>
           </nav>
           <nav class="pied__col" aria-labelledby="pied-transparence">
             <h2 id="pied-transparence">{isEnglish ? 'Transparency' : 'Transparence'}</h2>

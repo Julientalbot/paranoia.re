@@ -1,13 +1,23 @@
 ---
-// Avant / après (remplace ChatBubbleDemo) : le prompt brut, puis la version relue,
-// marquée d'une barre cobalt (la donnée retenue). Texte posé d'emblée, sans apparition animée.
-interface Message { role: 'user' | 'assistant'; text: string; }
-interface Props { messages: Message[]; class?: string; }
-const { messages, class: className = '' } = Astro.props;
+// Exemple rédigé pour le site. Le second texte reste à relire.
+interface Props { lang: 'fr' | 'en'; }
+const en = Astro.props.lang === 'en';
+const textes = en ? [
+  'Before: Summarise the lease for Maya Hoarau, who runs the only garage in town.',
+  'After: Summarise the lease for [Client], who runs the only garage in town.',
+] : [
+  'Avant : Résume le bail de Maya Hoarau, qui tient le seul garage de la commune.',
+  'Après : Résume le bail de [Cliente], qui tient le seul garage de la commune.',
+];
 ---
-<div class:list={['avant-apres', className]} data-avant-apres>
-  {messages.map((m) => (
-    <p class:list={['avant-apres__bloc', m.role === 'assistant' && 'est-relu']} data-avant-apres-bloc>{m.text}</p>
+<p class="tuile__texte">{en
+  ? 'This fictional example is not a trial result.'
+  : 'Cet exemple porte sur un dossier fictif. Il ne s’agit pas d’un résultat d’essai.'}</p>
+<div class="avant-apres" data-avant-apres>
+  {textes.map((texte, i) => (
+    <p class:list={['avant-apres__bloc', i === 1 && 'est-relu']} data-avant-apres-bloc>{texte}</p>
   ))}
 </div>
-
+<p class="tuile__texte">{en
+  ? 'Anyone who knows the town may recognise the client. Remove the phrase “who runs the only garage in town”. If the rest of the text still identifies her, do not send it.'
+  : 'Quelqu’un qui connaît la commune peut reconnaître la cliente. Retirez « qui tient le seul garage de la commune ». Si le reste du texte suffit à l’identifier, ne l’envoyez pas.'}</p>

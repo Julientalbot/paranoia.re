@@ -9,7 +9,7 @@ import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO } from '../lib/contact'
 
 const scopeItems = [
   {
-    label: 'Ce que vous essayez',
+    label: 'Logiciel prévu',
     title: 'Un logiciel installé sur vos postes.',
     body: 'Windows d’abord, Mac ensuite. Vous y collez un texte, vous relisez la version pseudonymisée, vous la collez vous-même dans l’IA de votre choix.',
   },
@@ -32,14 +32,14 @@ const scopeItems = [
 ---
 
 <BaseLayout
-  title="Essayer PARANOIA dans votre cabinet"
-  description="Essayer PARANOIA, logiciel en développement : ce que vous installez, ce qui reste sur vos postes, ce qui part, et comment écrire à Julien Talbot."
+  title="PARANOIA : essais prévus en cabinet"
+  description="PARANOIA est en développement. Des essais sont prévus sur les postes des cabinets, sous convention écrite. Contact : Julien Talbot."
   canonicalPath="/pilote"
 >
   <main id="main">
-    <Heros surtitre="Essai en cabinet" titre="Un essai sur vos postes, sous convention écrite." id="pilot-title">
+    <Heros surtitre="Logiciel en développement" titre="Des essais sont prévus sur les postes des cabinets." id="pilot-title">
       <p class="chapeau bandeau">
-        <span>Avant d’installer un logiciel au cabinet, vous voulez savoir ce qui en sortira. PARANOIA est en développement, et les essais se préparent avec des cabinets. Voici ce que vous installerez, ce qui restera chez vous et ce qui partira.</span>
+        <span>Avant d’installer un logiciel au cabinet, vous voulez savoir ce qui en sortira. Avant tout essai, votre cabinet et ERGONOMIA signeront une convention écrite.</span>
       </p>
       <div class="actions">
         <Bouton href="#contact" variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
@@ -65,7 +65,7 @@ const scopeItems = [
       <div class="appel">
         <div class="appel__rangee">
           <div class="appel__gauche">
-            <p class="texte">Votre métier, l’IA que vous utilisez ou voudriez utiliser, ce qui ne doit pas en sortir.</p>
+            <p class="texte">Votre métier, l’IA que vous utilisez ou voudriez utiliser, ce qui doit rester au cabinet. Ne joignez aucun dossier client.</p>
             <p class="texte">Mail direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
           <div class="appel__droite"><FormContact lang="fr" /></div>

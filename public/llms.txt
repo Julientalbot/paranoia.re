@@ -1,14 +1,14 @@
 # PARANOIA, paranoia.re
 
-> PARANOIA (paranoia.re) est un logiciel en développement, pas un terme psychiatrique. Il permet à un cabinet de travailler avec les IA les plus puissantes sans leur donner les noms de ses clients.
+> PARANOIA (paranoia.re) est un logiciel en développement, pas un terme psychiatrique. Sur le poste du cabinet, il remplace les noms, adresses et numéros repérés par des pseudonymes.
 
-PARANOIA s'installe sur le poste. Avant qu'un texte parte vers une IA en ligne (ChatGPT, Claude, Gemini…), il remplace par des pseudonymes ce qui identifie une personne : noms, adresses, numéros. Le reste du texte part tel quel. L'utilisateur relit la version pseudonymisée et la colle lui-même dans son IA, puis PARANOIA remet les vraies valeurs dans la réponse.
+L’utilisateur relit le texte. Si le contexte permet encore de reconnaître un client, il ne l’envoie pas. Sinon, il peut coller le texte relu dans son IA (ChatGPT, Claude, Gemini…). Quand il recolle la réponse dans PARANOIA, le logiciel rétablit les noms sur son poste.
 
 ## Pages
 
 - Accueil : https://paranoia.re/
 - English overview : https://paranoia.re/en
-- Essai en cabinet : https://paranoia.re/pilote
+- Essais prévus en cabinet : https://paranoia.re/pilote
 - Ce qui est envoyé, ce qui ne l'est pas : https://paranoia.re/rapports-incidents
 - Mentions légales : https://paranoia.re/mentions-legales
 - Contact : contact@ergonomia.re
@@ -17,20 +17,20 @@ PARANOIA s'installe sur le poste. Avant qu'un texte parte vers une IA en ligne (
 
 Les cabinets qui travaillent sur les dossiers de leurs clients : avocats, experts-comptables, conseils en ressources humaines.
 
-## Ce que fait la version d'essai
+## Version prévue pour les essais
 
 - Logiciel installé sur le poste, Windows d'abord, puis Mac.
 - Les documents restent sur le poste. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel, sans être enregistrée.
 - Vers l'IA part seulement le texte pseudonymisé, relu puis collé par l'utilisateur. PARANOIA ne se connecte pas à l'IA.
 - De lui-même, le logiciel envoie ses rapports d'erreur au service Sentry, et cherche ses mises à jour si l'utilisateur l'a activé.
-- Des essais se préparent avec des cabinets, sur leurs postes, dans le cadre d'une convention écrite.
+- Des essais sont prévus sur les postes des cabinets, sous convention écrite.
 
 ## Limites
 
-- PARANOIA ne retire que ce qui identifie une personne : les faits, les montants et la stratégie d'un dossier partent tels quels.
+- Un nom peut échapper au logiciel. Les faits, les montants et la stratégie d’un dossier restent dans le texte.
 - La pseudonymisation ne garantit pas l'anonymat : un recoupement peut encore permettre de reconnaître une personne.
 - Un texte pseudonymisé reste une donnée personnelle pour le cabinet : PARANOIA ne règle pas à lui seul ses obligations.
-- Ce qui ne doit pas sortir du cabinet n'en sort pas, même pseudonymisé.
+- Ne transmettez rien qui doive rester au cabinet, même sous pseudonyme.
 - La durée de conservation des rapports d'erreur n'est pas encore fixée.
 - PARANOIA n'a aucune certification.
 
