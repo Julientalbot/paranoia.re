@@ -11,22 +11,22 @@ const scopeItems = [
   {
     label: 'Logiciel prévu',
     title: 'Un logiciel installé sur vos postes.',
-    body: 'Windows d’abord, Mac ensuite. Vous y collez un texte, vous relisez la version pseudonymisée, vous la collez vous-même dans l’IA de votre choix.',
+    body: 'Windows d’abord, Mac ensuite. Vous pourrez relire et corriger le texte avant de décider si vous pouvez le coller dans votre IA.',
   },
   {
-    label: 'Ce qui reste chez vous',
-    title: 'Vos documents, et la table des noms.',
-    body: 'La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel. Elle n’est pas enregistrée et disparaît quand vous le fermez.',
+    label: 'Sur votre poste',
+    title: 'Le remplacement des noms.',
+    body: 'PARANOIA remplacera les noms qu’il repère. Un montant ou une adresse peut suffire à reconnaître un client. Vérifiez le texte, y compris les annexes.',
   },
   {
-    label: 'Ce qui part',
-    title: 'Le texte relu, et les rapports d’erreur.',
-    body: 'Vers l’IA : le texte pseudonymisé, que vous avez relu. Automatiquement : les rapports d’erreur du logiciel, envoyés au service Sentry, et la recherche de mises à jour si vous l’activez.',
+    label: 'Avant un essai',
+    title: 'Les rapports d’erreur.',
+    body: 'Un rapport pourrait partir automatiquement vers Sentry. Son contenu et sa durée de conservation restent à vérifier avant de traiter des dossiers clients.',
   },
   {
     label: 'Délai',
-    title: 'Premier échange sous 48 h ouvrées.',
-    body: 'Rien à préparer : trois lignes suffisent. L’essai est ensuite encadré par une convention écrite entre votre cabinet et ERGONOMIA.',
+    title: 'Réponse sous 48 h ouvrées.',
+    body: 'Votre message ne donne pas accès au logiciel. Si un essai est envisagé, votre cabinet et ERGONOMIA signeront d’abord une convention écrite.',
   },
 ];
 ---
@@ -43,7 +43,7 @@ const scopeItems = [
       </p>
       <div class="actions">
         <Bouton href="#contact" variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
-        <Bouton href="/rapports-incidents" event="transparency_click">Ce qui est envoyé, ce qui ne l’est pas</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">Envoi et rapports d’erreur</Bouton>
       </div>
     </Heros>
 
@@ -65,13 +65,13 @@ const scopeItems = [
       <div class="appel">
         <div class="appel__rangee">
           <div class="appel__gauche">
-            <p class="texte">Votre métier, l’IA que vous utilisez ou voudriez utiliser, ce qui doit rester au cabinet. Ne joignez aucun dossier client.</p>
+            <p class="texte">Indiquez l’IA envisagée, le type de document et votre métier. Ne joignez aucun dossier client.</p>
             <p class="texte">Mail direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>
           <div class="appel__droite"><FormContact lang="fr" /></div>
         </div>
         <hr class="filet" />
-        <RangeeAppel surtitre="Transparence" titre="Ce qui est envoyé, ce qui ne l’est pas." texte="Ce qui reste sur votre poste, ce qui part vers l’IA, ce que le logiciel envoie de lui-même et combien de temps c’est gardé." items={['votre poste', 'l’IA', 'rapports d’erreur']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
+        <RangeeAppel surtitre="Transparence" titre="Envoi et rapports d’erreur." texte="Quel texte reçoit l’IA ? Que faut-il vérifier sur les rapports d’erreur avant un essai ?" items={['votre poste', 'l’IA', 'rapports d’erreur']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
       </div>
     </section>
   </main>

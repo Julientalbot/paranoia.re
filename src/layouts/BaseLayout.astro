@@ -112,8 +112,8 @@ const jsonLd = {
       operatingSystem: 'Windows',
       url: 'https://paranoia.re',
       description: isEnglish
-        ? 'PARANOIA is software in development. It replaces names on your computer. Review the text before sending it to an AI tool. Trials are planned on firms’ computers under written agreements.'
-        : 'PARANOIA est un logiciel en développement. Il remplace les noms sur votre poste. Vous relisez le texte avant de le transmettre à l’IA. Des essais sont prévus sur les postes des cabinets, sous convention écrite.',
+        ? 'PARANOIA is software in development. It replaces the names it finds on your computer. Review the text before sending it to an AI tool. Trials are planned on firms’ computers under written agreements.'
+        : 'PARANOIA est un logiciel en développement. Il remplace sur votre poste les noms qu’il repère. Vous relisez le texte avant de le transmettre à l’IA. Des essais sont prévus sur les postes des cabinets, sous convention écrite.',
       inLanguage: ['fr-FR', 'en-US'],
       isAccessibleForFree: false,
       featureList: isEnglish ? [
@@ -122,7 +122,7 @@ const jsonLd = {
         'PARANOIA does not connect to your AI tool',
         'Original names are restored when you paste the reply back into PARANOIA',
       ] : [
-        'Pseudonymes à la place des noms, adresses et numéros d’un texte, avant son envoi à une IA en ligne',
+        'Pseudonymes à la place des noms, adresses et numéros repérés dans un texte, avant son envoi à une IA en ligne',
         'Vraies valeurs remises dans la réponse, sur le poste',
         'Relecture par l’utilisateur avant chaque envoi',
         'Sans changer d’IA : l’utilisateur colle lui-même le texte relu, PARANOIA ne se connecte pas à l’IA',
@@ -158,7 +158,7 @@ const jsonLd = {
       '@id': 'https://julientalbot.com/#julien-talbot',
       name: 'Julien Talbot',
       url: 'https://julientalbot.com/',
-      jobTitle: "Ergonome de l'activité",
+      jobTitle: isEnglish ? 'AI consultant for small business owners in Réunion' : 'Consultant IA à La Réunion pour les dirigeants de TPE et PME',
     },
     ...(breadcrumbItems.length ? [{
       '@type': 'BreadcrumbList',
@@ -224,7 +224,7 @@ const jsonLd = {
         <div class="pied__haut">
           <div class="pied__marque">
             <p class="marque"><Logo class="marque__logo" /><span class="nom-offre">Paranoia</span></p>
-            <p class="pied__phrase">{isEnglish ? 'Software in development that replaces your clients’ names before a text goes to an online AI.' : 'Logiciel en développement qui remplace les noms de vos clients avant qu’un texte parte vers une IA en ligne.'}</p>
+            <p class="pied__phrase">{isEnglish ? 'Software in development that replaces the names it detects before a text goes to an online AI.' : 'Logiciel en développement qui remplace les noms qu’il repère avant qu’un texte parte vers une IA en ligne.'}</p>
             {/* Ligne commune aux quatre sites (hub-2/CADRE.md § 6) : mêmes noms, même ordre, le site où l'on est sans lien.
                 Racines seulement ; même forme que les colonnes du pied (titre à l'encre, liens à 60 %). */}
             <nav class="pied__maisons" aria-labelledby="pied-maisons">
@@ -272,4 +272,3 @@ const jsonLd = {
     </script>
   </body>
 </html>
-

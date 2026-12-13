@@ -33,9 +33,12 @@ déclare dans `scripts/structure/pages.mjs`, avec le bloc de la référence qu'i
 
 ## Contact
 
-Canal primaire : formulaire sur `/pilote#contact` (et `/en#contact`) → `POST /api/contact` → Resend.
+Canal primaire : formulaire sur `/#contact`, `/pilote#contact` et `/en#contact` → `POST /api/contact` → Resend.
 
 Secours : `mailto:contact@ergonomia.re` (les webviews X/LinkedIn bloquent souvent le mailto).
+
+Les libellés de la page et du mail proviennent de `src/lib/contact-labels.js`.
+`form_attempt_pilote` compte les tentatives après validation, `form_submit_pilote` les réponses HTTP positives avec `ok: true` (acceptation par l’API, pas preuve de livraison). Ces événements ne contiennent aucun champ du formulaire. Ils sont désactivés avec `?test=1`.
 
 Trois lignes : l'IA utilisée, les documents concernés, le métier (champs `champ1` à `champ3`, inchangés).
 

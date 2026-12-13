@@ -22,8 +22,8 @@ export const PAGES = {
     gabarit: 'enterprise',
     blocs: [
       { section: 'tete', ref: 'tete' },
-      { section: 'pour-qui', ref: 'business', note: 'pour qui, à quoi sert le produit (« Grok for business »)' },
       { section: 'concrete', ref: null, raison: 'un exemple de fonctionnement : la référence n’en montre pas ; le lecteur veut voir ce qui part avant de croire (CADRE § 8, honnêteté)' },
+      { section: 'pour-qui', ref: 'business', note: 'pour qui, à quoi sert le produit (« Grok for business »)' },
       { section: 'limites', ref: 'security', note: 'ce que PARANOIA ne fait pas, à la place de la section confiance et sécurité de la référence' },
       { section: 'etat', ref: 'deployment', note: 'comment il s’installe (logiciel sur le poste) et où il en est' },
       { section: 'cta', ref: 'plans', note: 'comment commencer : contact' },
@@ -41,15 +41,15 @@ export const PAGES = {
     gabarit: 'enterprise',
     blocs: [
       { section: 'tete', ref: 'tete' },
-      { section: 'cinq-lignes', ref: 'business', note: 'pour les cabinets, fonctionnement et état du logiciel' },
-      { section: 'exemple', ref: 'security', note: 'dossier fictif et limites, comme sur l’accueil français' },
+      { section: 'exemple', ref: 'business', note: 'usage au cabinet : exemple du bail et limites' },
+      { section: 'cinq-lignes', ref: 'deployment', note: 'installation, fonctionnement et essais prévus' },
       { section: 'contact', ref: 'plans' },
       { section: 'renvoi-fr', ref: null, raison: 'renvoi aux pages françaises (pas de miroir anglais de /pilote ni de /rapports-incidents)' },
     ],
     omis: {
       customers: 'aucun client (comme l’accueil français)',
       quotes: 'rien à citer (comme l’accueil français)',
-      deployment: 'forme courte : l’installation et l’état sont dans les cinq lignes pour les cabinets',
+      security: 'les limites sont présentées avec le bail, avant le détail de la mise en service',
     },
     tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'chapeau', 'actions:2', 'coches'],
     ecartsTete: { filet: SECOND_FILET, coches: 'trois coches « in brief », comme l’accueil français' },

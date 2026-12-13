@@ -23,8 +23,8 @@ const NOUVEAU = '<section data-section="nouveau" class="section conteneur"><h2>N
 
 const MUTATIONS = [
   // Structure : blocs
-  { nom: 'bloc ajouté et nommé, non déclaré (accueil)', controle: 'structure', fichiers: { 'dist/index.html': remplacer('<section id="cta"', NOUVEAU + '<section id="cta"') }, attendu: /blocs 7 .*ajouté, retiré ou déplacé/ },
-  { nom: 'bloc ajouté sans data-section (accueil)', controle: 'structure', fichiers: { 'dist/index.html': remplacer('<section id="cta"', '<section class="section conteneur"><h2>x</h2></section><section id="cta"') }, attendu: /sans data-section/ },
+  { nom: 'bloc ajouté et nommé, non déclaré (accueil)', controle: 'structure', fichiers: { 'dist/index.html': remplacer('<section id="contact"', NOUVEAU + '<section id="contact"') }, attendu: /blocs 7 .*ajouté, retiré ou déplacé/ },
+  { nom: 'bloc ajouté sans data-section (accueil)', controle: 'structure', fichiers: { 'dist/index.html': remplacer('<section id="contact"', '<section class="section conteneur"><h2>x</h2></section><section id="contact"') }, attendu: /sans data-section/ },
   { nom: 'bloc retiré (accueil, « limites »)', controle: 'structure', fichiers: { 'dist/index.html': sans(section('limites')) }, attendu: /blocs 5 .*ajouté, retiré ou déplacé/ },
   { nom: 'blocs déplacés (accueil, « limites » ↔ « etat »)', controle: 'structure', fichiers: { 'dist/index.html': echanger('limites', 'etat') }, attendu: /etat · limites.*ajouté, retiré ou déplacé/ },
   { nom: 'déplacement déclaré dans la table aussi (accueil) : ordre de /enterprise', controle: 'structure', fichiers: { 'dist/index.html': echanger('limites', 'etat'), 'scripts/structure/pages.mjs': (t) => { const a = t.match(/ {6}\{ section: 'limites'[^\n]*\n/)[0], b = t.match(/ {6}\{ section: 'etat'[^\n]*\n/)[0]; return t.replace(a + b, b + a); } }, attendu: /ne suivent pas l'ordre de \/enterprise/ },

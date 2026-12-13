@@ -1,6 +1,8 @@
 ---
 import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
+import { labels } from '../lib/contact-labels.js';
+
 interface Props {
   lang?: 'en' | 'fr';
 }
@@ -11,7 +13,6 @@ const pagePath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const copy = isFr
   ? {
-      email: 'Votre adresse mail',
       submit: 'Envoyer',
       sending: 'Envoi…',
       success: 'Votre message a été envoyé à Julien Talbot.',
@@ -19,7 +20,6 @@ const copy = isFr
       fallback: 'ou par mail :',
     }
   : {
-      email: 'Your email',
       submit: 'Send',
       sending: 'Sending…',
       success: 'Your message was sent to Julien Talbot.',
@@ -27,24 +27,7 @@ const copy = isFr
       fallback: 'or by email:',
     };
 
-const fields = isFr
-  ? {
-      champ1: { label: 'L’IA que vous utilisez ou voudriez utiliser (ChatGPT, Claude, Gemini…)', type: 'text' as const },
-      champ2: {
-        label: 'Les documents concernés (contrats, paie, dossiers RH…)',
-        type: 'textarea' as const,
-      },
-      champ3: { label: 'Votre métier (avocat, expert-comptable, cabinet RH…)', type: 'text' as const },
-    }
-  : {
-      champ1: { label: 'The AI you use or would like to use (ChatGPT, Claude, Gemini…)', type: 'text' as const },
-      champ2: {
-        label: 'The documents involved (contracts, payroll, HR files…)',
-        type: 'textarea' as const,
-      },
-      champ3: { label: 'Your profession (lawyer, accountant, HR firm…)', type: 'text' as const },
-    };
-
+const fields = labels[lang];
 const formId = `form-contact-pilote-${lang}`;
 ---
 
@@ -70,9 +53,9 @@ const formId = `form-contact-pilote-${lang}`;
         return (
           <div class="champ">
             <label class="champ__libelle" for={fieldId}>
-              {field.label}
+              {field}
             </label>
-            {field.type === 'textarea' ? (
+            {key === 'champ2' ? (
               <textarea
                 id={fieldId}
                 name={key}
@@ -99,7 +82,7 @@ const formId = `form-contact-pilote-${lang}`;
     }
 
     <div class="champ">
-      <label class="champ__libelle" for={`${formId}-email`}>{copy.email}</label>
+      <label class="champ__libelle" for={`${formId}-email`}>{fields.email}</label>
       <input
         id={`${formId}-email`}
         name="email"
@@ -128,7 +111,6 @@ const formId = `form-contact-pilote-${lang}`;
     <button
       type="submit"
       class="bouton bouton--plein"
-      data-event="form_submit_pilote"
       data-label-default={copy.submit}
       data-label-sending={copy.sending}
       disabled
@@ -137,7 +119,7 @@ const formId = `form-contact-pilote-${lang}`;
     </button>
   </div>
 
-  <div class="formulaire__etat xo-form-contact__status" role="status" aria-live="polite" hidden></div>
+  <div class="formulaire__etat xo-form-contact__status" tabindex="-1" role="status" aria-live="polite" hidden></div>
 </form>
 <noscript>
   <p>
@@ -149,6 +131,13 @@ const formId = `form-contact-pilote-${lang}`;
 
 
 <script>
+  import { track } from '@vercel/analytics';
+
+  function measure(name: 'form_attempt_pilote' | 'form_submit_pilote') {
+    if (new URLSearchParams(location.search).get('test') === '1') return;
+    try { track(name); } catch { /* La mesure ne doit pas bloquer le formulaire. */ }
+  }
+
   function initFormContact(form: HTMLFormElement) {
     if (form.dataset.bound === '1') return;
     form.dataset.bound = '1';
@@ -189,7 +178,7 @@ const formId = `form-contact-pilote-${lang}`;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (submit.disabled) return;
+      if (submit.getAttribute('aria-disabled') === 'true') return;
 
       const emailInput = form.elements.namedItem('email') as HTMLInputElement | null;
       const websiteInput = form.elements.namedItem('website') as HTMLInputElement | null;
@@ -211,12 +200,18 @@ const formId = `form-contact-pilote-${lang}`;
         website: websiteInput?.value ?? '',
       };
 
-      if (!payload.email || !payload.fields.champ1 || !payload.fields.champ2 || !payload.fields.champ3) {
-        showError(requiredMsg);
+      const inputs = [champ1, champ2, champ3, emailInput];
+      inputs.forEach(input => input.removeAttribute('aria-invalid'));
+      const invalid = inputs.find(input => !input.value.trim() || !input.validity.valid);
+      if (invalid) {
+        showError(invalid.validationMessage || requiredMsg);
+        invalid.setAttribute('aria-invalid', 'true');
+        invalid.focus();
         return;
       }
 
-      submit.disabled = true;
+      if (!payload.website) measure('form_attempt_pilote');
+      submit.setAttribute('aria-disabled', 'true');
       submit.textContent = labelSending;
       status.hidden = true;
 
@@ -228,9 +223,11 @@ const formId = `form-contact-pilote-${lang}`;
         });
         const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
 
-        if (res.ok && data.ok) {
+        if (res.ok && data.ok === true) {
+          if (!payload.website) measure('form_submit_pilote');
           form.classList.add('is-success');
           showSuccess(successMsg);
+          status.focus();
           return;
         }
 
@@ -239,7 +236,8 @@ const formId = `form-contact-pilote-${lang}`;
         showError(errorMsg, true);
       } finally {
         if (!form.classList.contains('is-success')) {
-          submit.disabled = false;
+          submit.removeAttribute('aria-disabled');
+          status.focus();
           submit.textContent = labelDefault;
         }
       }

@@ -8,7 +8,7 @@ import AvantApres from '../components/v4/AvantApres.astro';
 import Bouton from '../components/v4/Bouton.astro';
 import Coches from '../components/v4/Coches.astro';
 import RangeeAppel from '../components/v4/RangeeAppel.astro';
-import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_HREF, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
+import { PARANOIA_CONTACT_EMAIL, PARANOIA_CONTACT_MAILTO } from '../lib/contact';
 
 // Exemples fictifs, déjà publiés sur l'ancienne page /cas-usages (figure n° 1 de charte-v4-figures-propositions,
 // adaptée : en-têtes du nouveau discours, « [ID] » devenu « [Identifiant] » comme dans l'exemple du contrat,
@@ -54,7 +54,7 @@ const productFaq = {
       name: 'Mes documents quittent-ils mon poste ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Vos documents restent sur votre poste. Si vous collez le texte relu dans votre IA, elle reçoit ce texte. La table des correspondances reste dans la mémoire du logiciel.',
+        text: 'L’IA reçoit le texte que vous y collez. Avant un essai, vérifiez également le contenu des rapports d’erreur et leur durée de conservation.',
       },
     },
     {
@@ -70,7 +70,7 @@ const productFaq = {
       name: 'PARANOIA est-il disponible ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'PARANOIA est en développement. Des essais sont prévus sur les postes des cabinets, sous convention écrite.',
+        text: 'PARANOIA est en développement. Des essais sont prévus sur les postes des cabinets. Chaque cabinet signera une convention écrite avec ERGONOMIA avant tout essai.',
       },
     },
   ],
@@ -79,46 +79,31 @@ const productFaq = {
 
 <BaseLayout
   title="PARANOIA : retirer les noms de vos clients avant l’envoi à une IA"
-  description="PARANOIA, logiciel en développement, remplace les noms sur votre poste. Vous relisez le texte avant de le transmettre à l’IA. Le contexte peut révéler l’identité du client."
+  description="PARANOIA, logiciel en développement, remplace sur votre poste les noms qu’il repère. Vous relisez le texte avant de le transmettre à l’IA. Le contexte peut révéler l’identité du client."
+  headerCtaHref="#contact"
   structuredData={productFaq}
 >
   <main id="main">
     <Heros surtitre="Logiciel en développement" titre="Retirer les noms de vos clients d’un texte avant de l’envoyer à une IA." id="home-title" faisceau="rangees">
       <p class="chapeau bandeau">
-        <span>Vous voulez faire résumer un contrat sans citer votre client. Sur votre poste, PARANOIA remplace les noms qu’il repère par des pseudonymes. Relisez le texte avant de l’envoyer à l’IA : un détail peut suffire à reconnaître le client.</span>
+        <span>PARANOIA remplace sur votre poste les noms qu’il repère. Dans un bail, « le seul garage de la commune » peut encore désigner votre cliente. Relisez le texte avant tout envoi.</span>
       </p>
       <div class="actions">
-        <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
-        <Bouton href="/rapports-incidents" event="transparency_click">Ce qui est envoyé, ce qui ne l’est pas</Bouton>
+        <Bouton href="#contact" variante="plein" event="primary_cta_click">Écrire à Julien Talbot</Bouton>
+        <Bouton href="/rapports-incidents" event="transparency_click">Envoi et rapports d’erreur</Bouton>
       </div>
       <Coches ligne label="PARANOIA en bref" items={['Sans changer d’IA.', 'Vous relisez avant chaque envoi.', 'PARANOIA rétablit les noms dans la réponse.']} />
     </Heros>
 
-    <section id="pour-qui" data-section="pour-qui" class="section conteneur" aria-labelledby="pour-qui-title">
-      <TeteSection surtitre="Pour qui" titre="Pour les cabinets d’avocats, d’expertise comptable et de conseil RH." id="pour-qui-title" picto="oeil" />
-      <div class="tuiles tuiles--2">
-        <Tuile nom="Pour votre cabinet" titreId="tuile-cabinet">
-          <p class="tuile__texte">
-            Sur un bail, le nom du client figure parfois à plusieurs endroits. PARANOIA vous aide à le remplacer. À vous de vérifier les noms qui auraient pu lui échapper, jusque dans les annexes.
-          </p>
-        </Tuile>
-        <Tuile nom="Pour vos clients" titreId="tuile-clients" href="/rapports-incidents" cta="Ce qui est envoyé" event="transparency_click">
-          <p class="tuile__texte">
-            Si un client vous demande ce que l’IA a reçu, vous pouvez lui montrer le texte que vous avez relu puis collé dans l’outil. La table qui relie les noms aux pseudonymes reste sur votre poste.
-          </p>
-        </Tuile>
-      </div>
-    </section>
-
     <section id="concrete" data-section="concrete" class="section conteneur" aria-labelledby="concrete-title">
-      <TeteSection surtitre="Fonctionnement" titre="Un bail à résumer." id="concrete-title" picto="trace" />
+      <TeteSection surtitre="Fonctionnement" titre="Un bail fictif à résumer." id="concrete-title" picto="trace" />
       <div class="tuiles tuiles--2">
+        <Tuile nom="Avant / après" titreId="tuile-avant-apres">
+          <AvantApres lang="fr" />
+        </Tuile>
         <Tuile nom="Ce que vous faites" titreId="tuile-etapes">
           <p class="tuile__texte">PARANOIA ne se connecte pas à votre IA. Vous pouvez garder ChatGPT, Claude, Gemini ou l’outil de votre choix.</p>
           <Coches label="Les trois gestes" items={etapes} />
-        </Tuile>
-        <Tuile nom="Avant / après" titreId="tuile-avant-apres">
-          <AvantApres lang="fr" />
         </Tuile>
       </div>
       <p class="texte intro-section">Deux autres exemples fictifs :</p>
@@ -140,6 +125,22 @@ const productFaq = {
       </div>
     </section>
 
+    <section id="pour-qui" data-section="pour-qui" class="section conteneur" aria-labelledby="pour-qui-title">
+      <TeteSection surtitre="Pour qui" titre="Pour les cabinets d’avocats, d’expertise comptable et de conseil RH." id="pour-qui-title" picto="oeil" />
+      <div class="tuiles tuiles--2">
+        <Tuile nom="Pour votre cabinet" titreId="tuile-cabinet">
+          <p class="tuile__texte">
+            Sur un bail, le nom du client figure parfois à plusieurs endroits. PARANOIA vous aide à le remplacer. À vous de vérifier les noms qui auraient pu lui échapper, jusque dans les annexes.
+          </p>
+        </Tuile>
+        <Tuile nom="Pour vos clients" titreId="tuile-clients" href="/rapports-incidents" cta="Ce qui est envoyé" event="transparency_click">
+          <p class="tuile__texte">
+            Si un client vous demande ce que l’IA a reçu, vous pouvez lui montrer le texte que vous avez relu puis collé dans l’outil. Vérifiez aussi ce que pourraient contenir les rapports d’erreur.
+          </p>
+        </Tuile>
+      </div>
+    </section>
+
     <section id="limites" data-section="limites" class="section conteneur" aria-labelledby="limites-title">
       <TeteSection surtitre="Limites" titre="Ce que PARANOIA ne fait pas." id="limites-title" picto="bouclier" />
       <Coches label="Limites de PARANOIA" items={limites} />
@@ -148,22 +149,22 @@ const productFaq = {
     <section id="etat" data-section="etat" class="section conteneur" aria-labelledby="etat-title">
       <TeteSection surtitre="Où en est PARANOIA" titre="PARANOIA est en développement." id="etat-title" picto="liste" />
       <p class="texte intro-section">
-        Des essais sont prévus sur les postes des cabinets, sous convention écrite. Windows d’abord, puis Mac.
+        Des essais sont prévus sur les postes des cabinets. Chaque cabinet signera une convention écrite avec ERGONOMIA avant tout essai. Windows d’abord, puis Mac.
         PARANOIA est développé par ERGONOMIA, la société de Julien Talbot, à La Réunion.
       </p>
       <div class="appel">
-        <RangeeAppel surtitre="Transparence" titre="Ce qui est envoyé, ce qui ne l’est pas." texte="Ce qui reste sur votre poste, ce qui part vers l’IA, ce que le logiciel envoie de lui-même et combien de temps c’est gardé." items={['votre poste', 'l’IA', 'rapports d’erreur']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
+        <RangeeAppel surtitre="Transparence" titre="Envoi et rapports d’erreur." texte="Quel texte reçoit l’IA ? Que faut-il vérifier sur les rapports d’erreur avant un essai ?" items={['votre poste', 'l’IA', 'rapports d’erreur']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
       </div>
     </section>
 
-    <section id="cta" data-section="cta" class="section conteneur" aria-labelledby="start-title">
+    <section id="contact" data-section="cta" class="section conteneur" aria-labelledby="start-title">
       <TeteSection surtitre="Contact" titre="Parler de votre cas avec Julien Talbot." id="start-title" picto="courrier" />
       <div class="appel">
-        <div class="appel__rangee">
+        <div id="cta" class="appel__rangee">
           <div class="appel__gauche">
             <p class="texte">
-              Trois lignes suffisent : votre métier, l’IA que vous utilisez ou voudriez utiliser, ce qui doit rester au cabinet. Ne joignez aucun dossier client.
-              Le premier échange sert à voir si PARANOIA répond à votre cas.
+              Indiquez l’IA envisagée, le type de document et votre métier. Ne joignez aucun dossier client.
+              Ce premier échange ne donne pas accès au logiciel.
             </p>
             <p class="texte">Mail direct : <a href={PARANOIA_CONTACT_MAILTO}>{PARANOIA_CONTACT_EMAIL}</a>.</p>
           </div>

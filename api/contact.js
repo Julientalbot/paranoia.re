@@ -18,13 +18,7 @@ const MAX_EMAIL = 254;
 const MAX_FIELD = 2000;
 const MAX_PAGE = 200;
 
-const FIELD_LABELS = {
-  pilote: {
-    champ1: 'Assistant / flux',
-    champ2: 'Ce qui risque de partir dans le prompt',
-    champ3: 'Contrainte (politique, client, secteur)',
-  },
-};
+import { labels as contactLabels } from '../src/lib/contact-labels.js';
 
 function json(res, status, body) {
   res.statusCode = status;
@@ -95,19 +89,20 @@ export default async function handler(req, res) {
     return json(res, 502, { ok: false, error: 'mail_not_configured' });
   }
 
-  const labels = FIELD_LABELS[variant];
+  const labels = page === '/en' ? contactLabels.en : contactLabels.fr;
   const text = [
     `Variant: ${variant}`,
     `Page: ${page}`,
-    `Email: ${email}`,
+    labels.email,
+    email,
     '',
-    `${labels.champ1}:`,
+    labels.champ1,
     champ1,
     '',
-    `${labels.champ2}:`,
+    labels.champ2,
     champ2,
     '',
-    `${labels.champ3}:`,
+    labels.champ3,
     champ3,
   ].join('\n');
 
@@ -115,7 +110,7 @@ export default async function handler(req, res) {
     from: 'Paranoia — site <site@send.paranoia.re>',
     to: ['contact@paranoia.re', 'julien.talbot@ergonomia.re'],
     reply_to: email,
-    subject: `[Paranoia] ${variant} — ${page}`,
+    subject: page === '/en' ? '[PARANOIA] Trial enquiry' : '[PARANOIA] Question sur les essais prévus',
     text,
   };
 

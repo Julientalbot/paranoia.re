@@ -9,7 +9,7 @@ L’utilisateur relit le texte. Si le contexte permet encore de reconnaître un 
 - Accueil : https://paranoia.re/
 - English overview : https://paranoia.re/en
 - Essais prévus en cabinet : https://paranoia.re/pilote
-- Ce qui est envoyé, ce qui ne l'est pas : https://paranoia.re/rapports-incidents
+- Envoi et rapports d’erreur : https://paranoia.re/rapports-incidents
 - Mentions légales : https://paranoia.re/mentions-legales
 - Contact : contact@ergonomia.re
 
@@ -20,9 +20,9 @@ Les cabinets qui travaillent sur les dossiers de leurs clients : avocats, expert
 ## Version prévue pour les essais
 
 - Logiciel installé sur le poste, Windows d'abord, puis Mac.
-- Les documents restent sur le poste. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel, sans être enregistrée.
+- Avant tout essai, vérifier les traces éventuelles du texte et de la table des noms sur le poste et dans les rapports d’erreur.
 - Vers l'IA part seulement le texte pseudonymisé, relu puis collé par l'utilisateur. PARANOIA ne se connecte pas à l'IA.
-- De lui-même, le logiciel envoie ses rapports d'erreur au service Sentry, et cherche ses mises à jour si l'utilisateur l'a activé.
+- Un rapport d’erreur pourrait partir automatiquement vers Sentry. Les mises à jour seront facultatives.
 - Des essais sont prévus sur les postes des cabinets, sous convention écrite.
 
 ## Limites
@@ -31,7 +31,7 @@ Les cabinets qui travaillent sur les dossiers de leurs clients : avocats, expert
 - La pseudonymisation ne garantit pas l'anonymat : un recoupement peut encore permettre de reconnaître une personne.
 - Un texte pseudonymisé reste une donnée personnelle pour le cabinet : PARANOIA ne règle pas à lui seul ses obligations.
 - Ne transmettez rien qui doive rester au cabinet, même sous pseudonyme.
-- La durée de conservation des rapports d'erreur n'est pas encore fixée.
+- Le contenu et la durée de conservation des rapports d’erreur restent à vérifier.
 - PARANOIA n'a aucune certification.
 
 ## Qui le développe

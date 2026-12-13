@@ -7,6 +7,8 @@
  * respecté par le CSS et par le moteur du faisceau (canevas figés).
  */
 
+import { track } from '@vercel/analytics';
+
 const CLE_THEME = 'ecosystem-theme';
 const FOND = { light: '#f4f5f6', dark: '#000000' } as const;
 const root = document.documentElement;
@@ -55,11 +57,8 @@ document.addEventListener('click', (event) => {
     return;
   }
   const suivi = cible?.closest<HTMLElement>('[data-event]');
-  if (suivi) {
-    const va = (window as unknown as { va?: (...a: unknown[]) => void }).va;
-    if (typeof va === 'function') va('event', suivi.dataset.event, {
-      href: suivi.getAttribute('href') || undefined,
-      label: suivi.textContent?.trim() || undefined,
-    });
+    const name = suivi?.dataset.event;
+  if (name && new URLSearchParams(location.search).get('test') !== '1') {
+    track(name);
   }
 });

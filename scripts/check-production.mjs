@@ -53,7 +53,7 @@ const runCheck = async (name, fn) => {
 const pageChecks = [
   {
     path: '/',
-    mustInclude: ['mailto:contact@ergonomia.re', 'Retirer les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+    mustInclude: ['mailto:contact@ergonomia.re', 'Retirer les noms de vos clients', 'id="concrete"', 'xo-form-contact', 'href="#contact"', 'id="contact"'],
   },
   {
     path: '/en',
@@ -88,7 +88,7 @@ for (const page of pageChecks) {
       if (!ok) fail(`GET ${page.path}`, message);
     });
     const footer = response.body.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
-    for (const link of ['mailto:contact@ergonomia.re', 'tel:+262693655544', 'https://ergonomia.re/', 'https://talaria.re/', page.path === '/en' ? '/en#contact' : '/pilote#contact']) {
+    for (const link of ['mailto:contact@ergonomia.re', 'tel:+262693655544', 'https://ergonomia.re/', 'https://talaria.re/', page.path === '/en' ? '/en#contact' : page.path === '/' ? 'href="#contact"' : '/pilote#contact']) {
       if (!footer.includes(link)) fail(`GET ${page.path}`, `missing footer link: ${link}`);
     }
     for (const snippet of page.mustInclude || []) {

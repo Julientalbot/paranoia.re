@@ -12,7 +12,7 @@ const rangees = [
   {
     label: 'Sur votre poste',
     title: 'Vos documents et la table des noms.',
-    body: 'Vos documents restent sur votre poste : vous copiez vous-même dans PARANOIA le texte à traiter. La table qui relie chaque pseudonyme à la vraie valeur reste dans la mémoire du logiciel. Elle n’est jamais enregistrée sur le disque et disparaît quand vous le fermez.',
+    body: 'Vous copiez un extrait du document dans PARANOIA. Le logiciel utilisera une table pour rétablir les noms dans la réponse. Avant tout essai, il faudra vérifier si des traces subsistent après la fermeture du logiciel.',
   },
   {
     label: 'Vers l’IA',
@@ -21,33 +21,33 @@ const rangees = [
   },
   {
     label: 'Vers ERGONOMIA',
-    title: 'Les rapports d’erreur, automatiquement.',
-    body: 'Quand le logiciel rencontre une erreur, il envoie un rapport au service Sentry, qu’utilise ERGONOMIA : un instantané de l’état du logiciel au moment de l’incident et, si vous le souhaitez, votre commentaire. Rien d’autre ne part de lui-même : ni document, ni table des noms, ni mesure d’usage.',
+    title: 'Les rapports d’erreur.',
+    body: 'En cas d’erreur, le logiciel pourrait envoyer automatiquement un rapport à Sentry. Nous ne savons pas encore si un extrait du dossier ou de la table des noms pourrait y figurer.',
   },
   {
     label: 'Mises à jour',
     title: 'Seulement si vous les activez.',
-    body: 'Si vous activez la mise à jour automatique, le logiciel se connecte à paranoia.re pour récupérer ses nouvelles versions.',
+    body: 'Si vous activez cette option, le logiciel cherchera les nouvelles versions sur paranoia.re.',
   },
   {
     label: 'Pendant un essai',
     title: 'Ce que vous choisissez d’envoyer.',
-    body: 'Pour signaler une erreur de pseudonymisation, un menu de revue prépare une archive pseudonymisée, que vous relisez avant de l’envoyer par mail. Ce que l’essai permet à ERGONOMIA de voir ou de recevoir est écrit dans la convention signée avec votre cabinet.',
+    body: 'Pour signaler une erreur, vous pourrez relire une archive avant de décider de l’envoyer par mail. Vérifiez que le contexte ne révèle aucun client. La convention précisera ce que votre cabinet pourra transmettre.',
   },
   {
     label: 'Conservation',
-    title: 'Pas encore fixée pour les rapports d’erreur.',
-    body: 'Combien de temps Sentry garde un rapport d’erreur n’est pas encore fixé. Pendant un essai, la convention prévoit qu’ERGONOMIA efface tout ce qu’elle a reçu au plus tard quinze jours après la fin de l’essai, et vous le confirme par écrit.',
+    title: 'Durée à vérifier auprès de Sentry.',
+    body: 'La durée de conservation des rapports chez Sentry reste à vérifier. Pour les éléments transmis au cours de l’essai, consultez les modalités d’effacement prévues par votre convention.',
   },
 ];
 
 // Figure n° 6 (charte-v4-figures-propositions c763f62), adaptée : résumé des flux de la version d'essai,
 // cellules tirées des rangées ci-dessus ; « — » où rien ne s'applique.
 const flux = [
-  { nom: 'Vers l’IA', envoye: 'Le texte pseudonymisé, relu par vous', pas: 'Vos documents et la table des noms', conservation: 'Selon votre contrat avec le fournisseur de l’IA' },
-  { nom: 'Vers ERGONOMIA, automatiquement', envoye: 'Les rapports d’erreur, par le service Sentry', pas: 'Ni document, ni table des noms, ni mesure d’usage', conservation: 'Pas encore fixée' },
-  { nom: 'Mises à jour', envoye: 'Seulement si vous les activez', pas: '—', conservation: '—' },
-  { nom: 'Pendant un essai, par mail', envoye: 'L’archive du menu de revue, relue par vous', pas: '—', conservation: 'Effacée au plus tard quinze jours après la fin de l’essai' },
+  { nom: 'Vers l’IA', envoye: 'Le texte que vous collez', verification: 'Les noms oubliés et les indices dans le texte', conservation: 'Selon votre contrat avec le fournisseur de l’IA' },
+  { nom: 'Vers Sentry', envoye: 'Rapport automatique possible en cas d’erreur', verification: 'Présence éventuelle de données du dossier', conservation: 'À vérifier' },
+  { nom: 'Mises à jour', envoye: 'Recherche de versions sur paranoia.re', verification: 'Activation de l’option', conservation: 'À vérifier' },
+  { nom: 'Par mail, pendant un essai', envoye: 'L’archive que vous décidez de transmettre', verification: 'Tout indice qui permettrait de reconnaître un client', conservation: 'Selon la convention' },
 ];
 
 const transparencyFaq = {
@@ -58,7 +58,7 @@ const transparencyFaq = {
       name: 'Mes documents partent-ils vers l’IA ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Non. Seul le texte pseudonymisé, que vous relisez puis collez vous-même dans l’IA de votre choix, y part. PARANOIA ne se connecte pas à votre IA.',
+        text: 'L’IA reçoit le texte que vous choisissez d’y coller. Vérifiez ce texte et retirez les détails qui pourraient identifier un client.',
       },
     },
     {
@@ -66,7 +66,7 @@ const transparencyFaq = {
       name: 'Qu’est-ce que PARANOIA envoie de lui-même ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ses rapports d’erreur, envoyés au service Sentry : un instantané de l’état du logiciel au moment de l’incident et, si vous le souhaitez, votre commentaire. Ni document, ni table des noms, ni mesure d’usage. Il se connecte aussi à paranoia.re pour ses mises à jour, si vous les activez.',
+        text: 'Un rapport d’erreur pourrait être envoyé automatiquement à Sentry. Son contenu reste à vérifier. Si vous activez les mises à jour, le logiciel cherchera les nouvelles versions sur paranoia.re.',
       },
     },
     {
@@ -74,7 +74,7 @@ const transparencyFaq = {
       name: 'Combien de temps les rapports d’erreur sont-ils conservés ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Cette durée n’est pas encore fixée. Pendant un essai, la convention prévoit qu’ERGONOMIA efface tout ce qu’elle a reçu au plus tard quinze jours après la fin de l’essai.',
+        text: 'La durée de conservation chez Sentry reste à vérifier. Les conditions applicables aux documents que vous transmettez à ERGONOMIA seront précisées dans la convention.',
       },
     },
   ],
@@ -82,15 +82,15 @@ const transparencyFaq = {
 ---
 
 <BaseLayout
-  title="Ce que PARANOIA envoie, et ce qu’il n’envoie pas"
-  description="Ce qui reste sur votre poste, ce qui part vers l’IA de votre choix, ce que le logiciel PARANOIA envoie de lui-même, et combien de temps c’est gardé."
+  title="PARANOIA : envoi à l’IA et rapports d’erreur"
+  description="Quels détails retirer avant de coller un texte dans une IA ? Le contenu et la durée de conservation des rapports d’erreur restent à vérifier avant un essai."
   canonicalPath="/rapports-incidents"
   structuredData={transparencyFaq}
 >
   <main id="main">
-    <Heros surtitre="Transparence" titre="Ce qui est envoyé. Ce qui ne l’est pas." id="incidents-title" faisceau="rangees">
+    <Heros surtitre="Transparence" titre="Quelles données pourraient quitter le cabinet ?" id="incidents-title" faisceau="rangees">
       <p class="chapeau bandeau">
-        <span>Un client ou votre responsable informatique vous demande ce qui sort du cabinet quand vous utilisez PARANOIA. Sur votre poste restent vos documents et la table qui relie chaque pseudonyme à la vraie valeur. Vers l’IA part le texte pseudonymisé, que vous relisez puis collez vous-même. Vers ERGONOMIA partent automatiquement les rapports d’erreur du logiciel, par le service Sentry, et rien d’autre.</span>
+        <span>L’IA reçoit le texte que vous y collez. Un rapport d’erreur pourrait aussi partir automatiquement vers Sentry. Avant de traiter un dossier client, vérifiez quelles données ce rapport contient et combien de temps Sentry les conserve.</span>
       </p>
       <div class="actions">
         <Bouton href={PARANOIA_CONTACT_HREF} variante="plein" event="support_mail_click">Écrire à Julien Talbot</Bouton>
@@ -100,15 +100,15 @@ const transparencyFaq = {
 
     <section data-section="logiciel" class="section conteneur" aria-labelledby="reports-title">
       <TeteSection surtitre="Le logiciel" titre="Où va chaque donnée." id="reports-title" picto="liste" />
-      <p class="texte intro-section">PARANOIA est en développement. Cette page décrit la version d’essai, installée sur Windows, puis sur Mac.</p>
-      <div class="tableau-defile tableau-defile--rapports" tabindex="0" role="region" aria-labelledby="reports-title">
+      <p class="texte intro-section">PARANOIA est en développement. Des essais sont prévus sur Windows, puis sur Mac.</p>
+      <div class="tableau-defile tableau-defile--rapports" tabindex="0" role="region" aria-label="Transmissions possibles et vérifications">
         <table class="tableau tableau--rapports">
           <thead>
-            <tr><th scope="col"></th><th scope="col">Ce qui est envoyé</th><th scope="col" class="est-retenue">Ce qui ne l’est pas</th><th scope="col">Conservation</th></tr>
+            <tr><th scope="col">Destination</th><th scope="col">Envoi possible</th><th scope="col" class="est-retenue">À vérifier</th><th scope="col">Conservation</th></tr>
           </thead>
           <tbody>
             {flux.map((f) => (
-              <tr><th scope="row">{f.nom}</th><td>{f.envoye}</td><td class="est-retenue">{f.pas}</td><td>{f.conservation}</td></tr>
+              <tr><th scope="row">{f.nom}</th><td>{f.envoye}</td><td class="est-retenue">{f.verification}</td><td>{f.conservation}</td></tr>
             ))}
           </tbody>
         </table>
@@ -127,7 +127,7 @@ const transparencyFaq = {
     <section data-section="site" class="section conteneur" aria-labelledby="site-title">
       <TeteSection surtitre="Le site" titre="Ce que paranoia.re mesure." id="site-title" picto="oeil" />
       <p class="texte intro-section">
-        Le site paranoia.re mesure ses visites de façon agrégée avec Vercel Analytics et Speed Insights.
+        Le site intègre Vercel Analytics pour les visites et Speed Insights pour les performances.
         Le formulaire de contact envoie votre message par mail à ERGONOMIA.
       </p>
     </section>

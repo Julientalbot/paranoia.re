@@ -253,7 +253,7 @@ verifier(/@starting-style\{\.menu-mobile:not\(\[hidden\]\)\{opacity:0;translate:
 
 // ---------- 4. Contenus (mêmes extraits que scripts/check-production.mjs) ----------
 const attendus = {
-  'index.html': ['mailto:contact@ergonomia.re', 'Retirer les noms de vos clients', 'id="concrete"', 'xo-form-contact', '/pilote#contact'],
+  'index.html': ['mailto:contact@ergonomia.re', 'Retirer les noms de vos clients', 'id="concrete"', 'xo-form-contact', 'href="#contact"', 'id="contact"'],
   'en/index.html': ['psychiatric term', 'Write to Julien Talbot', 'mailto:contact@ergonomia.re', 'xo-form-contact'],
   'rapports-incidents/index.html': ['ransparence', 'Sentry'],
   'pilote/index.html': ['Des essais sont prévus sur les postes des cabinets', 'mailto:contact@ergonomia.re', 'xo-form-contact', 'id="contact"'],
@@ -263,7 +263,7 @@ for (const [pg, extraits] of Object.entries(attendus)) {
   const h = html[pg] || '';
   const pied = h.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
   for (const e of extraits) verifier(h.includes(e), `${pg} : extrait attendu absent « ${e} »`);
-  for (const l of ['mailto:contact@ergonomia.re', 'https://ergonomia.re/', 'https://talaria.re/', pg === 'en/index.html' ? '/en#contact' : '/pilote#contact']) verifier(pied.includes(l), `${pg} : lien de pied absent ${l}`);
+  for (const l of ['mailto:contact@ergonomia.re', 'https://ergonomia.re/', 'https://talaria.re/', pg === 'en/index.html' ? '/en#contact' : pg === 'index.html' ? 'href="#contact"' : '/pilote#contact']) verifier(pied.includes(l), `${pg} : lien de pied absent ${l}`);
   verifier(/href="tel:\+262/.test(pied), `${pg} : téléphone absent du pied`);
 }
 verifier(/name="robots" content="noindex/.test(html['404.html'] || ''), '404 : noindex attendu');
@@ -310,6 +310,31 @@ if (process.env.PLAYWRIGHT_DIR) {
   const base = `http://127.0.0.1:${serveur.address().port}`;
   const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   try {
+    // Aucun appel au service : erreur applicative, puis succès, sur chaque formulaire local.
+    for (const route of ['/', '/en', '/pilote']) {
+      const pg = await b.newPage();
+      let attempts = 0;
+      await pg.addInitScript(() => {
+        window.mesures = [];
+        window.va = (type, event) => { if (type === 'event') window.mesures.push(event.name); };
+      });
+      await pg.route('**/*', r => {
+        if (r.request().url() === base + '/api/contact') return r.fulfill({ json: { ok: ++attempts === 2 } });
+        return r.request().url().startsWith(base + '/') ? r.continue() : r.abort();
+      });
+      await pg.goto(base + route);
+      const send = pg.locator('button[type="submit"]');
+      await send.click();
+      verifier(await pg.evaluate(() => document.activeElement.name === 'champ1' && !window.mesures.length), `${route} : champ vide, focus et absence de mesure`);
+      for (const [key, value] of Object.entries({ champ1: 'outil test', champ2: 'bail', champ3: 'test', email: 'test@example.invalid' })) await pg.fill(`[name="${key}"]`, value);
+      await send.click();
+      await pg.waitForSelector('[data-state=error]');
+      verifier(await pg.evaluate(() => window.mesures.join() === 'form_attempt_pilote'), `${route} : tentative sans succès`);
+      await send.click();
+      await pg.waitForSelector('[data-state=success]');
+      verifier(await pg.evaluate(() => window.mesures.join() === 'form_attempt_pilote,form_attempt_pilote,form_submit_pilote'), `${route} : un succès après deux tentatives`);
+      await pg.close();
+    }
     const ctx = await b.newContext({ colorScheme: 'light' });
     await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
     const page = await ctx.newPage();
