@@ -1,4 +1,4 @@
-// Types du module faisceau 1.1.0 (pour les sites en TypeScript : julientalbot.com, talaria.re…).
+// Types du module faisceau 1.1.1 (pour les sites en TypeScript : julientalbot.com, talaria.re…).
 export type Motif = 'trajectoire' | 'rangees' | 'ondes' | 'perspective' | 'orbites' | 'paraboles' | 'sillage' | 'ruban'
 export type Theme = 'auto' | 'clair' | 'sombre'
 

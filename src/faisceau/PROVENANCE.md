@@ -2,7 +2,7 @@
 
 Copie, sans modification, du module commun de la charte v4 :
 `~/Documents/code/ecosystem/_assets/charte-v4-2026-12-02/fondations/faisceau/`
-(`LIVRE.md` : version 1.1.0 du 22/12/2026 ; VERSION = '1.1.0').
+(`LIVRE.md` : version 1.1.1 du 22/12/2026 ; VERSION = '1.1.1').
 
 - 02/12/2026 : première copie de `faisceau.mjs`, `faisceau.d.mts`, `faisceau.css`, `brancher.mjs` et, de `export/`,
   des 14 images `<motif>-bande-<clair|sombre>.svg` que `faisceau.css` référence (repli sans script).
@@ -17,6 +17,8 @@ Copie, sans modification, du module commun de la charte v4 :
 - 22/12/2026 (`charte-v4-1`) : version 1.1.0, les quatre fichiers et les 16 images `<motif>-bande-*` (ruban compris, que
   `faisceau.css` référence). Le faisceau de tête sort du conteneur (`data-faisceau-debord="128"`) et se dissout sur les
   côtés ; celui du pied est à l'encre, 10 %.
+- 22/12/2026, version 1.1.1 : `faisceau.mjs` (canevas redessiné après perte du contexte graphique, pause avant la fin de
+  la révélation), `faisceau.css` et `faisceau.d.mts` (numéro de version). Dessin et images inchangés.
 
 Ne pas modifier ces fichiers ici : corriger à la source, puis recopier. `scripts/check-charte.mjs` compare les
 empreintes ci-dessous aux fichiers du dépôt (et à la source commune quand elle est présente sur la machine).
@@ -25,7 +27,7 @@ Empreintes SHA-256 de la copie en place :
 
 ```
 10577de5bea4dde5bb1659c09a7682b5e357c286c84348364284756df9ac056a  brancher.mjs
-586017b0df61e8175389bb7e101e00240d17dc3e52deffac457ec6e319ad70e9  faisceau.css
-7660083d115fb30c324481d9409347d64a4201a1647509eebe0a30c26bec8843  faisceau.d.mts
-05766fdd53b5794ec8c72f81e4f0bb979eb1f152ae6772006aa0c87bd54cde5d  faisceau.mjs
+14c5c4b3e2f906a099741b318773d0e5de637c0acaeae885d8a5c488ff1906d9  faisceau.css
+ebd876e59e39d8152335dc95a3411611c7422412cda1fdd5811ce2aca76f27da  faisceau.d.mts
+db27fbf9c50378aa22c584e8f3b142edf3a0764fc8d0759ac30f41f3ad854b82  faisceau.mjs
 ```

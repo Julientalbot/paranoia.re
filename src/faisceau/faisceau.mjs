@@ -1,5 +1,5 @@
 /**
- * Faisceau — signature graphique de la charte v4 (Julien Talbot), version 1.1.0.
+ * Faisceau — signature graphique de la charte v4 (Julien Talbot), version 1.1.1.
  *
  * Module ES sans dépendance, navigateur et Node :
  *   monterFaisceau(canvas, options) → { pause, reprendre, detruire }   (navigateur, canevas 2D animé)
@@ -18,7 +18,7 @@
  * Les dessins (équations, proportions) sont propres à ce module.
  */
 
-export const VERSION = '1.1.0'
+export const VERSION = '1.1.1'
 
 export const MOTIFS = Object.freeze([
   'trajectoire',
@@ -687,6 +687,10 @@ export function monterFaisceau(canvas, options = {}) {
   mqReduit.addEventListener('change', surReduit)
   const surOnglet = () => { if (document.hidden) arreter(); else relancer() }
   document.addEventListener('visibilitychange', surOnglet)
+  // Contexte graphique perdu puis rendu (processus graphique relancé, parfois dès le premier affichage à froid) :
+  // le navigateur rend un canevas vide, et une image fixe (mouvement réduit, pause, hors écran) ne se redessine pas seule.
+  const surRendu = () => { mesurer(); image() }
+  canvas.addEventListener('contextrestored', surRendu)
 
   const obsTaille = typeof ResizeObserver === 'function'
     ? new ResizeObserver(() => { mesurer(); image() })
@@ -706,7 +710,11 @@ export function monterFaisceau(canvas, options = {}) {
   else { ecoule = 0; image(); relancer() }
 
   return {
-    pause() { enPause = true; arreter() },
+    pause() {
+      enPause = true
+      arreter()
+      if (!detruit && revele() < 1) { ecoule = REGLAGES.revelation; image() } // en pause : dessin entier, jamais vide ou coupé
+    },
     reprendre() { enPause = false; relancer() },
     detruire() {
       detruit = true
@@ -717,6 +725,7 @@ export function monterFaisceau(canvas, options = {}) {
       mqSombre.removeEventListener('change', surTheme)
       mqReduit.removeEventListener('change', surReduit)
       document.removeEventListener('visibilitychange', surOnglet)
+      canvas.removeEventListener('contextrestored', surRendu)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       canvas.style.opacity = opaciteAvant
