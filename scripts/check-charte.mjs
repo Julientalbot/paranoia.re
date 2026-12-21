@@ -449,7 +449,8 @@ if (process.env.PLAYWRIGHT_DIR) {
       verifier(vu.join() === '0,1,0', `navigateur : filet de l'en-tête : opacité 0, 1, 0 attendue (haut, défilé, haut), vu ${vu.join(', ')}`);
       await c.close();
     }
-    // Faisceau de tête plus large que le conteneur, sans défilement horizontal ; faisceau du pied sans couleur.
+    // Faisceau de tête plus large que le conteneur, sans défilement horizontal ; faisceau du pied sans couleur, du bord gauche
+    // de la page à la fin du filet (1 px de trop au plus, dernier tiret à 8 px au plus), comme la référence.
     for (const largeur of [1920, 1440, 390]) {
       const c = await b.newContext({ viewport: { width: largeur, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
       await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
@@ -458,12 +459,14 @@ if (process.env.PLAYWRIGHT_DIR) {
       await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(800);
       const v = await pg.evaluate(([tete, pied]) => {
         const t = document.querySelector(tete).getBoundingClientRect(), f = document.querySelector('.heros .filet').getBoundingClientRect(), cv = document.querySelector(pied);
-        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let allumes = 0, colores = 0;
-        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 24) { allumes++; if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 12) colores++; }
-        return { gauche: f.left - t.left, droite: t.right - f.right, defile: document.documentElement.scrollWidth - innerWidth, allumes, colores };
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let allumes = 0, colores = 0, dernier = -1;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 24) { allumes++; dernier = Math.max(dernier, (i / 4) % cv.width); if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 12) colores++; }
+        const r = cv.getBoundingClientRect(), piedGauche = r.left, pointe = r.left + (dernier + 1) * r.width / cv.width - document.querySelector('.pied .filet').getBoundingClientRect().right;
+        return { piedGauche, pointe, gauche: f.left - t.left, droite: t.right - f.right, defile: document.documentElement.scrollWidth - innerWidth, allumes, colores };
       }, [TETE, PIED]);
       verifier(v.gauche >= 16 && v.droite >= 16 && v.defile <= 0, `navigateur : ${largeur} px : le faisceau de tête doit dépasser les filets des deux côtés sans défilement horizontal, vu ${JSON.stringify(v)}`);
       verifier(v.allumes > 0 && v.colores === 0, `navigateur : ${largeur} px : faisceau du pied à l'encre attendu, ${v.colores} pixels colorés sur ${v.allumes}`);
+      verifier(Math.abs(v.piedGauche) <= 1 && v.pointe <= 1 && v.pointe >= -8, `navigateur : ${largeur} px : le faisceau du pied doit aller du bord gauche de la page à la fin du filet, vu départ ${v.piedGauche} px, pointe à ${v.pointe} px du bout du filet`);
       await c.close();
     }
     // Menu du téléphone (écart n° 3), 390 px : à l'ouverture, transitions d'opacité et de translation de 250 ms,

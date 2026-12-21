@@ -16,7 +16,8 @@
 // Composition (référence spacexsi.com, jetons de src/styles/tokens.css) : page papier #f4f5f6 ou noire,
 // logotype + nom en capitales (Geist 500, +2 %), sur-titre de tête (cobalt en clair, blanc 60 % en sombre),
 // titre Geist 475 à −2 %, texte 14 en 450 à +1 % (poids optique v4.1 du 22/12), filet d'une unité avec le tiret rouge, texte à 60 %, faisceau fixe
-// du moteur commun (src/faisceau/faisceau.mjs, faisceauSVG) sous le filet, en fondu vers la gauche.
+// du moteur commun (src/faisceau/faisceau.mjs, faisceauSVG) sous le filet, en fondu vers la gauche
+// (sauf images de partage : depuis le bord gauche, sans fondu, texte sur bandeau).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -28,8 +29,8 @@ const { faisceauSVG } = await import(pathToFileURL(path.join(racine, 'src/faisce
 
 // Valeurs de src/styles/tokens.css (charte v4).
 const THEMES = {
-  clair: { fond: '#f4f5f6', encre: '#000000', encre2: 'rgb(0 0 0 / 0.6)', filet: 'rgb(0 0 0 / 0.08)', surtitre: '#0055ff', carte: '#ffffff' },
-  sombre: { fond: '#000000', encre: '#ffffff', encre2: 'rgb(255 255 255 / 0.6)', filet: 'rgb(255 255 255 / 0.08)', surtitre: 'rgb(255 255 255 / 0.6)', carte: '#141414' },
+  clair: { fond: '#f4f5f6', encre: '#000000', encre2: 'rgb(0 0 0 / 0.6)', filet: 'rgb(0 0 0 / 0.08)', surtitre: '#0055ff', carte: '#ffffff', bandeau: '#ffffff' },
+  sombre: { fond: '#000000', encre: '#ffffff', encre2: 'rgb(255 255 255 / 0.6)', filet: 'rgb(255 255 255 / 0.08)', surtitre: 'rgb(255 255 255 / 0.6)', carte: '#141414', bandeau: '#141414' },
 };
 const COBALT = '#0055ff';
 const SIGNAL = '#ff1a1a';
@@ -62,8 +63,10 @@ const marqueEn = (x, y, taille, t) => `<svg x="${x}" y="${y}" width="${taille}" 
 /**
  * Composition v4 d'un visuel. u = unité (1 px de la référence à cette échelle).
  * texte : { surtitre, lignes: [titre…], sous, x, yMarque, y, filetFin } ; demo : blocs à droite (facultatif).
+ * partage : images de partage des pages (modèle reseaux/gabarits/carte-x-take-over.html) : le faisceau part du bord gauche
+ * de l'image et s'effile à la fin du filet ; texte à 60 % sur bandeau, adresse à la marge du filet.
  */
-function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, faisceauHaut }) {
+function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, faisceauHaut, partage = false }) {
   const t = THEMES[theme];
   const x0 = texte.x;
   let y = texte.y;
@@ -78,8 +81,13 @@ function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, f
   const filetFin = texte.filetFin ?? W - x0;
   corps.push(`<rect x="${x0}" y="${y}" width="${filetFin - x0}" height="${u}" fill="${t.filet}"/><rect x="${x0}" y="${y}" width="${8 * u}" height="${u}" fill="${SIGNAL}"/>`);
   const yFilet = y;
-  if (texte.sous) { y += 24 * u + 14 * u; corps.push(`<text x="${x0}" y="${y}" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">${esc(texte.sous)}</text>`); }
-  corps.push(`<text x="${W - 24 * u}" y="${H - 20 * u}" text-anchor="end" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">paranoia.re</text>`);
+  if (texte.sous) {
+    y += 24 * u + 14 * u;
+    // Bandeau du site : il commence à la marge, texte à 8 u du bord, 24 u de haut ; largeur posée au rendu, d'après le texte mesuré.
+    if (partage) corps.push(`<rect data-bandeau="${8 * u}" x="${x0}" y="${y - 17 * u}" width="0" height="${24 * u}" fill="${t.bandeau}"/>`);
+    corps.push(`<text x="${partage ? x0 + 8 * u : x0}" y="${y}" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">${esc(texte.sous)}</text>`);
+  }
+  corps.push(`<text x="${partage ? filetFin : W - 24 * u}" y="${H - 20 * u}" text-anchor="end" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">paranoia.re</text>`);
   // Blocs avant / après (contenu des anciens visuels) : cartes, la version relue marquée d'une barre cobalt.
   if (demo) {
     let yd = demo.y;
@@ -102,12 +110,16 @@ function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, f
   // Faisceau fixe sous le filet et le texte, en fondu vers la gauche : jamais derrière un texte.
   const fy = faisceauHaut ?? (texte.sous ? y + 12 * u : yFilet + u); // sous le texte à 60 %, qui n'est pas sur bandeau
   const fh = Math.max(H - fy, 120);
-  const fsvg = faisceauSVG({ motif: 'trajectoire', largeur: W, hauteur: fh, theme, graine, fond: false })
-    .replace(/^<svg /, `<svg x="0" y="${fy}" `);
+  // Partage : tracé du modèle (1242 × 307, même proportion et même épaisseur relative), jamais écrasé ; le bas sort de l'image.
+  const dessin = partage
+    ? { largeur: 1242, hauteur: 307, largeurAffichee: filetFin, hauteurAffichee: Math.round(filetFin * 307 / 1242) }
+    : { largeur: W, hauteur: fh };
+  const fsvg = faisceauSVG({ motif: 'trajectoire', ...dessin, theme, graine, fond: false })
+    .replace(/^<svg /, `<svg x="0" y="${partage ? yFilet + u : fy}" `);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Paranoia : ${esc(texte.lignes.join(' '))}">
 <defs><linearGradient id="fondu" x1="0" x2="1" y1="0" y2="0"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.62" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="masque"><rect width="${W}" height="${H}" fill="url(#fondu)"/></mask></defs>
 <rect width="${W}" height="${H}" fill="${t.fond}"/>
-<g mask="url(#masque)">${fsvg}</g>
+${partage ? fsvg : `<g mask="url(#masque)">${fsvg}</g>`}
 ${corps.join('\n')}
 </svg>
 `;
@@ -121,7 +133,7 @@ const PARTAGE = [
   { fichier: 'social/partage-en-v5', surtitre: 'Software in development', lignes: ['Remove your clients’ names', 'from a text before sending it', 'to an AI.'], sous: 'Before sending, check whether the context could identify your client.' },
 ];
 const VISUELS = [
-  ...PARTAGE.map(({ fichier, ...texte }) => ({ fichier, w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, texte: { ...texte, x: 72, yMarque: 56, y: 156 } }), source: false })),
+  ...PARTAGE.map(({ fichier, ...texte }) => ({ fichier, w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, partage: true, texte: { ...texte, x: 72, yMarque: 56, y: 156 } }), source: false })),
   { fichier: 'social/linkedin-share-v4', w: 1200, h: 627, svg: () => carte(1200, 627) },
   { fichier: 'social/x-card-v4', w: 1200, h: 600, svg: () => carte(1200, 600) },
   // Couverture LinkedIn (4200 × 700) : zone du logo de la page, en bas à gauche, laissée libre.
@@ -175,7 +187,8 @@ const navigateur = await chromium.launch(process.env.CHROMIUM ? { executablePath
 const rendre = async (svg, w, h, fichier, transparent = false) => {
   const page = await navigateur.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   await page.setContent(`<html><head><style>${polices}html,body{margin:0;background:transparent}svg{display:block}</style></head><body>${svg}</body></html>`, { waitUntil: 'load' });
-  await page.evaluate(async () => { await document.fonts.load("500 20px 'Geist Variable'"); await document.fonts.load("20px 'Geist Mono Variable'"); await document.fonts.ready; });
+  await page.evaluate(async () => { await document.fonts.load("500 20px 'Geist Variable'"); await document.fonts.load("20px 'Geist Mono Variable'"); await document.fonts.ready;
+    for (const r of document.querySelectorAll('[data-bandeau]')) r.setAttribute('width', r.nextElementSibling.getComputedTextLength() + 2 * r.dataset.bandeau); });
   await page.screenshot({ path: pub(fichier), omitBackground: transparent, clip: { x: 0, y: 0, width: w, height: h } });
   await page.close();
   console.log('écrit', fichier);

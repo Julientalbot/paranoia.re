@@ -277,7 +277,12 @@ main > :last-child { padding-bottom: 103px; }
 
 .heros .filet--faisceau { z-index: 1; }
 .heros .filet--faisceau + .heros__chapeau { z-index: 1; }
-.pied .faisceau[data-faisceau] { position: absolute; inset: 0 0 auto 0; }
+.pied .faisceau[data-faisceau] {
+  /* Du bord gauche de la page à la fin du filet, où la trajectoire finit en point (référence : x = 1336 à 1440 px). */
+  --pied-marge: 24px;
+  position: absolute; inset: 0 calc(max(0px, 50% - var(--v4-conteneur) / 2) + var(--pied-marge)) auto 0;
+}
+@media (max-width: 639px) { .pied .faisceau[data-faisceau] { --pied-marge: 16px; } }
 
 /* ---------- Cartes, tuiles, panneau ---------- */
 .carte { background: var(--v4-carte); padding: var(--v4-marge-carte); }

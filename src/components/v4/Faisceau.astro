@@ -2,7 +2,7 @@
 // Faisceau de la charte v4 : module commun recopié dans src/faisceau/ (voir PROVENANCE.md),
 // branché côté client par brancher.mjs. Sans script : image SVG fixe du thème.
 // En tête : déborde du conteneur de 128 px de chaque côté, comme la référence. Au pied (variante « pied ») : à l'encre,
-// 10 % d'opacité, demi-vitesse, sur toute la largeur de la page.
+// 10 % d'opacité, demi-vitesse, du bord gauche de la page à la fin du filet (site.css).
 import '../../faisceau/faisceau.css';
 interface Props { motif?: string; pied?: boolean; graine?: number; }
 const { motif = 'trajectoire', pied = false, graine = 1 } = Astro.props;
