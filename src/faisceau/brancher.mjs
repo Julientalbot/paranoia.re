@@ -8,7 +8,9 @@
  *   data-faisceau="<motif>"            motif (vide = trajectoire) ; voir MOTIFS
  *   data-faisceau-graine="1"           graine du dessin (entier)
  *   data-faisceau-theme="auto"         auto (défaut) | clair | sombre
- *   data-faisceau-variante="pied"      pied de page : demi-vitesse, 30 i/s, sans démarrage
+ *   data-faisceau-variante="pied"      pied de page : à l'encre, demi-vitesse, 30 i/s, sans démarrage
+ *   data-faisceau-variante="panneau"   droite d'un panneau noir : thème sombre forcé, fondu à gauche
+ *   data-faisceau-debord="gauche|128|" sort d'un conteneur centré (voir faisceau.css)
  *   data-faisceau-monte                posé par ce script quand le canevas tourne (retire le repli SVG)
  *
  * Pause globale (bouton « Mettre les animations en pause » des sites de Julien) :

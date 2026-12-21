@@ -1,4 +1,4 @@
-/* Faisceau — emplacement, repli sans script et variante de pied de page. Version 1.0.0.
+/* Faisceau — emplacement, repli sans script et variante de pied de page. Version 1.1.0.
  *
  * Emplacement à réserver (un par page, plus celui du pied) :
  *   <div class="faisceau" data-faisceau="trajectoire" aria-hidden="true"><canvas></canvas></div>
@@ -63,26 +63,79 @@
 .faisceau[data-faisceau="paraboles"]   { --faisceau-image-clair: url("export/paraboles-bande-clair.svg");   --faisceau-image-sombre: url("export/paraboles-bande-sombre.svg"); }
 .faisceau[data-faisceau="sillage"]     { --faisceau-image-clair: url("export/sillage-bande-clair.svg");     --faisceau-image-sombre: url("export/sillage-bande-sombre.svg"); }
 
-/* Pied de page : 10 % d'opacité, demi-vitesse et demi-cadence (réglées par brancher.mjs),
-   bande de 232 px dans un canevas de 552 px, fondu à gauche de 6 à 30 % (mesure du pied de la référence). */
+.faisceau[data-faisceau="ruban"]       { --faisceau-image-clair: url("export/ruban-bande-clair.svg");       --faisceau-image-sombre: url("export/ruban-bande-sombre.svg"); }
+
+/* Débord : un emplacement placé dans un conteneur centré doit en sortir, sinon les lignes s'arrêtent sur ses
+   bords. Attribut data-faisceau-debord :
+   "gauche" : du bord gauche de la fenêtre au bord droit du conteneur (trajectoire, sillage) ;
+   "128"    : 128 px de plus de chaque côté, sans dépasser la fenêtre (rangees) ;
+   "" (vide): toute la largeur de la fenêtre (orbites, ondes, perspective, paraboles).
+   La page doit avoir overflow-x: clip si sa barre de défilement prend de la place. */
+.faisceau[data-faisceau][data-faisceau-debord] {
+  --faisceau-largeur: 100vw;
+  width: var(--faisceau-largeur);
+  max-width: none;
+  margin-left: calc(50% - var(--faisceau-largeur) / 2);
+  margin-right: 0;
+}
+.faisceau[data-faisceau][data-faisceau-debord="128"] { --faisceau-largeur: min(100% + 256px, 100vw); }
+.faisceau[data-faisceau][data-faisceau-debord="gauche"] { width: calc(50% + 50vw); margin-left: calc(50% - 50vw); }
+
+/* Pied de page : à l'encre (gris en clair, blanc en sombre, jamais bleu ni rouge), 10 % d'opacité au total,
+   demi-vitesse et demi-cadence, montée plus plate, canevas de 552 px. Le moteur trace à l'encre pleine quand il
+   voit data-faisceau-variante="pied" ; les 10 % sont posés ici et nulle part ailleurs. */
 .faisceau[data-faisceau][data-faisceau-variante="pied"] {
   --faisceau-hauteur: 552px;
-  --faisceau-masque: linear-gradient(to right, transparent 6%, black 30%), linear-gradient(black 42%, transparent);
   opacity: 0.1;
 }
-.faisceau[data-faisceau][data-faisceau-variante="pied"] > canvas,
-.faisceau[data-faisceau][data-faisceau-variante="pied"]::before {
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+/* Repli du pied sans script : l'image du motif (déjà à 40 %) passée à l'encre, 0,25 × 0,4 = 10 %. */
+.faisceau[data-faisceau][data-faisceau-variante="pied"]:not([data-faisceau-monte]) { opacity: 0.25; }
+.faisceau[data-faisceau][data-faisceau-variante="pied"]::before { filter: brightness(0); }
+:root.dark .faisceau[data-faisceau][data-faisceau-variante="pied"]::before,
+:root[data-theme="dark"] .faisceau[data-faisceau][data-faisceau-variante="pied"]::before { filter: brightness(0) invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark):not([data-theme]) .faisceau[data-faisceau][data-faisceau-variante="pied"]::before { filter: brightness(0) invert(1); }
+}
+
+/* Panneau noir : le motif occupe les deux tiers droits du panneau, thème sombre forcé, fondu vers la gauche.
+     <div class="faisceau-panneau">            (ou tout panneau en position: relative; overflow: hidden)
+       <div class="faisceau" data-faisceau="ruban" data-faisceau-variante="panneau" aria-hidden="true"><canvas></canvas></div>
+       … texte, boutons …
+     </div>
+   Réglages : --faisceau-panneau-largeur (66 %), --faisceau-masque. */
+.faisceau-panneau { position: relative; overflow: hidden; }
+.faisceau-panneau > :not(.faisceau) { position: relative; z-index: 1; }
+.faisceau[data-faisceau][data-faisceau-variante="panneau"] {
+  --faisceau-masque: linear-gradient(to right, transparent, black 40%, black 85%, transparent);
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--faisceau-panneau-largeur, 66%);
+  height: auto;
+  margin: 0;
+}
+.faisceau[data-faisceau][data-faisceau-variante="panneau"] > canvas,
+.faisceau[data-faisceau][data-faisceau-variante="panneau"]::before { height: 100%; }
+:root .faisceau[data-faisceau][data-faisceau-variante="panneau"]::before { background-image: var(--faisceau-image-sombre, none); }
+/* Téléphone : le texte prend toute la largeur ; le motif descend dans la moitié basse, fondu vers le haut. */
+@media (max-width: 640px) {
+  .faisceau[data-faisceau][data-faisceau-variante="panneau"] {
+    --faisceau-masque: linear-gradient(transparent, black 60%);
+    top: 50%;
+    width: 100%;
+  }
 }
 
 /* Petits écrans : même bande, canevas moins haut (le dessin se recalcule à la taille). */
 @media (max-width: 640px) {
   .faisceau[data-faisceau] { --faisceau-hauteur: 420px; }
+  /* hauteurs de bande relevées à 390 px : 320 px sur /company, 192 px sur /enterprise */
+  .faisceau[data-faisceau="orbites"] { --faisceau-bande: 320px; }
+  .faisceau[data-faisceau="rangees"] { --faisceau-bande: 192px; }
 }
 
 /* Impression : l'image fixe, jamais le canevas. */
 @media print {
   .faisceau[data-faisceau] > canvas { display: none; }
   .faisceau[data-faisceau]::before { content: ""; }
+  .faisceau[data-faisceau][data-faisceau-variante="pied"] { opacity: 0.25; }
 }

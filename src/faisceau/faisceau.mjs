@@ -1,5 +1,5 @@
 /**
- * Faisceau — signature graphique de la charte v4 (Julien Talbot), version 1.0.0.
+ * Faisceau — signature graphique de la charte v4 (Julien Talbot), version 1.1.0.
  *
  * Module ES sans dépendance, navigateur et Node :
  *   monterFaisceau(canvas, options) → { pause, reprendre, detruire }   (navigateur, canevas 2D animé)
@@ -18,7 +18,7 @@
  * Les dessins (équations, proportions) sont propres à ce module.
  */
 
-export const VERSION = '1.0.0'
+export const VERSION = '1.1.0'
 
 export const MOTIFS = Object.freeze([
   'trajectoire',
@@ -28,6 +28,7 @@ export const MOTIFS = Object.freeze([
   'orbites',
   'paraboles',
   'sillage',
+  'ruban',
 ])
 
 /* ------------------------------------------------------------------ réglages mesurés */
@@ -37,6 +38,11 @@ export const REGLAGES = Object.freeze({
   bleu: { couleur: '#0055ff', rgb: [0, 85, 255], tiret: 2, periode: 4 },
   rouge: { couleur: '#ff1a1a', rgb: [255, 26, 26], tiret: 3, periodeMin: 14, periodeMax: 20 },
   opacite: { sombre: 0.4, clair: 0.4 },
+  // Pied de page : une seule couleur, l'encre du thème, tracée pleine ; les 10 % viennent de faisceau.css.
+  // Mesure (accueil, 22/12/2026) : rgb(220,220,221) sur #f4f5f6 et rgb(26,26,26) sur noir = encre à 10 %.
+  encre: { clair: '#000000', sombre: '#ffffff' },
+  cambrurePied: 0.46, // échelle verticale du pied rapportée à celle de la tête (montée de 65 px contre 142)
+  opacitePanneau: 0.75, // panneau noir : la carte « à la une » de la référence est plus soutenue que la tête
   // Thème clair : mêmes couleurs et même opacité. Le pixel le plus soutenu de la nappe de
   // référence vaut rgb(146,181,250), soit exactement le cobalt à 40 % sur #f4f5f6 ; la nappe
   // paraît plus pâle (rgb(184,205,248) typique) parce que le trait d'1 px ne couvre pas tout
@@ -105,25 +111,65 @@ function decouper(p, W, H, m = 8) {
   return morceaux.filter((c) => c.length >= 4)
 }
 
+/**
+ * Dissout une ligne près des bords latéraux : de courts morceaux gardés au hasard, de plus en plus
+ * rares vers le bord, au lieu d'une coupe nette. `cotes` : 'gd', 'g' ou 'd'.
+ */
+function dissoudre(p, W, rnd, cotes = 'gd', pas = 7) {
+  const zone = Math.min(190, W * 0.14)
+  const garde = (x) => {
+    let d = Infinity
+    if (cotes.includes('g')) d = Math.min(d, x)
+    if (cotes.includes('d')) d = Math.min(d, W - x)
+    return d >= zone || rnd() < lisse(0, 1, d / zone)
+  }
+  const morceaux = []
+  let cur = null
+  const segment = (x0, y0, x1, y1) => {
+    if (garde((x0 + x1) / 2)) {
+      if (!cur) morceaux.push((cur = [x0, y0]))
+      cur.push(x1, y1)
+    } else cur = null
+  }
+  for (let i = 2; i < p.length; i += 2) {
+    const [x0, y0, x1, y1] = [p[i - 2], p[i - 1], p[i], p[i + 1]]
+    const bord = (cotes.includes('g') && Math.min(x0, x1) < zone) || (cotes.includes('d') && Math.max(x0, x1) > W - zone)
+    const n = bord ? Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / pas)) : 1
+    for (let j = 0; j < n; j++) {
+      segment(x0 + ((x1 - x0) * j) / n, y0 + ((y1 - y0) * j) / n, x0 + ((x1 - x0) * (j + 1)) / n, y0 + ((y1 - y0) * (j + 1)) / n)
+    }
+  }
+  return morceaux
+}
+/** Côtés où chaque motif se dissout ; `trajectoire` et `sillage` s'effilent d'eux-mêmes à droite et
+ *  sortent par la gauche : leur emplacement doit toucher le bord gauche de la fenêtre. */
+const BORDS = { rangees: 'gd', ondes: 'gd', perspective: 'gd', orbites: 'gd', paraboles: 'd', ruban: 'g' }
+
 /* ------------------------------------------------------------------ les motifs
  * Chaque motif rend deux listes de polylignes (coordonnées en px) : bleu (nappe dense)
  * et rouge (poussière clairsemée). u = x / W, v = y / H.
  */
 
 const DESSINS = {
-  /** Courbe qui monte : la nappe part du bas-gauche, s'amincit et file vers le haut-droit. */
-  trajectoire(W, H, n, rnd) {
-    // axe : part à 42 % de la hauteur au bord gauche et sort par le haut vers 85 % de la largeur
-    const yc = (u) => H * (0.42 - 0.47 * (1 - Math.pow(Math.max(0, 1 - u), 1.6)))
-    const ec = (u) => H * (0.36 * Math.max(0, 1 - u) + 0.012)
+  /** Courbe qui monte : l'éventail part du bord gauche, ouvert vers le bas, se resserre et s'effile
+   *  jusqu'à un point au bord droit, juste sous le filet. Toutes les lignes visent ce point : aucune
+   *  ne sort par le haut. `cambrure` règle l'échelle verticale (pied de page : plus plat). */
+  trajectoire(W, H, n, rnd, { cambrure = 1 } = {}) {
+    const y0 = Math.floor(Math.max(5, H * 0.0157)) + 0.5 // le point d'arrivée, au milieu d'un pixel
+    const monte = Math.min(H * 0.249, W * 0.13) * cambrure // ligne haute, au bord gauche
+    const ouvre = Math.min(H, W * 0.6) * cambrure // échelle de l'écart entre les lignes, au bord gauche
+    // Départs décalés au hasard, sinon les tirets voisins s'alignent en colonnes ; seule la ligne haute va
+    // jusqu'au point, les autres la rejoignent un peu avant : le bout reste un pointillé d'un pixel.
+    const ligne = (ecart, p, i) => courbe(
+      (x) => y0 + (monte + ecart) * Math.pow(Math.max(0, 1 - x / W), p),
+      -8 + rnd() * 4, i === 0 ? W : W * (0.9 + 0.06 * rnd()), 22)
+    const serre = (k, c) => (Math.exp(c * k) - 1) / (Math.exp(c) - 1) // lignes serrées en haut, lâches en bas
     const bleu = []
     const rouge = []
     for (let i = 0; i < n; i++) {
       const k = n > 1 ? i / (n - 1) : 0
-      const kb = Math.pow(k, 1.9) * (1 + (rnd() - 0.5) * 0.02)
-      bleu.push(courbe((x) => { const u = x / W; return yc(u) + ec(u) * 0.5 * kb }, -0.02 * W, 1.02 * W, 22))
-      const kr = 0.08 + 1.5 * Math.pow(k, 1.2) + (rnd() - 0.5) * 0.03
-      rouge.push(courbe((x) => { const u = x / W; return yc(u) + ec(u) * kr }, -0.02 * W, 1.02 * W, 22))
+      bleu.push(ligne(ouvre * 0.58 * serre(k, 2.5) * (1 + (rnd() - 0.5) * 0.01), 2.3 - 0.1 * k, i))
+      rouge.push(ligne(ouvre * (0.15 + 1.1 * serre(k, 1.9)) * (1 + (rnd() - 0.5) * 0.02), 2.3 - 0.1 * k, i + 1))
     }
     return { bleu, rouge }
   },
@@ -163,10 +209,10 @@ const DESSINS = {
     }
     const bleu = []
     const rouge = []
-    const laizes = [[0.33, 0.43], [0.5, 0.6], [0.67, 0.77]]
+    const laizes = [[0.41, 0.5], [0.56, 0.65], [0.71, 0.8]]
     for (let i = 0; i < n; i++) {
       const k = n > 1 ? i / (n - 1) : 0
-      bleu.push(courbe(y(0.03 + 0.27 * k + (rnd() - 0.5) * 0.002), -0.01 * W, 1.01 * W, 14))
+      bleu.push(courbe(y(0.125 + 0.245 * k + (rnd() - 0.5) * 0.002), -0.01 * W, 1.01 * W, 14))
       const l = laizes[Math.min(2, Math.floor(k * 3))]
       const kk = (k * 3) % 1 || (k === 1 ? 1 : 0)
       rouge.push(courbe(y(l[0] + (l[1] - l[0]) * kk), -0.01 * W, 1.01 * W, 14))
@@ -239,7 +285,7 @@ const DESSINS = {
 
   /** Sillage : lignes qui partent d'un point à droite et s'ouvrent vers la gauche. */
   sillage(W, H, n, rnd) {
-    const px = W * 1.04
+    const px = W
     const py = H * 0.16
     const ligne = (yg, creux) => {
       // courbe de Bézier quadratique : point de départ à droite, arrivée sur le bord gauche
@@ -265,13 +311,34 @@ const DESSINS = {
     }
     return { bleu, rouge }
   },
+
+  /** Ruban : une bande de fils qui ondule et se retourne deux fois sur elle-même, puis s'effile à droite.
+   *  Fait pour la moitié droite d'un panneau noir. */
+  ruban(W, H, n, rnd) {
+    const ph = (rnd() - 0.5) * 0.12
+    const fil = (k) => (x) => {
+      const u = x / W
+      const axe = 0.52 - 0.1 * Math.sin(Math.PI * 2 * (1.1 * u + 0.12 + ph)) - 0.26 * Math.pow(u, 3)
+      const large = 0.37 * Math.cos(Math.PI * (2 * u + 0.08 + ph)) * Math.pow(Math.max(0, 1 - u), 0.7)
+      return H * (axe + large * k + 0.09 * Math.sin(Math.PI * 2 * (1.3 * u + 0.3 * k)) * (1 - u))
+    }
+    const bleu = []
+    const rouge = []
+    for (let i = 0; i < n; i++) {
+      const k = n > 1 ? (2 * i) / (n - 1) - 1 : 0
+      bleu.push(courbe(fil(k), rnd() * 4, W, 12))
+      if (i % 4 === 1) rouge.push(courbe(fil(k + 1 / n), rnd() * 4, W, 12))
+    }
+    return { bleu, rouge }
+  },
 }
 
 /**
  * Géométrie d'un motif : fonction pure, déterministe pour une graine donnée.
+ * `reglages.cambrure` (motif trajectoire seulement) : échelle verticale, 1 par défaut, 0,46 au pied.
  * @returns {{motif:string, largeur:number, hauteur:number, lignes:Array<{famille:'bleu'|'rouge', points:number[], tiret:number, periode:number, decalage:number}>}}
  */
-export function geometrie(motif, largeur, hauteur, graine = 1, lignes = REGLAGES.lignes) {
+export function geometrie(motif, largeur, hauteur, graine = 1, lignes = REGLAGES.lignes, reglages = {}) {
   if (!MOTIFS.includes(motif)) {
     throw new Error(`faisceau : motif inconnu « ${motif} ». Motifs : ${MOTIFS.join(', ')}`)
   }
@@ -279,7 +346,13 @@ export function geometrie(motif, largeur, hauteur, graine = 1, lignes = REGLAGES
   const H = Math.max(1, Number(hauteur) || 1)
   const n = Math.max(1, Math.min(200, Math.round(Number(lignes) || REGLAGES.lignes)))
   const rnd = hasard(graine)
-  const { bleu, rouge } = DESSINS[motif](W, H, n, rnd)
+  let { bleu, rouge } = DESSINS[motif](W, H, n, rnd, reglages)
+  if (BORDS[motif]) {
+    const rndBord = hasard((Number(graine) || 0) + 104729)
+    const fondre = (lignes, pas) => lignes.flatMap((p) => dissoudre(p, W, rndBord, BORDS[motif], pas))
+    bleu = fondre(bleu, 7)
+    rouge = fondre(rouge, 16) // un tiret rouge par morceau environ
+  }
   const rndTirets = hasard((Number(graine) || 0) + 7919)
   const R = REGLAGES.rouge
   const out = []
@@ -296,8 +369,12 @@ export function geometrie(motif, largeur, hauteur, graine = 1, lignes = REGLAGES
 
 /* ------------------------------------------------------------------ couleurs */
 
-export function palette(theme, opacite = 1) {
+export function palette(theme, opacite = 1, encre = false) {
   const sombre = theme === 'sombre'
+  if (encre) {
+    const c = sombre ? REGLAGES.encre.sombre : REGLAGES.encre.clair
+    return { fond: sombre ? REGLAGES.fond.sombre : REGLAGES.fond.clair, bleu: c, rouge: c, alpha: Math.max(0, Math.min(1, opacite)) }
+  }
   const a = (sombre ? REGLAGES.opacite.sombre : REGLAGES.opacite.clair) * Math.max(0, Math.min(1, opacite))
   return {
     fond: sombre ? REGLAGES.fond.sombre : REGLAGES.fond.clair,
@@ -330,6 +407,9 @@ function cheminSVG(p) {
  * Image fixe du faisceau, en SVG. Options : motif, largeur, hauteur, theme ('clair'|'sombre'),
  * graine, opacite, lignes, epaisseur, fond (true par défaut : rectangle de fond du thème),
  * largeurAffichee / hauteurAffichee (ex. '210mm') pour l'impression.
+ * fondu : 'bas' (les lignes s'éteignent sur les 22 % du bas) ou 'gauche' (sur les 40 % de gauche).
+ * encre : true = tout à l'encre du thème (pied de page ; opacité 1 par défaut, passer opacite: 0.1).
+ * cambrure : voir geometrie.
  */
 export function faisceauSVG(options = {}) {
   const {
@@ -342,14 +422,17 @@ export function faisceauSVG(options = {}) {
     lignes = REGLAGES.lignes,
     epaisseur = REGLAGES.epaisseur,
     fond = true,
+    fondu = null,
+    encre = false,
+    cambrure = 1,
     largeurAffichee,
     hauteurAffichee,
   } = options
   const th = theme === 'sombre' || theme === 'dark' ? 'sombre' : 'clair'
   const W = Math.round(largeur)
   const H = Math.round(hauteur)
-  const geo = geometrie(motif, W, H, graine, lignes)
-  const pal = palette(th, opacite)
+  const geo = geometrie(motif, W, H, graine, lignes, { cambrure })
+  const pal = palette(th, opacite, encre)
   const a = Math.round(pal.alpha * 1000) / 1000
   const bleus = geo.lignes.filter((l) => l.famille === 'bleu')
   const rouges = geo.lignes.filter((l) => l.famille === 'rouge')
@@ -357,16 +440,27 @@ export function faisceauSVG(options = {}) {
   const h = hauteurAffichee ?? H
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}" aria-hidden="true" data-faisceau="${motif}" data-theme="${th}" data-graine="${graine}">`
   if (fond) s += `<rect width="${W}" height="${H}" fill="${pal.fond}"/>`
+  // Fondu : dégradé posé sur le trait (pas de masque SVG, mal pris en charge à l'impression).
+  let traitBleu = pal.bleu
+  let traitRouge = pal.rouge
+  if (fondu) {
+    const id = `f-${motif}-${th}-${W}x${H}-${fondu}`
+    const axe = fondu === 'gauche' ? `x1="${r1(W * 0.4)}" y1="0" x2="0" y2="0"` : `x1="0" y1="${r1(H * 0.78)}" x2="0" y2="${H}"`
+    const degrade = (nom, c) => `<linearGradient id="${id}-${nom}" gradientUnits="userSpaceOnUse" ${axe}><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`
+    s += `<defs>${degrade('b', pal.bleu)}${degrade('r', pal.rouge)}</defs>`
+    traitBleu = `url(#${id}-b)`
+    traitRouge = `url(#${id}-r)`
+  }
   s += `<g fill="none" stroke-width="${epaisseur}">`
   // Famille rouge d'abord (sous la nappe), puis la nappe bleue, comme au canevas. L'opacité
   // est posée sur le groupe (un calque) : les croisements ne s'additionnent pas.
-  s += `<g stroke="${pal.rouge}" opacity="${a}">`
+  s += `<g stroke="${traitRouge}" opacity="${a}">`
   for (const l of rouges) {
     s += `<path stroke-dasharray="${l.tiret} ${l.periode - l.tiret}" stroke-dashoffset="${l.decalage}" d="${cheminSVG(l.points)}"/>`
   }
   s += `</g>`
   // Nappe bleue : un seul chemin (chaque sous-chemin repart au début du motif de tirets).
-  s += `<path stroke="${pal.bleu}" opacity="${a}" stroke-dasharray="${REGLAGES.bleu.tiret} ${REGLAGES.bleu.periode - REGLAGES.bleu.tiret}" d="${bleus.map((l) => cheminSVG(l.points)).join('')}"/>`
+  s += `<path stroke="${traitBleu}" opacity="${a}" stroke-dasharray="${REGLAGES.bleu.tiret} ${REGLAGES.bleu.periode - REGLAGES.bleu.tiret}" d="${bleus.map((l) => cheminSVG(l.points)).join('')}"/>`
   s += `</g></svg>`
   return s
 }
@@ -467,7 +561,10 @@ function themeDeLaPage() {
 /**
  * Monte un faisceau animé dans un <canvas>. Options : motif, theme ('auto'|'clair'|'sombre'),
  * graine, opacite, lignes, epaisseur, vitesse (multiplicateur, 1 = 21 px/s), cadence (i/s max),
- * demarrage (true : ×10 qui retombe sur 6 s), revelation (true : 1 200 ms).
+ * demarrage (true : ×10 qui retombe sur 6 s), revelation (true : 1 200 ms),
+ * variante ('auto' | 'tete' | 'pied' | 'panneau') : 'auto' lit data-faisceau-variante sur l'emplacement parent.
+ *   pied    : tout à l'encre du thème, montée plus plate (les 10 % d'opacité viennent de faisceau.css) ;
+ *   panneau : thème sombre forcé quand `theme` vaut 'auto', opacité 75 %.
  * Rend { pause, reprendre, detruire }.
  */
 export function monterFaisceau(canvas, options = {}) {
@@ -485,8 +582,14 @@ export function monterFaisceau(canvas, options = {}) {
     cadence: 60,
     demarrage: true,
     revelation: true,
+    variante: 'auto',
     ...options,
   }
+  if (o.variante === 'auto') o.variante = canvas.closest?.('[data-faisceau-variante]')?.getAttribute('data-faisceau-variante') || 'tete'
+  const pied = o.variante === 'pied'
+  const panneau = o.variante === 'panneau'
+  if (panneau && o.theme === 'auto') o.theme = 'sombre'
+  const reglages = pied ? { cambrure: REGLAGES.cambrurePied } : {}
   if (!MOTIFS.includes(o.motif)) throw new Error(`faisceau : motif inconnu « ${o.motif} ». Motifs : ${MOTIFS.join(', ')}`)
   const ctx = canvas.getContext('2d')
   let echelle = 1
@@ -510,7 +613,8 @@ export function monterFaisceau(canvas, options = {}) {
   const resoudreTheme = () => (o.theme === 'auto' ? themeDeLaPage() : o.theme === 'sombre' || o.theme === 'dark' ? 'sombre' : 'clair')
   const majPalette = () => {
     const th = resoudreTheme()
-    pal = palette(th, o.opacite)
+    pal = palette(th, o.opacite, pied)
+    if (panneau) pal.alpha = REGLAGES.opacitePanneau * Math.max(0, Math.min(1, o.opacite))
     canvas.style.opacity = String(pal.alpha) // les deux familles posées à 40 % comme un seul calque
     canvas.setAttribute('data-faisceau-theme-actif', th) // lisible par les feuilles de style et les tests
   }
@@ -527,7 +631,7 @@ export function monterFaisceau(canvas, options = {}) {
       H = h
       canvas.width = bw
       canvas.height = bh
-      geo = geometrie(o.motif, W, H, o.graine, o.lignes)
+      geo = geometrie(o.motif, W, H, o.graine, o.lignes, reglages)
     }
     echelle = canvas.width / W
   }

@@ -2,7 +2,7 @@
 
 Copie, sans modification, du module commun de la charte v4 :
 `~/Documents/code/ecosystem/_assets/charte-v4-2026-12-02/fondations/faisceau/`
-(`LIVRE.md` : version 1.0.0 du 02/12/2026 ; VERSION = '1.0.0').
+(`LIVRE.md` : version 1.1.0 du 22/12/2026 ; VERSION = '1.1.0').
 
 - 02/12/2026 : première copie de `faisceau.mjs`, `faisceau.d.mts`, `faisceau.css`, `brancher.mjs` et, de `export/`,
   des 14 images `<motif>-bande-<clair|sombre>.svg` que `faisceau.css` référence (repli sans script).
@@ -14,6 +14,9 @@ Copie, sans modification, du module commun de la charte v4 :
   Les SVG produits par `faisceauSVG` (repli, images de partage de `scripts/identite.mjs`) sont identiques à l'octet
   avec les deux versions (7 motifs × 2 thèmes × 3 graines comparés). `faisceau.css` et `brancher.mjs` n'avaient
   pas bougé.
+- 22/12/2026 (`charte-v4-1`) : version 1.1.0, les quatre fichiers et les 16 images `<motif>-bande-*` (ruban compris, que
+  `faisceau.css` référence). Le faisceau de tête sort du conteneur (`data-faisceau-debord="128"`) et se dissout sur les
+  côtés ; celui du pied est à l'encre, 10 %.
 
 Ne pas modifier ces fichiers ici : corriger à la source, puis recopier. `scripts/check-charte.mjs` compare les
 empreintes ci-dessous aux fichiers du dépôt (et à la source commune quand elle est présente sur la machine).
@@ -21,8 +24,8 @@ empreintes ci-dessous aux fichiers du dépôt (et à la source commune quand ell
 Empreintes SHA-256 de la copie en place :
 
 ```
-371c452da4ac1b4bdf4954627acdd53fe0a3bd0635b293824640cee5ba948e80  brancher.mjs
-8ecd372879993422e561b0cd20bd615afee1898ee56238544ed9fea0c6f13363  faisceau.css
-3d22352cf464ad34005c047a73b5f17768063db800169d6b00d0b0f9b806e433  faisceau.d.mts
-e912958fc4e582dde3241943b509cda75256ee148f38e4a59347ba1135ff8964  faisceau.mjs
+10577de5bea4dde5bb1659c09a7682b5e357c286c84348364284756df9ac056a  brancher.mjs
+586017b0df61e8175389bb7e101e00240d17dc3e52deffac457ec6e319ad70e9  faisceau.css
+7660083d115fb30c324481d9409347d64a4201a1647509eebe0a30c26bec8843  faisceau.d.mts
+05766fdd53b5794ec8c72f81e4f0bb979eb1f152ae6772006aa0c87bd54cde5d  faisceau.mjs
 ```
