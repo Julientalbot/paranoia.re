@@ -4,6 +4,7 @@
 // Usage : PLAYWRIGHT_DIR=<node_modules contenant playwright> [CHROMIUM=<chrome>] node scripts/identite.mjs
 //   Chaque visuel est d'abord écrit en SVG (source), puis rendu en PNG par Chromium avec Geist
 //   (fichiers @fontsource-variable du dépôt). Sans PLAYWRIGHT_DIR, seuls les SVG sont écrits.
+//   SEULEMENT=partage : n'écrit que les images de partage des pages (le reste, déposé à la main sur les réseaux, ne bouge pas).
 //
 // Cache : /favicon*, /logo* et /social/* sont servis avec un cache immuable d'un an (vercel.json).
 // Un fichier réécrit sous le même nom resterait ancien chez les visiteurs et dans les caches des réseaux :
@@ -14,7 +15,7 @@
 //
 // Composition (référence spacexsi.com, jetons de src/styles/tokens.css) : page papier #f4f5f6 ou noire,
 // logotype + nom en capitales (Geist 500, +2 %), sur-titre de tête (cobalt en clair, blanc 60 % en sombre),
-// titre Geist 500 sans interlettrage, filet d'une unité avec le tiret rouge, texte à 60 %, faisceau fixe
+// titre Geist 475 à −2 %, texte 14 en 450 à +1 % (poids optique v4.1 du 22/12), filet d'une unité avec le tiret rouge, texte à 60 %, faisceau fixe
 // du moteur commun (src/faisceau/faisceau.mjs, faisceauSVG) sous le filet, en fondu vers la gauche.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,15 +71,15 @@ function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, f
   const tm = 24 * u;
   corps.push(marqueEn(x0, texte.yMarque, tm, t));
   corps.push(`<text x="${x0 + tm + 8 * u}" y="${texte.yMarque + tm * 0.72}" fill="${t.encre}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}" letter-spacing="${0.02 * 14 * u}">PARANOIA</text>`);
-  corps.push(`<text x="${x0}" y="${y}" fill="${t.surtitre}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}">${esc(texte.surtitre)}</text>`);
+  corps.push(`<text x="${x0}" y="${y}" fill="${t.surtitre}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">${esc(texte.surtitre)}</text>`);
   y += 8 * u + 32 * u;
-  for (const l of texte.lignes) { corps.push(`<text x="${x0}" y="${y}" fill="${t.encre}" font-family="${POLICE}" font-weight="500" font-size="${32 * u}">${esc(l)}</text>`); y += 40 * u; }
+  for (const l of texte.lignes) { corps.push(`<text x="${x0}" y="${y}" fill="${t.encre}" font-family="${POLICE}" font-weight="475" letter-spacing="${-0.02 * 32 * u}" font-size="${32 * u}">${esc(l)}</text>`); y += 40 * u; }
   y += 16 * u - 40 * u + 10 * u;
   const filetFin = texte.filetFin ?? W - x0;
   corps.push(`<rect x="${x0}" y="${y}" width="${filetFin - x0}" height="${u}" fill="${t.filet}"/><rect x="${x0}" y="${y}" width="${8 * u}" height="${u}" fill="${SIGNAL}"/>`);
   const yFilet = y;
-  if (texte.sous) { y += 24 * u + 14 * u; corps.push(`<text x="${x0}" y="${y}" fill="${t.encre2}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}">${esc(texte.sous)}</text>`); }
-  corps.push(`<text x="${W - 24 * u}" y="${H - 20 * u}" text-anchor="end" fill="${t.encre2}" font-family="${POLICE}" font-weight="500" font-size="${14 * u}">paranoia.re</text>`);
+  if (texte.sous) { y += 24 * u + 14 * u; corps.push(`<text x="${x0}" y="${y}" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">${esc(texte.sous)}</text>`); }
+  corps.push(`<text x="${W - 24 * u}" y="${H - 20 * u}" text-anchor="end" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 14 * u}" font-size="${14 * u}">paranoia.re</text>`);
   // Blocs avant / après (contenu des anciens visuels) : cartes, la version relue marquée d'une barre cobalt.
   if (demo) {
     let yd = demo.y;
@@ -86,7 +87,7 @@ function composer({ largeur: W, hauteur: H, theme, u, texte, demo, graine = 1, f
       const hb = (b.lignes.length * 24 + 16 + 24) * u;
       corps.push(`<rect x="${demo.x}" y="${yd}" width="${demo.largeur}" height="${hb}" fill="${t.carte}"/>`);
       if (b.retenu) corps.push(`<rect x="${demo.x}" y="${yd}" width="${2 * u}" height="${hb}" fill="${COBALT}"/>`);
-      corps.push(`<text x="${demo.x + 16 * u}" y="${yd + 24 * u}" fill="${t.encre2}" font-family="${POLICE}" font-weight="500" font-size="${12 * u}">${esc(b.titre)}</text>`);
+      corps.push(`<text x="${demo.x + 16 * u}" y="${yd + 24 * u}" fill="${t.encre2}" font-family="${POLICE}" font-weight="450" letter-spacing="${0.01 * 12 * u}" font-size="${12 * u}">${esc(b.titre)}</text>`);
       b.lignes.forEach((l, i) => {
         const yl = yd + 22 * u + 24 * u * (i + 1);
         corps.push(`<text x="${demo.x + 16 * u}" y="${yl}" fill="${t.encre}" font-family="${MONO}" font-size="${13 * u}">${esc(l.texte)}</text>`);
@@ -114,10 +115,10 @@ ${corps.join('\n')}
 
 const FR = { surtitre: 'Confidentialité des prompts IA · pilote privé', lignes: ['Réduire l’exposition avant l’envoi.'], sous: 'Détecter, masquer, relire. Limites documentées.' };
 const carte = (W, H) => composer({ largeur: W, hauteur: H, theme: 'clair', u: 2, texte: { ...FR, x: 72, yMarque: 56, y: Math.round(H * 0.4) } });
-// Accueils du 13/12. Les versions antérieures restent disponibles pour les liens en cache.
+// Accueils du 13/12, charte v4.1 (v5 le 22/12 : poids optique, faisceau 1.1.0). Les versions antérieures restent disponibles pour les liens en cache.
 const PARTAGE = [
-  { fichier: 'social/partage-v4', surtitre: 'Logiciel en développement', lignes: ['Retirer les noms de vos clients', 'd’un texte avant de l’envoyer', 'à une IA.'], sous: 'Avant l’envoi, vérifiez si le contexte peut identifier votre client.' },
-  { fichier: 'social/partage-en-v4', surtitre: 'Software in development', lignes: ['Remove your clients’ names', 'from a text before sending it', 'to an AI.'], sous: 'Before sending, check whether the context could identify your client.' },
+  { fichier: 'social/partage-v5', surtitre: 'Logiciel en développement', lignes: ['Retirer les noms de vos clients', 'd’un texte avant de l’envoyer', 'à une IA.'], sous: 'Avant l’envoi, vérifiez si le contexte peut identifier votre client.' },
+  { fichier: 'social/partage-en-v5', surtitre: 'Software in development', lignes: ['Remove your clients’ names', 'from a text before sending it', 'to an AI.'], sous: 'Before sending, check whether the context could identify your client.' },
 ];
 const VISUELS = [
   ...PARTAGE.map(({ fichier, ...texte }) => ({ fichier, w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, texte: { ...texte, x: 72, yMarque: 56, y: 156 } }), source: false })),
@@ -149,15 +150,17 @@ const ICONES = [
   { fichier: 'social/x-profile-v4', svg: MARQUE, taille: 400 },
 ];
 
+const partageSeul = process.env.SEULEMENT === 'partage';
+if (partageSeul) { VISUELS.splice(PARTAGE.length); ICONES.length = 0; }
 const svgs = new Map(VISUELS.map((v) => [v.fichier, v.svg()]));
 for (const v of VISUELS) if (v.source !== false) fs.writeFileSync(pub(v.fichier + '.svg'), svgs.get(v.fichier));
 for (const ic of ICONES) if (ic.source) fs.writeFileSync(pub(ic.fichier + '.svg'), ic.svg);
-fs.writeFileSync(pub('logo-v4.svg'), motMarque);
+if (!partageSeul) fs.writeFileSync(pub('logo-v4.svg'), motMarque);
 // Anciens noms réécrits au premier passage (sans le point) : remis d'accord avec la règle, contenu identique au -v4.
 // Ils ne sont plus cités par les pages ; les visiteurs qui les ont en cache gardent l'ancienne version.
 const ANCIENS = { 'favicon': 'favicon-v4', 'logo-mark': 'logo-mark-v4', 'logo': 'logo-v4', 'social/linkedin-share': 'social/linkedin-share-v4', 'social/x-card': 'social/x-card-v4' };
 const copierAnciens = (ext) => { for (const [ancien, v4] of Object.entries(ANCIENS)) if (fs.existsSync(pub(v4 + ext)) && (ext === '.png' || !ancien.startsWith('social/'))) fs.copyFileSync(pub(v4 + ext), pub(ancien + ext)); };
-copierAnciens('.svg');
+if (!partageSeul) copierAnciens('.svg');
 
 const dossier = process.env.PLAYWRIGHT_DIR;
 if (!dossier) {
@@ -179,6 +182,6 @@ const rendre = async (svg, w, h, fichier, transparent = false) => {
 };
 for (const v of VISUELS) await rendre(svgs.get(v.fichier), v.w, v.h, v.fichier + '.png');
 for (const ic of ICONES) await rendre(ic.svg.replace(/width="\d+" height="\d+"/, `width="${ic.taille}" height="${ic.taille}"`), ic.taille, ic.taille, ic.fichier + '.png', true);
-await rendre(motMarque.replace('width="760" height="260"', 'width="1520" height="520"'), 1520, 520, 'logo-v4.png');
+if (!partageSeul) await rendre(motMarque.replace('width="760" height="260"', 'width="1520" height="520"'), 1520, 520, 'logo-v4.png');
 await navigateur.close();
-copierAnciens('.png');
+if (!partageSeul) copierAnciens('.png');

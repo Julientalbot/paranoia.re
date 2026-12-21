@@ -28,5 +28,6 @@ réécrit sous le même nom resterait ancien chez les visiteurs et dans les cach
 
 `partage-v2.png` (1200 × 630, image Open Graph et X des pages) porte l'accroche du 09/12 ; `partage.png`, publié le 07/12
 avec l'ancienne accroche, reste en place sous son nom (même règle de cache).
-Les pages citent `favicon-v4.svg` / `favicon-v4.png` et `social/partage-v2.png`. Les couvertures et profils se
+Les pages citent `favicon-v4.svg` / `favicon-v4.png` et, depuis le 22/12 (charte v4.1), `social/partage-v5.png` ou
+`social/partage-en-v5.png`, régénérées seules par `SEULEMENT=partage node scripts/identite.mjs`. Les couvertures et profils se
 téléversent à la main sur LinkedIn et X.

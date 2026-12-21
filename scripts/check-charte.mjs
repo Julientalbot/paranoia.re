@@ -119,7 +119,7 @@ if (fs.existsSync(path.join(sourceFaisceau, 'faisceau.mjs'))) {
 }
 
 // Visuels v4 présents (générés par scripts/identite.mjs), sans le cyan de l'ancienne charte.
-for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v3.png', 'social/partage-v4.png', 'social/partage-en-v4.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
+for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v3.png', 'social/partage-v4.png', 'social/partage-en-v4.png', 'social/partage-v5.png', 'social/partage-en-v5.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
   const chemin = path.join(dist, f);
   verifier(fs.existsSync(chemin), `visuel v4 absent du build : ${f}`);
   if (f.endsWith('.svg') && fs.existsSync(chemin)) verifier(!/9fe8ff|0891b2/i.test(fs.readFileSync(chemin, 'utf8')), `${f} : cyan de l’ancienne charte`);
@@ -176,7 +176,7 @@ for (const p of PAGES) {
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
   // Visuels sous un nom versionné (cache immuable d'un an sur /favicon*, /logo*, /social/*).
   // Image de partage versionnée dans la langue de la page.
-  const partage = `https://paranoia.re/social/partage${p === 'en/index.html' ? '-en' : ''}-v4.png`;
+  const partage = `https://paranoia.re/social/partage${p === 'en/index.html' ? '-en' : ''}-v5.png`;
   verifier(tete.includes(`property="og:image" content="${partage}"`) && tete.includes(`name="twitter:image" content="${partage}"`), `${p} : image de partage attendue ${partage}`);
   verifier(/<link rel="icon" href="\/favicon-v4\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v4\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v4 (nom versionné) attendu`);
 }
@@ -251,6 +251,7 @@ for (const p of PAGES) {
   const attendu = FAISCEAU_TETE[p];
   verifier(p in FAISCEAU_TETE, `${p} : page sans déclaration de faisceau de tête`);
   verifier(JSON.stringify(tete) === JSON.stringify(attendu ? [attendu] : []), `${p} : faisceau de tête attendu ${attendu || 'aucun'}, vu ${tete.join(', ') || 'aucun'}`);
+  verifier(!attendu || /data-faisceau="[^"]*"[^>]*data-faisceau-debord="128"/.test(main), `${p} : le faisceau de tête doit déborder du conteneur (data-faisceau-debord="128")`);
   verifier(/<footer\b[\s\S]*?data-faisceau="[^"]*"[^>]*data-faisceau-variante="pied"/.test(h), `${p} : faisceau du pied absent`);
 }
 verifier(/@media\(prefers-reduced-motion:reduce\)\{[^@]*transition-duration:0s!important/.test(plat), 'mouvement réduit : transitions non coupées');
@@ -446,6 +447,23 @@ if (process.env.PLAYWRIGHT_DIR) {
         vu.push(await pg.evaluate(() => getComputedStyle(document.querySelector('.entete__barre'), '::after').opacity));
       }
       verifier(vu.join() === '0,1,0', `navigateur : filet de l'en-tête : opacité 0, 1, 0 attendue (haut, défilé, haut), vu ${vu.join(', ')}`);
+      await c.close();
+    }
+    // Faisceau de tête plus large que le conteneur, sans défilement horizontal ; faisceau du pied sans couleur.
+    for (const largeur of [1920, 1440, 390]) {
+      const c = await b.newContext({ viewport: { width: largeur, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      await pg.goto(base + '/', { waitUntil: 'load' }); await pg.waitForTimeout(800);
+      await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(800);
+      const v = await pg.evaluate(([tete, pied]) => {
+        const t = document.querySelector(tete).getBoundingClientRect(), f = document.querySelector('.heros .filet').getBoundingClientRect(), cv = document.querySelector(pied);
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let allumes = 0, colores = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 24) { allumes++; if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 12) colores++; }
+        return { gauche: f.left - t.left, droite: t.right - f.right, defile: document.documentElement.scrollWidth - innerWidth, allumes, colores };
+      }, [TETE, PIED]);
+      verifier(v.gauche >= 16 && v.droite >= 16 && v.defile <= 0, `navigateur : ${largeur} px : le faisceau de tête doit dépasser les filets des deux côtés sans défilement horizontal, vu ${JSON.stringify(v)}`);
+      verifier(v.allumes > 0 && v.colores === 0, `navigateur : ${largeur} px : faisceau du pied à l'encre attendu, ${v.colores} pixels colorés sur ${v.allumes}`);
       await c.close();
     }
     // Menu du téléphone (écart n° 3), 390 px : à l'ouverture, transitions d'opacité et de translation de 250 ms,
