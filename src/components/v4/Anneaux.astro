@@ -1,0 +1,7 @@
+---
+// Dessin de tête de /pilote : anneaux concentriques en pointillé, à l'encre 12 %, coupés par le second filet, comme la
+// tête de /contact-sales de la référence (dom/contact-sales.txt : svg text-primary/12). Pas dessiné d'après son fichier :
+// six rayons réguliers. Fixe, décoratif.
+const rayons = [48, 96, 144, 192, 240, 288];
+---
+<div class="anneaux" aria-hidden="true"><svg viewBox="0 0 578 289" width="578" height="289" fill="none" stroke="currentColor" stroke-dasharray="3 3">{rayons.map((r) => <circle cx="289" cy="289" r={r} />)}</svg></div>

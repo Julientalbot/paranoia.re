@@ -1,17 +1,14 @@
 ---
 // Tuile v4 (remplace ArtefactCard) : 231 px modulaires (ou double), marge 24 px, fond de carte ;
-// tête « carré 16 + nom » ; contenu ; pied avec le bouton doux. Les tuiles se collent dans .tuiles.
+// tête « carré noir 16 à pictogramme blanc + nom » ; contenu ; pied avec le bouton doux. Les tuiles se collent dans .tuiles.
 import Bouton from './Bouton.astro';
-interface Props { nom?: string; categorie?: string; href?: string; cta?: string; event?: string; double?: boolean; panneau?: boolean; class?: string; titreId?: string; ariaLabel?: string; }
-const { nom, categorie, href, cta, event, double = false, panneau = false, class: className = '', titreId, ariaLabel } = Astro.props;
+import TeteTuile from './TeteTuile.astro';
+import type { NomPicto } from './Picto.astro';
+interface Props { nom: string; picto: NomPicto; href?: string; cta?: string; event?: string; double?: boolean; panneau?: boolean; class?: string; titreId?: string; ariaLabel?: string; }
+const { nom, picto, href, cta, event, double = false, panneau = false, class: className = '', titreId, ariaLabel } = Astro.props;
 ---
 <article class:list={['tuile', double && 'tuile--double', panneau && 'panneau', className]} aria-labelledby={ariaLabel ? undefined : titreId} aria-label={ariaLabel}>
-  {nom && (
-    <h3 class="tuile__tete" id={titreId}>
-      <span class="tuile__carre" aria-hidden="true"></span><span>{nom}</span>
-      {categorie && <><span class="tuile__sep" aria-hidden="true"></span><span class="tuile__categorie">{categorie}</span></>}
-    </h3>
-  )}
+  <TeteTuile picto={picto} id={titreId}>{nom}</TeteTuile>
   <div class="tuile__corps"><slot /></div>
   {href && cta && <div class="tuile__pied"><Bouton href={href} event={event}>{cta}</Bouton></div>}
 </article>

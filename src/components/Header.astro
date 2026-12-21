@@ -1,6 +1,7 @@
 ---
-// En-tête v4 : fixe, 64 px, fond plein de la page, filet bas d'1 px limité au conteneur, immobile.
-// Logotype à gauche, liens 14/20 500 à 60 %, à droite le bouton plein « Écrire à Julien Talbot ».
+// En-tête v4 : fixe, 64 px, fond plein de la page, filet bas d'1 px limité au conteneur, invisible en
+// haut de page et visible dès qu'elle défile (fondu de 200 ms).
+// Logotype à gauche, liens 14/20 à 60 %, à droite le bouton plein « Écrire à Julien Talbot ».
 // Sous 1024 px : logotype, bouton (court sous 480 px) et bouton menu.
 import Logo from './v4/Logo.astro';
 import Bouton from './v4/Bouton.astro';
@@ -44,6 +45,12 @@ const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 </header>
 
 <script>
+  // Filet de l'en-tête : data-defile dès que la page n'est plus tout en haut.
+  const entete = document.querySelector<HTMLElement>('.entete');
+  const marquerDefilement = () => entete?.toggleAttribute('data-defile', window.scrollY > 0);
+  marquerDefilement();
+  window.addEventListener('scroll', marquerDefilement, { passive: true });
+
   // Menu mobile : aria-expanded, Échap ferme, clic sur un lien ferme, passage ≥ 1024 px ferme.
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const menu = document.getElementById('menu-mobile');

@@ -98,10 +98,10 @@ const productFaq = {
     <section id="concrete" data-section="concrete" class="section conteneur" aria-labelledby="concrete-title">
       <TeteSection surtitre="Fonctionnement" titre="Un bail fictif à résumer." id="concrete-title" picto="trace" />
       <div class="tuiles tuiles--2">
-        <Tuile nom="Avant / après" titreId="tuile-avant-apres">
+        <Tuile nom="Avant / après" picto="echange" titreId="tuile-avant-apres">
           <AvantApres lang="fr" />
         </Tuile>
-        <Tuile nom="Ce que vous faites" titreId="tuile-etapes">
+        <Tuile nom="Ce que vous faites" picto="gestes" titreId="tuile-etapes">
           <p class="tuile__texte">PARANOIA ne se connecte pas à votre IA. Vous pouvez garder ChatGPT, Claude, Gemini ou l’outil de votre choix.</p>
           <Coches label="Les trois gestes" items={etapes} />
         </Tuile>
@@ -128,12 +128,12 @@ const productFaq = {
     <section id="pour-qui" data-section="pour-qui" class="section conteneur" aria-labelledby="pour-qui-title">
       <TeteSection surtitre="Pour qui" titre="Pour les cabinets d’avocats, d’expertise comptable et de conseil RH." id="pour-qui-title" picto="oeil" />
       <div class="tuiles tuiles--2">
-        <Tuile nom="Pour votre cabinet" titreId="tuile-cabinet">
+        <Tuile nom="Pour votre cabinet" picto="cabinet" titreId="tuile-cabinet">
           <p class="tuile__texte">
             Sur un bail, le nom du client figure parfois à plusieurs endroits. PARANOIA vous aide à le remplacer. À vous de vérifier les noms qui auraient pu lui échapper, jusque dans les annexes.
           </p>
         </Tuile>
-        <Tuile nom="Pour vos clients" titreId="tuile-clients" href="/rapports-incidents" cta="Ce qui est envoyé" event="transparency_click">
+        <Tuile nom="Pour vos clients" picto="personne" titreId="tuile-clients" href="/rapports-incidents" cta="Ce qui est envoyé" event="transparency_click">
           <p class="tuile__texte">
             Si un client vous demande ce que l’IA a reçu, vous pouvez lui montrer le texte que vous avez relu puis collé dans l’outil. Vérifiez aussi ce que pourraient contenir les rapports d’erreur.
           </p>
@@ -147,12 +147,13 @@ const productFaq = {
     </section>
 
     <section id="etat" data-section="etat" class="section conteneur" aria-labelledby="etat-title">
-      <TeteSection surtitre="Où en est PARANOIA" titre="PARANOIA est en développement." id="etat-title" picto="liste" />
-      <p class="texte intro-section">
+      <TeteSection surtitre="Où en est PARANOIA" titre="PARANOIA est en développement." id="etat-title" picto="horloge" />
+      <p class="chapeau chapeau--section">
         Des essais sont prévus sur les postes des cabinets. Chaque cabinet signera une convention écrite avec ERGONOMIA avant tout essai. Windows d’abord, puis Mac.
         PARANOIA est développé par ERGONOMIA, la société de Julien Talbot, à La Réunion.
       </p>
       <div class="appel">
+        <hr class="filet" />
         <RangeeAppel surtitre="Transparence" titre="Envoi et rapports d’erreur." texte="Quel texte reçoit l’IA ? Que faut-il vérifier sur les rapports d’erreur avant un essai ?" items={['votre poste', 'l’IA', 'rapports d’erreur']} href="/rapports-incidents" cta="Lire le détail" event="transparency_click" picto="liste" />
       </div>
     </section>

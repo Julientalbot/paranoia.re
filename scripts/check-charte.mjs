@@ -188,7 +188,31 @@ verifier(/\.bascule\{[^}]*width:16px;height:16px/.test(plat), 'bascule de thème
 // Jetons du 03/12 employés là où le premier passage avait écrit des valeurs en dur.
 verifier(/\.entete__barre:+after\{[^}]*background:var\(--v4-filet-entete\)/.test(plat), 'en-tête : filet --v4-filet-entete attendu');
 verifier(/\.panneau\{[^}]*--v4-doux:var\(--v4-doux-panneau\);--v4-doux-survol:var\(--v4-doux-panneau-survol\)/.test(plat), 'panneau : bouton doux --v4-doux-panneau attendu');
-verifier(/\.panneau \.bandeau>span,\.panneau span\.bandeau\{background:var\(--v4-bandeau-panneau\)\}|\.panneau\.bandeau>span,\.panneauspan\.bandeau\{background:var\(--v4-bandeau-panneau\)\}/.test(plat), 'panneau : bandeau --v4-bandeau-panneau attendu');
+// v4.1 (22/12) : un seul bandeau par page, le chapeau du héros ; aucun sur une carte, une tuile ou un panneau, aucune
+// règle qui en prévoie un. Page légale : pas de bandeau, comme /legal/privacy-policy.
+verifier(!/\.(panneau|tuile|carte)[^{},]*\.bandeau/.test(css), 'CSS : bandeau prévu sur une carte, une tuile ou un panneau (réservé au chapeau du héros)');
+for (const p of PAGES) {
+  const h = html[p] || '';
+  const bandeaux = [...h.matchAll(/<(\w+)[^>]*class="([^"]*\bbandeau\b[^"]*)"/g)].map((m) => m[2]);
+  const heros = h.match(/<section class="heros[\s\S]*?<\/section>/)?.[0] || '';
+  const attendu = p === 'mentions-legales/index.html' ? [] : ['chapeau bandeau'];
+  verifier(JSON.stringify(bandeaux) === JSON.stringify(attendu) && (heros.match(/\bbandeau\b/g) || []).length === attendu.length, `${p} : bandeau attendu sur le seul chapeau du héros (${attendu.length}), vu ${bandeaux.length} [${bandeaux.join(' ; ')}]`);
+  // Carrés de 16 px (sur-titres cobalt, têtes de tuile noires) : jamais vides, un pictogramme au trait dans chacun.
+  const carres = (h.match(/class="(tuile|surtitre)__carre"/g) || []).length;
+  const pictos = (h.match(/class="(tuile|surtitre)__carre"[^>]*>\s*<svg class="picto"[^>]*>\s*<path d="M[^"]+"/g) || []).length;
+  verifier(carres === pictos, `${p} : ${carres - pictos} carré(s) de tête sans pictogramme`);
+}
+// Poids optique : jetons 450 / 475 (dérive contrôlée plus haut) et interlettrages posés sur leurs rôles ; plus de police
+// 14 ou 12 écrite en 500 à côté des jetons.
+const regle = (sel, decl) => new RegExp(`(^|[},])${sel}\\{[^}]*${decl}`).test(plat);
+verifier(regle('body', 'letter-spacing:var\\(--v4-vitrine-interlettrage\\)') && regle('\\.titre', 'letter-spacing:var\\(--v4-titre-interlettrage\\)') && regle('\\.chapeau', 'letter-spacing:var\\(--v4-titre-carte-interlettrage\\)') && regle('\\.titre-carte', 'letter-spacing:var\\(--v4-titre-carte-interlettrage\\)'), 'poids optique : interlettrages de la charte v4.1 attendus sur body, .titre, .chapeau et .titre-carte');
+verifier(!/font:500/.test(plat), 'poids optique : une police est encore écrite en 500 hors des jetons');
+// Filet de l'en-tête : invisible en haut de page, visible dès le défilement, fondu de 200 ms.
+verifier(/\.entete__barre:+after\{[^}]*opacity:0;transition:opacityvar\(--v4-duree-menu\)var\(--v4-courbe-entete\)/.test(plat) && /\.entete\[data-defile\]\.entete__barre:+after\{opacity:1\}/.test(plat), 'en-tête : filet à l’opacité 0 en haut de page et 1 au défilement (200 ms) attendu');
+// Listes à coches : case sur la première ligne, interligne du texte (14/24).
+verifier(/\.cochesli\{[^}]*align-items:flex-start;[^}]*font:var\(--v4-vitrine\)/.test(plat), 'listes à coches : case sur la première ligne et texte 14/24 attendus');
+// En-têtes de tableau alignés comme leurs cellules.
+verifier(/\.tableautheadth\{[^}]*text-align:left/.test(plat) && !/\.tableau[^{}]*\{[^}]*text-align:center/.test(plat), 'tableau : en-têtes à gauche, comme les cellules, attendus');
 verifier(/\.console__commande\{[^}]*background:var\(--v4-code\)/.test(plat), 'console : barre de commande --v4-code attendue');
 
 const themeJs = fs.readFileSync(path.join(racine, 'public/js/theme-v4-2.js'), 'utf8');
@@ -409,6 +433,20 @@ if (process.env.PLAYWRIGHT_DIR) {
       verifier(n.piedBouge, `navigateur : ${chemin} : faisceau du pied immobile en mouvement normal`);
       const r = await faisceaux(chemin, true);
       verifier(r.tete && !r.teteBouge && !r.piedBouge, `navigateur : ${chemin} : faisceaux à figer en mouvement réduit`);
+    }
+    // Filet de l'en-tête : opacité 0 en haut, 1 après défilement, 0 de retour en haut.
+    {
+      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      await pg.goto(base + '/', { waitUntil: 'load' });
+      const vu = [];
+      for (const y of [0, 40, 0]) {
+        await pg.evaluate((v) => window.scrollTo(0, v), y); await pg.waitForTimeout(400);
+        vu.push(await pg.evaluate(() => getComputedStyle(document.querySelector('.entete__barre'), '::after').opacity));
+      }
+      verifier(vu.join() === '0,1,0', `navigateur : filet de l'en-tête : opacité 0, 1, 0 attendue (haut, défilé, haut), vu ${vu.join(', ')}`);
+      await c.close();
     }
     // Menu du téléphone (écart n° 3), 390 px : à l'ouverture, transitions d'opacité et de translation de 250 ms,
     // courbe (0, 0, 0.2, 1) ; en mouvement réduit, aucune, le menu est posé d'emblée.

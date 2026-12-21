@@ -1,6 +1,6 @@
 /* Jetons charte v4 de paranoia.re — SEULE source des couleurs, tailles et formes du site.
    Copie de ~/Documents/code/ecosystem/_assets/charte-v4-2026-12-02/fondations/jetons-v4.css
-   (valeurs mesurées sur spacexsi.com le 02/12/2026, propriétaire : l'orchestrateur).
+   (v4.1 : valeurs mesurées sur spacexsi.com le 02/12/2026, révisées le 22/12/2026 ; propriétaire : l'orchestrateur).
    Les noms --v4-* sont gardés tels quels pour que le contrôle de dérive
    (scripts/check-charte.mjs) compare valeur à valeur. Ne pas modifier ici :
    une valeur douteuse se signale, elle ne se corrige pas localement.
@@ -65,13 +65,16 @@
 
   --v4-police: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
   --v4-police-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
-  --v4-titre: 500 32px/40px var(--v4-police);
+  --v4-titre: 475 32px/40px var(--v4-police);
+  --v4-titre-interlettrage: -0.02em;
+  --v4-titre-carte-interlettrage: -0.018em;
+  --v4-vitrine-interlettrage: 0.01em;
   --v4-titre-carte: 400 20px/32px var(--v4-police);
-  --v4-intertitre: 500 24px/32px var(--v4-police);
+  --v4-intertitre: 475 24px/32px var(--v4-police);
   --v4-corps: 400 16px/28px var(--v4-police);
-  --v4-vitrine: 500 14px/24px var(--v4-police);
-  --v4-bouton: 500 14px/20px var(--v4-police);
-  --v4-surtitre: 500 14px/16px var(--v4-police);
+  --v4-vitrine: 450 14px/24px var(--v4-police);
+  --v4-bouton: 450 14px/20px var(--v4-police);
+  --v4-surtitre: 450 14px/16px var(--v4-police);
   --v4-note: 400 12px/16px var(--v4-police);
   --v4-etiquette: 600 11px/15.7px var(--v4-police);
   --v4-nom-offre-interlettrage: 0.02em;

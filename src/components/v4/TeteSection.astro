@@ -1,7 +1,8 @@
 ---
-// En-tête de section v4 : sur-titre à carré cobalt, titre 32/40 500, filet d'1 px à tiret rouge.
+// En-tête de section v4 : sur-titre à carré cobalt, titre 32/40, filet d'1 px à tiret rouge.
 import Surtitre from './Surtitre.astro';
-interface Props { surtitre?: string; titre: string; id?: string; niveau?: 'h2' | 'h3'; picto?: 'trace' | 'bouclier' | 'oeil' | 'liste' | 'cle' | 'courrier'; }
+import type { NomPicto } from './Picto.astro';
+interface Props { surtitre?: string; titre: string; id?: string; niveau?: 'h2' | 'h3'; picto?: NomPicto; }
 const { surtitre, titre, id, niveau = 'h2', picto } = Astro.props;
 const Titre = niveau;
 const avecAction = Astro.slots.has('action');

@@ -1,16 +1,17 @@
 ---
-// Rangée d'appel v4 (remplace xo-path-card) : à gauche sur-titre, titre sur bandeau et bouton ;
+// Rangée d'appel v4 (remplace xo-path-card) : à gauche sur-titre, titre 20/32 sans bandeau et bouton ;
 // à droite la phrase à 60 % et la liste à coches (les anciennes étapes 01 · 02 · 03).
 import Surtitre from './Surtitre.astro';
 import Bouton from './Bouton.astro';
 import Coches from './Coches.astro';
-interface Props { surtitre: string; titre: string; texte: string; items: string[]; href: string; cta: string; event?: string; variante?: 'plein' | 'doux'; picto?: 'trace' | 'bouclier' | 'oeil' | 'liste' | 'cle' | 'courrier'; }
+import type { NomPicto } from './Picto.astro';
+interface Props { surtitre: string; titre: string; texte: string; items: string[]; href: string; cta: string; event?: string; variante?: 'plein' | 'doux'; picto?: NomPicto; }
 const { surtitre, titre, texte, items, href, cta, event, variante = 'doux', picto } = Astro.props;
 ---
 <div class="appel__rangee">
   <div class="appel__gauche">
     <Surtitre picto={picto}>{surtitre}</Surtitre>
-    <h3 class="titre-carte bandeau"><span>{titre}</span></h3>
+    <h3 class="titre-carte">{titre}</h3>
     <Bouton href={href} variante={variante} event={event}>{cta}</Bouton>
   </div>
   <div class="appel__droite">

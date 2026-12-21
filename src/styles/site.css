@@ -1,8 +1,9 @@
-/* paranoia.re — feuille du site, charte v4 (référence spacexsi.com mesurée le 02/12/2026).
+/* paranoia.re — feuille du site, charte v4.1 (référence spacexsi.com mesurée le 02/12/2026, révisée le 22/12/2026 :
+   _design-system/reference/spacexsi-2026-12-22/RELEVE.md).
    Toutes les couleurs, tailles et formes viennent de tokens.css (--v4-*).
    Mesures citées : _design-system/reference/spacexsi-2026-12-02/composants/COMPOSANTS.md
-   et _assets/charte-v4-2026-12-02/mesure/forme/RAPPORT.md (rythme vertical : héros 112 px,
-   sections 152 / 76 px en xl, 100 / 50 px en mobile ; titre 8 px sous le sur-titre ;
+   et _assets/charte-v4-2026-12-02/mesure/forme/RAPPORT.md (rythme vertical : héros 112 px depuis le haut
+   de la page, 96 px au téléphone ; sections 152 px, 96 px au téléphone ; titre 8 px sous le sur-titre ;
    filet ~16 px sous le titre). Rayon 0, aucune ombre, aucun dégradé décoratif. */
 
 /* ---------- Base ---------- */
@@ -15,6 +16,7 @@ body {
   background: var(--v4-fond);
   color: var(--v4-encre);
   font: var(--v4-vitrine);
+  letter-spacing: var(--v4-vitrine-interlettrage); /* hérité par tout le texte 14 ; les autres rôles posent le leur */
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -32,7 +34,7 @@ a {
               fill var(--v4-duree-bouton) var(--v4-courbe-lien),
               stroke var(--v4-duree-bouton) var(--v4-courbe-lien);
 }
-button, input, textarea, select { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; letter-spacing: inherit; color: inherit; }
 img, svg { display: block; }
 ::selection { background: var(--v4-cobalt); color: #ffffff; }
 :focus-visible {
@@ -47,11 +49,11 @@ img, svg { display: block; }
 }
 
 /* Liens dans le texte : pas de soulignement, bordure basse 1 px à 20 %. */
-.lien, .prose a, .texte a {
+.lien, .prose a, .texte a, .chapeau a {
   border-bottom: 1px solid var(--v4-lien-souligne);
   color: var(--v4-encre);
 }
-.lien:hover, .prose a:hover, .texte a:hover { border-bottom-color: var(--v4-encre); }
+.lien:hover, .prose a:hover, .texte a:hover, .chapeau a:hover { border-bottom-color: var(--v4-encre); }
 
 .conteneur {
   width: 100%;
@@ -64,25 +66,23 @@ img, svg { display: block; }
 /* ---------- Typographie ---------- */
 .titre {
   font: var(--v4-titre);
-  letter-spacing: normal;
+  letter-spacing: var(--v4-titre-interlettrage);
   text-wrap: balance;
 }
 .surtitre + .titre, .surtitre-tete + .titre { margin-top: 8px; }
 @media (max-width: 639px) { .titre { font-size: 24px; line-height: 32px; } }
-.titre-carte.bandeau { max-width: var(--v4-colonne-chapeau); }
-
-.titre-carte { font: var(--v4-titre-carte); }
+.titre-carte { font: var(--v4-titre-carte); letter-spacing: var(--v4-titre-carte-interlettrage); text-wrap: pretty; }
 @media (max-width: 639px) { .titre-carte { font-size: 18px; } }
 
-.texte { font: var(--v4-vitrine); color: var(--v4-encre-2); }
+.texte { font: var(--v4-vitrine); color: var(--v4-encre-2); text-wrap: pretty; }
 .texte + .texte { margin-top: 12px; }
-.note { font: var(--v4-note); color: var(--v4-encre-3); }
+.note { font: var(--v4-note); letter-spacing: normal; color: var(--v4-encre-3); }
 .mono { font-family: var(--v4-police-mono); }
 
 /* Nom d'offre : Geist en capitales, 500, +2 %. */
 .nom-offre { text-transform: uppercase; letter-spacing: var(--v4-nom-offre-interlettrage); font-weight: 500; }
 
-/* Sur-titre : carré cobalt 16 px + pictogramme blanc au trait 1 px, 8 px, texte 14/16 500 à 60 %. */
+/* Sur-titre : carré cobalt 16 px + pictogramme blanc au trait 1 px, 8 px, texte 14/16 à 60 %. */
 .surtitre {
   display: flex; align-items: center; gap: 8px;
   font: var(--v4-surtitre); color: var(--v4-encre-2);
@@ -105,19 +105,21 @@ img, svg { display: block; }
   width: var(--v4-tiret-largeur); height: var(--v4-tiret-hauteur);
   background: var(--v4-signal);
 }
-.titre + .filet, .tete-section .filet { margin-top: 16px; }
+.titre + .filet, .heros__tete + .filet, .tete-section .filet { margin-top: 16px; }
 
-/* Texte posé sur bandeau (chaque ligne sur un fond). */
-.bandeau > span, span.bandeau {
+/* Bandeau : un seul par page, le chapeau du héros. Chaque ligne porte un fond ; les fonds se touchent (3 px au-dessus et
+   au-dessous des 26 px de la ligne Geist = 32 px), comme la référence. */
+.bandeau > span {
   background: var(--v4-bandeau);
-  padding: 0 8px;
+  padding: 3px 8px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.chapeau { font: var(--v4-titre-carte); max-width: var(--v4-colonne-chapeau); }
-@media (max-width: 639px) { .chapeau { font-size: 18px; } }
-.carte .bandeau > span, .tuile .bandeau > span, .carte span.bandeau, .tuile span.bandeau { background: var(--v4-carte-incrustee); }
-.panneau .bandeau > span, .panneau span.bandeau { background: var(--v4-bandeau-panneau); }
+.chapeau { font: var(--v4-titre-carte); letter-spacing: var(--v4-titre-carte-interlettrage); max-width: var(--v4-colonne-chapeau); text-wrap: pretty; }
+@media (max-width: 639px) { .chapeau { font-size: 18px; } .bandeau > span { padding-block: 4.5px; } }
+.chapeau.bandeau { padding-right: 8px; } /* place du débord de fin de ligne */
+/* Chapeau de section : même texte, sans fond ni débord, 16 px sous le filet. */
+.chapeau--section { margin-top: 16px; }
 
 /* Étiquette : 11 px, 600, majuscules, +2,5 %, blanc sur cobalt. */
 .etiquette {
@@ -158,7 +160,7 @@ img, svg { display: block; }
 .bouton__chevron .pointe { transition: transform var(--v4-duree-bouton) var(--v4-courbe-sortie); }
 .bouton:hover .bouton__chevron .fut, .bouton:focus-visible .bouton__chevron .fut { opacity: 1; transform: scaleX(1); }
 .bouton:hover .bouton__chevron .pointe, .bouton:focus-visible .bouton__chevron .pointe { transform: translateX(3px); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; }
 
 /* ---------- En-tête fixe 64 px ---------- */
 .entete {
@@ -174,17 +176,20 @@ img, svg { display: block; }
 .entete__barre::after {
   content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 1px;
   background: var(--v4-filet-entete);
+  opacity: 0; transition: opacity var(--v4-duree-menu) var(--v4-courbe-entete);
 }
+/* Filet invisible en haut de page, visible dès que la page défile (data-defile, posé par Header.astro). */
+.entete[data-defile] .entete__barre::after { opacity: 1; }
 @media (max-width: 639px) { .entete__barre::after { left: 16px; right: 16px; } }
 .marque { display: inline-flex; align-items: center; gap: 8px; font: var(--v4-vitrine); color: var(--v4-encre); }
 .marque__logo { width: 24px; height: 24px; }
-.nav { display: flex; align-items: center; gap: 0; margin-left: 24px; }
+.nav { display: flex; align-items: center; gap: 0; }
 .nav a {
   padding: 6px 16px; font: var(--v4-bouton); color: var(--v4-encre-2);
   transition: color var(--v4-duree-bouton) var(--v4-courbe-lien), opacity var(--v4-duree-bouton) var(--v4-courbe-lien);
 }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--v4-encre); }
-.entete__droite { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.entete__droite { margin-left: auto; display: flex; align-items: center; gap: 16px; }
 .entete__menu-bouton { display: none; }
 .cta-court { display: none; }
 .menu-mobile { display: none; }
@@ -227,22 +232,35 @@ img, svg { display: block; }
 }
 
 /* ---------- Sections et rythme ---------- */
-.heros { padding-top: 112px; }
+/* Le héros part du haut de la page, sous l'en-tête fixe : 112 px, moins les 64 px que réserve body. */
+.heros { padding-top: calc(112px - var(--v4-entete)); }
 .section { padding-top: 152px; }
-main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
-@media (max-width: 1023px) {
-  .heros { padding-top: 64px; }
-  .section { padding-top: 100px; }
-  main > .section:last-child, main > section:last-child { padding-bottom: 50px; }
+main > :last-child { padding-bottom: 103px; }
+@media (max-width: 639px) {
+  .heros { padding-top: calc(96px - var(--v4-entete)); }
+  .section { padding-top: 96px; }
+  main > :last-child { padding-bottom: 64px; }
 }
-.heros .titre { max-width: 760px; }
-.heros__chapeau { margin-top: 24px; }
+/* À partir de 1280 px, la tête réserve deux lignes de titre : le filet tombe à la même hauteur sur chaque page. */
+@media (min-width: 1280px) { .heros__tete { min-height: 104px; display: flex; flex-direction: column; justify-content: flex-end; } }
+.heros .titre { max-width: 768px; }
+.heros__chapeau { position: relative; margin-top: 15px; }
+.heros--legal .heros__chapeau { margin-top: 24px; }
+/* Tête de /contact-sales : bloc de 231 px entre les deux filets, anneaux à droite, coupés par le second filet. */
+.heros--formulaire .heros__chapeau { min-height: calc(var(--v4-bloc) - 15px); padding-bottom: 16px; }
+.heros--formulaire .heros__chapeau > :not(.anneaux) { position: relative; }
+.anneaux {
+  position: absolute; inset: -15px 0 0 50%; overflow: hidden; pointer-events: none;
+  color: color-mix(in srgb, var(--v4-encre) 12%, transparent);
+}
+.anneaux svg { position: absolute; bottom: 0; left: 50%; max-width: none; transform: translateX(-50%); }
+@media (max-width: 639px) { .anneaux svg { left: 100%; } }
 .heros .actions { margin-top: 16px; }
 .heros .coches--ligne { margin-top: 16px; }
 .tete-section { margin-bottom: 0; }
 .tete-section--avec-action { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 24px; }
 .tete-section--avec-action .filet { grid-column: 1 / -1; }
-.intro-section { margin-top: 24px; max-width: var(--v4-colonne-chapeau); }
+.intro-section { margin-top: 32px; max-width: var(--v4-colonne-chapeau); }
 
 /* Héros en deux colonnes (texte + artefact). */
 .heros--partage .heros__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
@@ -257,8 +275,8 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
   .faisceau[data-faisceau][data-faisceau] { --faisceau-image-clair: none; --faisceau-image-sombre: none; }
 }
 
-.heros .faisceau[data-faisceau] { margin-top: 24px; }
-.heros .faisceau + .heros__chapeau { position: relative; z-index: 1; margin-top: 0; }
+.heros .filet--faisceau { z-index: 1; }
+.heros .filet--faisceau + .heros__chapeau { z-index: 1; }
 .pied .faisceau[data-faisceau] { position: absolute; inset: 0 0 auto 0; }
 
 /* ---------- Cartes, tuiles, panneau ---------- */
@@ -274,16 +292,18 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 @media (max-width: 767px) { .tuiles { --colonnes: 1; } }
 .tuile {
   display: flex; flex-direction: column; gap: 16px;
-  min-height: var(--v4-bloc); padding: var(--v4-marge-carte);
+  padding: var(--v4-marge-carte);
   background: var(--v4-carte); color: var(--v4-encre);
 }
+@media (min-width: 1024px) { .tuile { min-height: var(--v4-bloc); } }
 .tuile--double { min-height: calc(var(--v4-bloc) * 2 + var(--v4-rainure)); }
 .tuile__tete { display: flex; align-items: center; gap: 8px; font: var(--v4-vitrine); }
-.tuile__carre { flex: none; width: 16px; height: 16px; background: var(--v4-encre); }
-.tuile__sep { width: 1px; height: 16px; background: var(--v4-filet); }
-.tuile__categorie { color: var(--v4-encre-2); }
+/* Carré noir à pictogramme blanc ; en sombre, blanc 24 % à pictogramme blanc (dom/safety.txt : dark:bg-white/24). */
+.tuile__carre { flex: none; width: 16px; height: 16px; background: #000000; color: #ffffff; }
+:root[data-theme="dark"] .tuile__carre { background: color-mix(in srgb, var(--v4-encre) 24%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tuile__carre { background: color-mix(in srgb, var(--v4-encre) 24%, transparent); } }
 .tuile__titre { font: var(--v4-vitrine); color: var(--v4-encre); }
-.tuile__texte { font: var(--v4-vitrine); color: var(--v4-encre-2); }
+.tuile__texte { font: var(--v4-vitrine); color: var(--v4-encre-2); text-wrap: pretty; }
 .tuile__corps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .tuile__pied { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
@@ -316,26 +336,27 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 }
 .rangee--2 { grid-template-columns: 176px minmax(0, 1fr); }
 .rangee__cle { color: var(--v4-encre-2); }
-.rangee__titre { color: var(--v4-encre); }
-.rangee__texte { color: var(--v4-encre-2); }
+.rangee__titre { font-weight: inherit; color: var(--v4-encre); text-wrap: pretty; }
+.rangee__texte { color: var(--v4-encre-2); text-wrap: pretty; }
 @media (max-width: 767px) {
-  .rangee, .rangee--2 { grid-template-columns: 1fr; gap: 4px; padding: 20px 16px; }
+  .rangee, .rangee--2 { grid-template-columns: 1fr; gap: 4px; padding: var(--v4-marge-carte); }
 }
 
 /* ---------- Tableau comparatif (référence : COMPOSANTS.md l. 33, dom/article.txt l. 125-160,
    news-grok-4-7--tableau_comparatif.png et --tableau_ligne.png) ----------
    Conteneur qui défile en largeur, avec un débord de 16 px sous 1024 px (overflow-x-auto, --bleed 16 px).
-   En-têtes de colonne centrés, 14/20 500 (12/16 sous 640 px), padding 12 × 8 ; sous-libellé 400 à 50 %.
+   En-têtes de colonne alignés sur leurs cellules, à gauche (la référence centre les siens au-dessus de chiffres centrés ;
+   ici les cellules sont des phrases), 14/20 (12/16 sous 640 px), padding 12 × 8 ; sous-libellé 400 à 50 %.
    Libellé de ligne à gauche, 14/20 400 à 100 % (12/20 sous 640 px). Autres cellules à 60 %.
    Filet bas de 1 px à 10 % ; 25 % au-dessus du premier bloc.
    Colonne retenue : fond de carte, valeurs à 100 %, barre cobalt de 2 px en tête (cellule d'en-tête). */
 .tableau-defile { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
 @media (max-width: 1023px) { .tableau-defile { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } }
-.tableau { width: 100%; border-collapse: collapse; font: 400 12px/20px var(--v4-police); color: var(--v4-encre-2); }
+.tableau { width: 100%; border-collapse: collapse; font: 400 12px/20px var(--v4-police); letter-spacing: normal; color: var(--v4-encre-2); }
 .tableau tr { border-bottom: 1px solid var(--v4-filet-tableau); }
 .tableau tbody tr:first-child { border-top: 1px solid var(--v4-filet-tableau-fort); }
-.tableau thead th { padding: 12px 4px; text-align: center; vertical-align: bottom; font: 500 12px/16px var(--v4-police); color: var(--v4-encre); }
-.tableau thead th:first-child { text-align: left; padding-left: 0; }
+.tableau thead th { padding: 12px 4px; text-align: left; vertical-align: bottom; font: 450 12px/16px var(--v4-police); letter-spacing: var(--v4-vitrine-interlettrage); color: var(--v4-encre); }
+.tableau thead th:first-child { padding-left: 0; }
 .tableau tbody th { padding: 12px 8px 12px 0; text-align: left; vertical-align: top; font-weight: 400; color: var(--v4-encre); }
 .tableau td { padding: 12px 4px; text-align: left; vertical-align: top; }
 .tableau .sous { display: block; font: 400 12px/16px var(--v4-police); color: var(--v4-encre-3); }
@@ -343,11 +364,11 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 .tableau thead .est-retenue::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--v4-cobalt); }
 .tableau .meilleur { font-weight: 500; color: var(--v4-encre); }
 /* Transparence : tableau des flux sous l'introduction. */
-.tableau-defile--rapports { margin-top: 32px; margin-bottom: 32px; }
+.tableau-defile--rapports { margin-top: 48px; margin-bottom: 48px; }
 .tableau--rapports { min-width: 640px; } /* quatre colonnes : sous 640 px, le tableau défile en largeur, comme celui de la référence */
 .tableau--rapports td:nth-child(2) { width: 30%; }
 /* Exemples (accueil) : deux colonnes de texte de même largeur, la retenue à droite. */
-.tableau--cas { margin-top: 24px; }
+.tableau--cas { margin-top: 16px; }
 .tableau--cas td { width: 42%; }
 @media (min-width: 640px) {
   .tableau { font-size: 14px; }
@@ -357,35 +378,43 @@ main > .section:last-child, main > section:last-child { padding-bottom: 76px; }
 }
 
 /* ---------- Liste à coches ---------- */
-.coches { display: grid; }
-.coches li { display: flex; align-items: center; gap: 8px; font: 500 14px/32px var(--v4-police); color: var(--v4-encre); }
+/* 14/24 et 8 px entre les éléments : une ligne fait 32 px, comme la référence ; une phrase longue garde l'interligne du
+   texte. La case se centre sur la première ligne (4 px + 16 px + 4 px). */
+.coches { display: grid; row-gap: 8px; }
+.coches li { display: flex; align-items: flex-start; gap: 8px; font: var(--v4-vitrine); color: var(--v4-encre); text-wrap: pretty; }
 .coches__case {
-  flex: none; display: grid; place-items: center; width: 16px; height: 16px;
+  flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 4px;
   background: color-mix(in srgb, var(--v4-encre) 16%, transparent); color: var(--v4-encre);
 }
 :root:not([data-theme="dark"]) .coches__case { background: var(--v4-carte); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .coches__case { background: color-mix(in srgb, var(--v4-encre) 16%, transparent); } }
 .tuile .coches__case, .carte .coches__case { background: var(--v4-carte-incrustee); }
 .coches__case svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1; fill: none; }
-.coches--ligne { display: flex; flex-wrap: wrap; column-gap: 24px; }
+@media (min-width: 640px) { .coches--ligne { display: flex; flex-wrap: wrap; column-gap: 32px; } }
+/* Liste posée directement sous le filet d'une section : même place et même largeur qu'un chapeau de section. */
+.tete-section + .coches { margin-top: 16px; max-width: var(--v4-colonne-chapeau); }
 
 /* ---------- Bloc d'appel (rangées « choisir comment commencer ») ---------- */
 .appel { display: grid; }
-.appel__rangee { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px 0 48px; }
+.appel__rangee { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 15px 0 48px; }
 .appel__rangee + .appel__rangee { border-top: 0; }
+.appel__gauche > .texte { max-width: 480px; margin-top: 0; }
+.appel__gauche > .surtitre { line-height: 24px; }
 .appel__gauche { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .appel__droite { display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 767px) { .appel__rangee { grid-template-columns: 1fr; gap: 24px; } }
 
 /* ---------- Champs ---------- */
-.formulaire { display: grid; gap: 16px; width: 100%; max-width: 560px; }
-.champ { display: grid; gap: 4px; }
+.formulaire { display: grid; gap: 32px; width: 100%; }
+.champ { display: grid; gap: 8px; }
 .champ__libelle { font: var(--v4-vitrine); color: var(--v4-encre-2); }
 .champ__saisie {
   width: 100%; height: var(--v4-hauteur-bouton); padding: 0 8px; margin: 0;
   background: transparent; border: 1px solid var(--v4-bordure); border-radius: var(--v4-rayon);
-  font: 500 14px/20px var(--v4-police); color: var(--v4-encre);
+  font: var(--v4-bouton); color: var(--v4-encre);
 }
+/* 16 px au téléphone, comme la référence : le navigateur n'agrandit pas la page à la saisie. */
+@media (max-width: 639px) { .champ__saisie { font-size: 16px; } }
 textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resize: vertical; }
 .champ__saisie:focus-visible { border-color: var(--v4-encre-3); }
 .formulaire__piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -418,7 +447,7 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .avant-apres { display: grid; gap: 8px; }
 .avant-apres__bloc {
   padding: 12px 16px; background: var(--v4-carte-incrustee);
-  font: 500 14px/24px var(--v4-police); color: var(--v4-encre);
+  font: var(--v4-vitrine); color: var(--v4-encre); text-wrap: pretty;
 }
 .avant-apres__bloc { position: relative; }
 .avant-apres__bloc.est-relu::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--v4-cobalt); }
@@ -426,10 +455,10 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 /* Onglets (ancien ModeTabs) */
 .onglets { display: flex; flex-wrap: wrap; gap: 1px; }
 /* Onglets de la référence (dom/article.txt l. 109-113, role=tablist) : boutons collés (gap 1 px), h-7 (28 px), px-2.5,
-   12/16 500, fond de carte, texte à 60 % puis 100 % au survol ; onglet actif plein d'encre, texte couleur de fond. */
+   12/16, fond de carte, texte à 60 % puis 100 % au survol ; onglet actif plein d'encre, texte couleur de fond. */
 .onglet {
   height: 28px; padding: 0 10px; border: 0; cursor: pointer;
-  font: 500 12px/16px var(--v4-police); background: var(--v4-carte); color: var(--v4-encre-2);
+  font: 450 12px/16px var(--v4-police); background: var(--v4-carte); color: var(--v4-encre-2);
   transition: color var(--v4-duree-bouton) var(--v4-courbe), background-color var(--v4-duree-bouton) var(--v4-courbe);
 }
 .onglet:hover { color: var(--v4-encre); }
@@ -456,13 +485,13 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .repere { color: var(--v4-signal); font: var(--v4-vitrine); }
 
 /* ---------- Prose (mentions légales) ---------- */
-.prose { max-width: var(--v4-colonne-legal); font: var(--v4-corps); color: var(--v4-encre); }
-.prose h2 { font: var(--v4-intertitre); letter-spacing: -0.01em; margin: 48px 0 16px; }
+.prose { max-width: var(--v4-colonne-legal); font: var(--v4-corps); letter-spacing: normal; color: var(--v4-encre); }
+.prose h2 { font: var(--v4-intertitre); letter-spacing: var(--v4-titre-interlettrage); margin: 48px 0 16px; }
 .prose p + p { margin-top: 16px; }
 
 /* ---------- Pied ---------- */
-.pied { position: relative; margin-top: 152px; padding-bottom: 48px; overflow: hidden; }
-@media (max-width: 1023px) { .pied { margin-top: 100px; } }
+/* Le faisceau occupe les 232 px au-dessus du filet du pied, puis passe derrière le début du texte. */
+.pied { position: relative; padding: 232px 0 48px; overflow: hidden; }
 .pied .conteneur { position: relative; }
 /* Grille du pied de la référence (dom/home.txt) : marque | liens, 1,1 fr / 2,4 fr, écart 64 px ; colonnes
    de liens en largeur de contenu, calées à droite, écart (50cqw − 351,27 px) / 3 ; 15 px sous le filet ;
@@ -470,7 +499,7 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .pied__haut { display: grid; gap: 48px; padding-top: 15px; container-type: inline-size; }
 .pied__liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
 .pied__marque { display: grid; gap: 8px; align-content: start; }
-.pied__phrase { color: var(--v4-encre-2); max-width: 340px; }
+.pied__phrase { color: var(--v4-encre-2); max-width: 340px; text-wrap: balance; }
 .pied__col h2 { font: var(--v4-vitrine); color: var(--v4-encre); }
 .pied__col a { display: block; font: var(--v4-vitrine); color: var(--v4-encre-2); white-space: nowrap; }
 .pied__col a:hover { color: var(--v4-encre); }
@@ -487,6 +516,7 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
 .pied__bas { display: flex; flex-direction: column; gap: 16px; padding-top: 15px; }
 .pied__editeur { color: var(--v4-encre); }
 .pied__editeur a { color: var(--v4-encre-2); }
+:lang(fr) .pied__editeur a { margin-left: 0.08em; } /* l'apostrophe et la capitale, de deux couleurs, se touchaient */
 .pied__editeur a:hover { color: var(--v4-encre); }
 .pied__reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 @media (min-width: 640px) { .pied__liens { grid-template-columns: repeat(3, minmax(0, 1fr)); } .filet--second { margin-top: 64px; } }
@@ -538,8 +568,8 @@ textarea.champ__saisie { height: auto; min-height: 96px; padding: 6px 8px; resiz
   .avant-apres { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 .tuiles + .tuiles, .tuiles + .console, .console + .tuiles { margin-top: var(--v4-rainure); }
-.intro-actions { margin-top: 16px; }
-.intro-section + .appel, .intro-actions + .appel { margin-top: 24px; }
+.filet + .intro-section, .intro-actions { margin-top: 16px; }
+.chapeau--section + .appel { margin-top: 48px; }
 .intro-section + .tuiles, .intro-section + .carte, .intro-actions + .tuiles, .intro-actions + .panneau { margin-top: 24px; }
 .carte--carte-exposition { display: grid; gap: 16px; }
 .limite { display: flex; flex-wrap: wrap; gap: 8px; font: var(--v4-vitrine); }

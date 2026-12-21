@@ -5,16 +5,13 @@
 // compare le site construit (dist/) à cette table et la table au squelette versionné de la référence
 // (scripts/structure/reference-spacexsi.json). Ajouter, retirer ou déplacer un bloc demande de changer cette table.
 //
-// Rôles de la tête, dans l'ordre du document : surtitre (p.surtitre-tete), titre (h1), filet (hr.filet),
+// Rôles de la tête, dans l'ordre du document : surtitre (p.surtitre-tete), titre (h1), filet (hr.filet ; le second est sous le
+// faisceau, ou sous le chapeau sur /contact-sales),
 // faisceau:<motif> (div.faisceau de tête), chapeau (p.chapeau), actions:<nombre de boutons> (div.actions),
 // coches (ul.coches--ligne). Dans la référence, faisceau sans motif (relevé DOM) et actions sans nombre.
 
 // Motif du faisceau de tête par gabarit (comme julientalbot.com ; /safety : voir check-charte.mjs, FAISCEAU_TETE).
 export const MOTIF_PAR_GABARIT = { enterprise: 'rangees', safety: 'rangees', 'contact-sales': null, 'privacy-policy': null };
-
-// Écarts de tête communs aux pages sur /enterprise et /safety : la référence pose un second filet entre le faisceau
-// et le chapeau ; le héros de paranoia.re n'en a qu'un, sous le titre (hérité de la charte v4, hors de cette passe).
-const SECOND_FILET = 'second filet de la référence (sous le faisceau, au-dessus du chapeau) absent du héros de paranoia.re : hérité, signalé dans paranoia-5/RAPPORT.md';
 
 export const PAGES = {
   'index.html': {
@@ -32,8 +29,8 @@ export const PAGES = {
       customers: 'logos de clients : aucun client, aucune version installée (CONTROLE.md, point 5)',
       quotes: 'citations de clients : rien à citer (CONTROLE.md, point 5)',
     },
-    tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'chapeau', 'actions:2', 'coches'],
-    ecartsTete: { filet: SECOND_FILET, coches: 'trois coches « en bref » sous les actions (passe 2), sans équivalent dans la référence' },
+    tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'filet', 'chapeau', 'actions:2', 'coches'],
+    ecartsTete: { coches: 'trois coches « en bref » sous les actions (passe 2), sans équivalent dans la référence' },
     fin: { section: 'cta', contient: 'formulaire' },
   },
   'en/index.html': {
@@ -51,8 +48,8 @@ export const PAGES = {
       quotes: 'rien à citer (comme l’accueil français)',
       security: 'les limites sont présentées avec le bail, avant le détail de la mise en service',
     },
-    tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'chapeau', 'actions:2', 'coches'],
-    ecartsTete: { filet: SECOND_FILET, coches: 'trois coches « in brief », comme l’accueil français' },
+    tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'filet', 'chapeau', 'actions:2', 'coches'],
+    ecartsTete: { coches: 'trois coches « in brief », comme l’accueil français' },
     fin: { section: 'renvoi-fr', contient: 'lien' },
   },
   'rapports-incidents/index.html': {
@@ -69,8 +66,8 @@ export const PAGES = {
       'model-cards': 'fiches de modèles : PARANOIA n’est pas un modèle d’IA',
       lifecycle: 'cycle de vie des modèles : sans objet pour un logiciel installé sur le poste',
     },
-    tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'chapeau', 'actions:2'],
-    ecartsTete: { filet: SECOND_FILET },
+    tete: ['surtitre', 'titre', 'filet', 'faisceau:rangees', 'filet', 'chapeau', 'actions:2'],
+    ecartsTete: {},
     fin: { section: 'contact', contient: 'actions' },
   },
   'pilote/index.html': {
@@ -82,9 +79,8 @@ export const PAGES = {
       { section: 'contact', ref: 'formulaire' },
     ],
     omis: {},
-    tete: ['surtitre', 'titre', 'filet', 'chapeau', 'actions:2'],
+    tete: ['surtitre', 'titre', 'filet', 'chapeau', 'actions:2', 'filet'],
     ecartsTete: {
-      filet: 'la référence pose un second filet sous le chapeau ; le héros de paranoia.re n’en a qu’un, sous le titre (hérité)',
       actions: 'deux boutons sous le chapeau (vers le formulaire et vers /rapports-incidents) : la référence n’en a pas, son formulaire suit la tête',
     },
     fin: { section: 'contact', contient: 'formulaire' },

@@ -1,0 +1,7 @@
+---
+// Tête de tuile v4 : carré noir de 16 px à pictogramme blanc (blanc 24 % en sombre), 8 px, nom 14/24.
+import Picto, { type NomPicto } from './Picto.astro';
+interface Props { picto: NomPicto; id?: string; niveau?: 'h3' | 'p'; }
+const { picto, id, niveau: Balise = 'h3' } = Astro.props;
+---
+<Balise class="tuile__tete" id={id}><span class="tuile__carre" aria-hidden="true"><Picto nom={picto} /></span><span><slot /></span></Balise>
