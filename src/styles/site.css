@@ -235,11 +235,15 @@ img, svg { display: block; }
 /* Le héros part du haut de la page, sous l'en-tête fixe : 112 px, moins les 64 px que réserve body. */
 .heros { padding-top: calc(112px - var(--v4-entete)); }
 .section { padding-top: 152px; }
-main > :last-child { padding-bottom: 103px; }
+/* Du dernier contenu à la première ligne du faisceau du pied (8 px sous le haut du pied, 6 px au téléphone), captures de la
+   référence : 120 px sur /enterprise, 191 à 195 px sur /safety et /legal (.fin-detail) à 1440 px ; 91 à 99 px à 390 px. */
+main > :last-child { padding-bottom: 112px; }
+main.fin-detail > :last-child { padding-bottom: 183px; }
+main > :last-child .appel__rangee:last-child { padding-bottom: 0; }
 @media (max-width: 639px) {
   .heros { padding-top: calc(96px - var(--v4-entete)); }
   .section { padding-top: 96px; }
-  main > :last-child { padding-bottom: 64px; }
+  main > :last-child, main.fin-detail > :last-child { padding-bottom: 93px; }
 }
 /* À partir de 1280 px, la tête réserve deux lignes de titre : le filet tombe à la même hauteur sur chaque page. */
 @media (min-width: 1280px) { .heros__tete { min-height: 104px; display: flex; flex-direction: column; justify-content: flex-end; } }

@@ -469,6 +469,25 @@ if (process.env.PLAYWRIGHT_DIR) {
       verifier(Math.abs(v.piedGauche) <= 1 && v.pointe <= 1 && v.pointe >= -8, `navigateur : ${largeur} px : le faisceau du pied doit aller du bord gauche de la page à la fin du filet, vu départ ${v.piedGauche} px, pointe à ${v.pointe} px du bout du filet`);
       await c.close();
     }
+    // Air entre le dernier contenu et la première ligne du faisceau du pied, relevé sur les captures de la référence
+    // (1440 px : 120 sur /enterprise, 191 à 195 sur /safety et /legal ; 390 px : 91 à 99), à 8 px près.
+    for (const [largeur, cas] of [[1440, { '/': 120, '/en': 120, '/pilote': 120, '/rapports-incidents': 191, '/mentions-legales': 191 }], [390, { '/': 99, '/en': 99, '/pilote': 99, '/rapports-incidents': 99, '/mentions-legales': 99 }]]) {
+      const c = await b.newContext({ viewport: { width: largeur, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
+      await c.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      for (const [chemin, attendu] of Object.entries(cas)) {
+        await pg.goto(base + chemin, { waitUntil: 'load' }); await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(800);
+        const air = await pg.evaluate((pied) => {
+          const cv = document.querySelector(pied), r = cv.getBoundingClientRect(), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+          let i = 3; while (i < d.length && d[i] <= 24) i += 4;
+          const ligne = r.top + Math.floor((i - 3) / 4 / cv.width) * r.height / cv.height;
+          const bas = Math.max(...[...document.querySelectorAll('main :is(p, a, button, li, h2, input, textarea)')].filter((e) => e.getClientRects().length && getComputedStyle(e).position !== 'absolute').map((e) => e.getBoundingClientRect().bottom));
+          return ligne - bas;
+        }, PIED);
+        verifier(Math.abs(air - attendu) <= 8, `navigateur : ${chemin} à ${largeur} px : ${attendu} px attendus entre le dernier contenu et le faisceau du pied, vu ${air}`);
+      }
+      await c.close();
+    }
     // Menu du téléphone (écart n° 3), 390 px : à l'ouverture, transitions d'opacité et de translation de 250 ms,
     // courbe (0, 0, 0.2, 1) ; en mouvement réduit, aucune, le menu est posé d'emblée.
     const menu = async (reduit) => {
