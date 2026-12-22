@@ -41,24 +41,25 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 // Logotype existant (carré à coins arrondis + « P » Arial Black + point), dessin d'origine (origin/main,
 // public/logo-mark.svg, favicon.svg, logo.svg : mêmes coordonnées et rayons), sans couleur.
 // RÈGLE UNIQUE PARANOIA : le point prend toujours la couleur du « P » (la contre-forme de la tuile) :
-// tuile noire → P et point blancs ; tuile blanche → P et point noirs ; mot-symbole → texte et point de même couleur.
+// tuile blanche → P et point noirs (carré clair, décision de Julien du 22/12/2026) ; tuile sombre → P et point blancs ; mot-symbole → texte et point de même couleur.
+// Favicon : lettre et point agrandis de 1,35 autour de leur centre, la tuile blanche ne se voyant pas sur un onglet clair.
 const POINT = { marque: { cx: 96, cy: 89, r: 11 }, favicon: { cx: 98, cy: 90, r: 11 } }; // favicon : 49/45/5,5 sur 64, ×2
-const marque = (taille, rx, fond, lettre, point = POINT.marque) => `<svg xmlns="http://www.w3.org/2000/svg" width="${taille}" height="${taille}" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+const marque = (taille, rx, fond, lettre, point = POINT.marque, agrandi = false) => `<svg xmlns="http://www.w3.org/2000/svg" width="${taille}" height="${taille}" viewBox="0 0 128 128" role="img" aria-labelledby="title">
   <title id="title">Paranoia</title>
   <rect width="128" height="128" rx="${rx}" fill="${fond}"/>
-  <text x="28" y="91" fill="${lettre}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text>
-  <circle cx="${point.cx}" cy="${point.cy}" r="${point.r}" fill="${lettre}"/>
+  ${agrandi ? '<g transform="translate(64 64) scale(1.35) translate(-69 -65)">' : ''}<text x="28" y="91" fill="${lettre}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text>
+  <circle cx="${point.cx}" cy="${point.cy}" r="${point.r}" fill="${lettre}"/>${agrandi ? '</g>' : ''}
 </svg>
 `;
 const motMarque = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260" role="img" aria-labelledby="title">
   <title id="title">Paranoia</title>
-  <rect width="760" height="260" fill="#000000"/>
-  <text x="58" y="166" fill="#ffffff" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900">Paranoia</text>
-  <circle cx="636" cy="145" r="21" fill="#ffffff"/>
+  <rect width="760" height="260" fill="#ffffff"/>
+  <text x="58" y="166" fill="#000000" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900">Paranoia</text>
+  <circle cx="636" cy="145" r="21" fill="#000000"/>
 </svg>
 `;
-// Logotype posé dans une composition : même dessin, tuile à l'encre, P et point couleur du fond.
-const marqueEn = (x, y, taille, t) => `<svg x="${x}" y="${y}" width="${taille}" height="${taille}" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="${t.encre}"/><text x="28" y="91" fill="${t.fond}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text><circle cx="${POINT.marque.cx}" cy="${POINT.marque.cy}" r="${POINT.marque.r}" fill="${t.fond}"/></svg>`;
+// Logotype posé dans une composition : même dessin, tuile au fond du bandeau, P et point à l'encre.
+const marqueEn = (x, y, taille, t) => `<svg x="${x}" y="${y}" width="${taille}" height="${taille}" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="${t.bandeau}"/><text x="28" y="91" fill="${t.encre}" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="82" font-weight="900">P</text><circle cx="${POINT.marque.cx}" cy="${POINT.marque.cy}" r="${POINT.marque.r}" fill="${t.encre}"/></svg>`;
 
 /**
  * Composition v4 d'un visuel. u = unité (1 px de la référence à cette échelle).
@@ -129,15 +130,15 @@ const FR = { surtitre: 'Confidentialité des prompts IA · pilote privé', ligne
 const carte = (W, H) => composer({ largeur: W, hauteur: H, theme: 'clair', u: 2, texte: { ...FR, x: 72, yMarque: 56, y: Math.round(H * 0.4) } });
 // Accueils du 13/12, charte v4.1 (v5 le 22/12 : poids optique, faisceau 1.1.0). Les versions antérieures restent disponibles pour les liens en cache.
 const PARTAGE = [
-  { fichier: 'social/partage-v5', surtitre: 'Logiciel en développement', lignes: ['Retirer les noms de vos clients', 'd’un texte avant de l’envoyer', 'à une IA.'], sous: 'Avant l’envoi, vérifiez si le contexte peut identifier votre client.' },
-  { fichier: 'social/partage-en-v5', surtitre: 'Software in development', lignes: ['Remove your clients’ names', 'from a text before sending it', 'to an AI.'], sous: 'Before sending, check whether the context could identify your client.' },
+  { fichier: 'social/partage-v6', surtitre: 'Logiciel en développement', lignes: ['Retirer les noms de vos clients', 'd’un texte avant de l’envoyer', 'à une IA.'], sous: 'Avant l’envoi, vérifiez si le contexte peut identifier votre client.' },
+  { fichier: 'social/partage-en-v6', surtitre: 'Software in development', lignes: ['Remove your clients’ names', 'from a text before sending it', 'to an AI.'], sous: 'Before sending, check whether the context could identify your client.' },
 ];
 const VISUELS = [
   ...PARTAGE.map(({ fichier, ...texte }) => ({ fichier, w: 1200, h: 630, svg: () => composer({ largeur: 1200, hauteur: 630, theme: 'clair', u: 2, partage: true, texte: { ...texte, x: 72, yMarque: 56, y: 156 } }), source: false })),
-  { fichier: 'social/linkedin-share-v4', w: 1200, h: 627, svg: () => carte(1200, 627) },
-  { fichier: 'social/x-card-v4', w: 1200, h: 600, svg: () => carte(1200, 600) },
+  { fichier: 'social/linkedin-share-v5', w: 1200, h: 627, svg: () => carte(1200, 627) },
+  { fichier: 'social/x-card-v5', w: 1200, h: 600, svg: () => carte(1200, 600) },
   // Couverture LinkedIn (4200 × 700) : zone du logo de la page, en bas à gauche, laissée libre.
-  { fichier: 'social/linkedin-cover-v4', w: 4200, h: 700, svg: () => composer({
+  { fichier: 'social/linkedin-cover-v5', w: 4200, h: 700, svg: () => composer({
     largeur: 4200, hauteur: 700, theme: 'sombre', u: 3, graine: 2, faisceauHaut: 470,
     texte: { surtitre: 'Prompts IA · pilote', lignes: ['Réduire l’exposition avant l’envoi'], sous: 'Détecter, masquer, relire. Limites documentées.', x: 930, yMarque: 96, y: 260, filetFin: 2350 },
     demo: { x: 2430, y: 150, largeur: 1100, blocs: [
@@ -146,7 +147,7 @@ const VISUELS = [
     ] },
   }) },
   // En-tête X (1500 × 500, anglais) : photo de profil, en bas à gauche, laissée libre.
-  { fichier: 'social/x-header-v4', w: 1500, h: 500, svg: () => composer({
+  { fichier: 'social/x-header-v5', w: 1500, h: 500, svg: () => composer({
     largeur: 1500, hauteur: 500, theme: 'sombre', u: 2, graine: 3, faisceauHaut: 360,
     texte: { surtitre: 'Prompts IA', lignes: ['Inspect before', 'sending'], sous: 'Detect, mask, review. Documented limits.', x: 380, yMarque: 48, y: 150, filetFin: 900 },
     demo: { x: 980, y: 110, largeur: 440, blocs: [
@@ -154,12 +155,12 @@ const VISUELS = [
     ] },
   }) },
 ];
-const MARQUE = marque(128, 22, '#000000', '#ffffff');
+const MARQUE = marque(128, 22, '#ffffff', '#000000');
 const ICONES = [
-  { fichier: 'favicon-v4', svg: marque(64, 24, '#000000', '#ffffff', POINT.favicon), taille: 512, source: true },
-  { fichier: 'logo-mark-v4', svg: MARQUE, taille: 1024, source: true },
-  { fichier: 'social/linkedin-profile-v4', svg: MARQUE, taille: 400 },
-  { fichier: 'social/x-profile-v4', svg: MARQUE, taille: 400 },
+  { fichier: 'favicon-v5', svg: marque(64, 24, '#ffffff', '#000000', POINT.favicon, true), taille: 512, source: true },
+  { fichier: 'logo-mark-v5', svg: MARQUE, taille: 1024, source: true },
+  { fichier: 'social/linkedin-profile-v5', svg: MARQUE, taille: 400 },
+  { fichier: 'social/x-profile-v5', svg: MARQUE, taille: 400 },
 ];
 
 const partageSeul = process.env.SEULEMENT === 'partage';
@@ -167,10 +168,10 @@ if (partageSeul) { VISUELS.splice(PARTAGE.length); ICONES.length = 0; }
 const svgs = new Map(VISUELS.map((v) => [v.fichier, v.svg()]));
 for (const v of VISUELS) if (v.source !== false) fs.writeFileSync(pub(v.fichier + '.svg'), svgs.get(v.fichier));
 for (const ic of ICONES) if (ic.source) fs.writeFileSync(pub(ic.fichier + '.svg'), ic.svg);
-if (!partageSeul) fs.writeFileSync(pub('logo-v4.svg'), motMarque);
-// Anciens noms réécrits au premier passage (sans le point) : remis d'accord avec la règle, contenu identique au -v4.
+if (!partageSeul) fs.writeFileSync(pub('logo-v5.svg'), motMarque);
+// Anciens noms réécrits au premier passage (sans le point) : remis d'accord avec la règle, contenu identique à la dernière version.
 // Ils ne sont plus cités par les pages ; les visiteurs qui les ont en cache gardent l'ancienne version.
-const ANCIENS = { 'favicon': 'favicon-v4', 'logo-mark': 'logo-mark-v4', 'logo': 'logo-v4', 'social/linkedin-share': 'social/linkedin-share-v4', 'social/x-card': 'social/x-card-v4' };
+const ANCIENS = { 'favicon': 'favicon-v5', 'logo-mark': 'logo-mark-v5', 'logo': 'logo-v5', 'social/linkedin-share': 'social/linkedin-share-v5', 'social/x-card': 'social/x-card-v5' };
 const copierAnciens = (ext) => { for (const [ancien, v4] of Object.entries(ANCIENS)) if (fs.existsSync(pub(v4 + ext)) && (ext === '.png' || !ancien.startsWith('social/'))) fs.copyFileSync(pub(v4 + ext), pub(ancien + ext)); };
 if (!partageSeul) copierAnciens('.svg');
 
@@ -195,6 +196,6 @@ const rendre = async (svg, w, h, fichier, transparent = false) => {
 };
 for (const v of VISUELS) await rendre(svgs.get(v.fichier), v.w, v.h, v.fichier + '.png');
 for (const ic of ICONES) await rendre(ic.svg.replace(/width="\d+" height="\d+"/, `width="${ic.taille}" height="${ic.taille}"`), ic.taille, ic.taille, ic.fichier + '.png', true);
-if (!partageSeul) await rendre(motMarque.replace('width="760" height="260"', 'width="1520" height="520"'), 1520, 520, 'logo-v4.png');
+if (!partageSeul) await rendre(motMarque.replace('width="760" height="260"', 'width="1520" height="520"'), 1520, 520, 'logo-v5.png');
 await navigateur.close();
 if (!partageSeul) copierAnciens('.png');

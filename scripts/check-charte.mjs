@@ -119,19 +119,20 @@ if (fs.existsSync(path.join(sourceFaisceau, 'faisceau.mjs'))) {
 }
 
 // Visuels v4 présents (générés par scripts/identite.mjs), sans le cyan de l'ancienne charte.
-for (const f of ['favicon-v4.svg', 'favicon-v4.png', 'logo-mark-v4.svg', 'logo-v4.svg', 'social/partage-v3.png', 'social/partage-v4.png', 'social/partage-en-v4.png', 'social/partage-v5.png', 'social/partage-en-v5.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v4.png', 'social/x-profile-v4.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg']) {
+for (const f of ['favicon-v5.svg', 'favicon-v5.png', 'logo-mark-v5.svg', 'logo-v5.svg', 'social/partage-v6.png', 'social/partage-en-v6.png', 'social/partage-v3.png', 'social/partage-v4.png', 'social/partage-en-v4.png', 'social/partage-v5.png', 'social/partage-en-v5.png', 'social/linkedin-cover-v4.png', 'social/linkedin-cover-v4.svg', 'social/x-header-v4.png', 'social/x-header-v4.svg', 'social/linkedin-profile-v5.png', 'social/x-profile-v5.png', 'social/linkedin-share-v4.png', 'social/linkedin-share-v4.svg', 'social/x-card-v4.png', 'social/x-card-v4.svg', 'social/linkedin-cover-v5.png', 'social/linkedin-cover-v5.svg', 'social/x-header-v5.png', 'social/x-header-v5.svg', 'social/linkedin-share-v5.png', 'social/linkedin-share-v5.svg', 'social/x-card-v5.png', 'social/x-card-v5.svg']) {
   const chemin = path.join(dist, f);
   verifier(fs.existsSync(chemin), `visuel v4 absent du build : ${f}`);
   if (f.endsWith('.svg') && fs.existsSync(chemin)) verifier(!/9fe8ff|0891b2/i.test(fs.readFileSync(chemin, 'utf8')), `${f} : cyan de l’ancienne charte`);
 }
 
 // Logotype PARANOIA, règle unique : le point prend la couleur du « P » (jamais de couleur, jamais supprimé).
-for (const f of ['favicon-v4.svg', 'logo-mark-v4.svg', 'favicon.svg', 'logo-mark.svg']) {
+for (const f of ['favicon-v5.svg', 'logo-mark-v5.svg', 'favicon.svg', 'logo-mark.svg']) {
   const t = fs.existsSync(path.join(dist, f)) ? fs.readFileSync(path.join(dist, f), 'utf8') : '';
   const lettre = (t.match(/<text[^>]*fill="([^"]+)"/) || [])[1];
   verifier(Boolean(lettre) && new RegExp(`<circle[^>]*fill="${lettre}"`).test(t), `${f} : point du logotype absent ou d’une autre couleur que le P`);
+  verifier(/<rect[^>]*fill="#ffffff"/.test(t), `${f} : carré clair attendu (décision du 22/12/2026)`);
 }
-for (const [p, h] of Object.entries(html)) if (/class="marque__logo"/.test(h)) verifier(/class="marque__logo"[^>]*>[\s\S]*?<circle cx="96" cy="89" r="11" fill="var\(--v4-fond\)"/.test(h), `${p} : point du logotype absent ou d’une autre couleur que le P`);
+for (const [p, h] of Object.entries(html)) if (/class="marque__logo"/.test(h)) verifier(/class="marque__logo"[^>]*>[\s\S]*?<circle cx="96" cy="89" r="11" fill="currentColor"/.test(h) && /class="marque__logo"[^>]*>\s*<rect[^>]*fill="var\(--v4-bandeau\)"/.test(h), `${p} : carré du logotype pas clair, ou point du logotype absent ou d’une autre couleur que le P`);
 
 // ---------- 2. Thème ----------
 const PAGES = ['index.html', 'en/index.html', 'pilote/index.html', 'rapports-incidents/index.html', 'mentions-legales/index.html', '404.html'];
@@ -176,9 +177,9 @@ for (const p of PAGES) {
   verifier(!/trois points|xo-trace-demo-dots/.test(h), `${p} : pastilles de fenêtre encore présentes`);
   // Visuels sous un nom versionné (cache immuable d'un an sur /favicon*, /logo*, /social/*).
   // Image de partage versionnée dans la langue de la page.
-  const partage = `https://paranoia.re/social/partage${p === 'en/index.html' ? '-en' : ''}-v5.png`;
+  const partage = `https://paranoia.re/social/partage${p === 'en/index.html' ? '-en' : ''}-v6.png`;
   verifier(tete.includes(`property="og:image" content="${partage}"`) && tete.includes(`name="twitter:image" content="${partage}"`), `${p} : image de partage attendue ${partage}`);
-  verifier(/<link rel="icon" href="\/favicon-v4\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v4\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v4 (nom versionné) attendu`);
+  verifier(/<link rel="icon" href="\/favicon-v5\.svg"/.test(tete) && /<link rel="apple-touch-icon" href="\/favicon-v5\.png"/.test(tete) && !/href="\/favicon\.(svg|png)"/.test(tete), `${p} : favicon v5 (nom versionné) attendu`);
 }
 const plat = css.replace(/\s+/g, '');
 verifier(/:root\[data-theme=["']?dark["']?\]\{[^}]*--v4-fond:#000/.test(plat), 'thème sombre forcé ([data-theme=dark]) absent du CSS');

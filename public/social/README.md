@@ -19,15 +19,15 @@ réécrit sous le même nom resterait ancien chez les visiteurs et dans les cach
 
 | Ancien fichier (laissé en place) | Fichier v4 |
 |---|---|
-| `linkedin-cover.png` / `.svg` | `linkedin-cover-v4.png` / `.svg` (4200 × 700, noir) |
-| `x-header.png` / `.svg` | `x-header-v4.png` / `.svg` (1500 × 500, noir, anglais) |
-| `linkedin-profile.png`, `x-profile.png` | `linkedin-profile-v4.png`, `x-profile-v4.png` (400 × 400) |
-| `linkedin-share.png` / `.svg` | `linkedin-share-v4.png` / `.svg` (1200 × 627, papier) |
-| `x-card.png` / `.svg` | `x-card-v4.png` / `.svg` (1200 × 600, papier) |
-| `../favicon.*`, `../logo-mark.*`, `../logo.*` | `../favicon-v4.*`, `../logo-mark-v4.*`, `../logo-v4.*` |
+| `linkedin-cover.png` / `.svg` | `linkedin-cover-v5.png` / `.svg` (4200 × 700, noir) |
+| `x-header.png` / `.svg` | `x-header-v5.png` / `.svg` (1500 × 500, noir, anglais) |
+| `linkedin-profile.png`, `x-profile.png` | `linkedin-profile-v5.png`, `x-profile-v5.png` (400 × 400) |
+| `linkedin-share.png` / `.svg` | `linkedin-share-v5.png` / `.svg` (1200 × 627, papier) |
+| `x-card.png` / `.svg` | `x-card-v5.png` / `.svg` (1200 × 600, papier) |
+| `../favicon.*`, `../logo-mark.*`, `../logo.*` | `../favicon-v5.*`, `../logo-mark-v5.*`, `../logo-v5.*` |
 
 `partage-v2.png` (1200 × 630, image Open Graph et X des pages) porte l'accroche du 09/12 ; `partage.png`, publié le 07/12
 avec l'ancienne accroche, reste en place sous son nom (même règle de cache).
-Les pages citent `favicon-v4.svg` / `favicon-v4.png` et, depuis le 22/12 (charte v4.1), `social/partage-v5.png` ou
-`social/partage-en-v5.png`, régénérées seules par `SEULEMENT=partage node scripts/identite.mjs`. Les couvertures et profils se
+Les pages citent `favicon-v5.svg` / `favicon-v5.png` et, depuis le 22/12 (charte v4.1), `social/partage-v6.png` ou
+`social/partage-en-v6.png`, régénérées seules par `SEULEMENT=partage node scripts/identite.mjs`. Les couvertures et profils se
 téléversent à la main sur LinkedIn et X.
